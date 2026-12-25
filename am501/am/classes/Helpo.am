@@ -1,0 +1,228 @@
+{ ""     :FuncName
+  ""     :Class
+  ""     :Txt
+  [ ]    :helpkeys
+  [ ]    :HelpList
+  [ ]    :L
+  $hname :hname
+
+  [ ] :Text
+  [ ] :Input
+  [ ] :Output
+  [ ] :Equals
+  [ ] :Stackr
+  [ ] :Stackw
+
+  0 :sizeClass
+  0 :sizeNames
+  0 :sizeText
+  0 :sizeVar
+
+  0 :ni
+  0 :no
+  0 :neq
+
+  true :Text?
+  true :Equals?
+  true :Output?
+  true :Input?
+  true :Stack?
+  true :Stackr?
+  true :Stackw?
+
+  ""   :S
+
+  starthelp
+
+} root class :Helpmeout Helpmeout begin
+
+  "AMPATH" getenv "/" + "help.mtp" + :Wfile
+
+  { Wfile file?{ Wfile "keys.help" mread >helpkeys }if } :starthelp
+  { message                                            } :View
+
+  { Text{ "-   " swap +   View }forall } :DisplayText
+
+  0 :ISize
+  { 0 --> ISize
+    Stackr{
+       0 swap index
+       "" swap { + " " + }forall length dup ISize gt {--> ISize }{drop}ifelse
+    }forall
+    Stackw{
+       0 swap index
+       "" swap { + " " + }forall length dup 4 + ISize gt {--> ISize }{drop}ifelse
+    }forall
+    ISize 1 + --> ISize
+  } :InputStackSize
+
+  { Stack? 
+    { InputStackSize
+      "- Stack:  " --> S
+      Stackr?{
+         Stackr{ {}forall                    rot
+            S "          " --> S             swap
+            "" swap { + " " + }forall ISize tab + 
+            Stackw?{ "    " + }if
+            " <" + FuncName + ">  "        + rot
+            { + " " + }forall
+            over length 0 gt{
+              " = " + swap
+              { + " " + }forall
+            }{swap!}ifelse
+            View
+         }forall
+      }if
+      Stackw?{
+
+         Stackw{ {}forall                    rot
+            S "          " --> S             swap
+            "" swap { + " " + }forall ISize tab + 
+            " --> <" + FuncName + ">  "    + rot
+            dup length 0 gt{ { + " " + }forall }{!}ifelse 
+            over length 0 gt{
+              " = " + swap 
+              { + " " + }forall +
+            }{swap!}ifelse
+            View
+         }forall
+      }if
+    }
+    { "- Stack:  "
+             1 1 ni{ ni swap - Input  index >L L[ 0 ] + " " + }for
+      " <" + FuncName + ">  " +
+           1 1 no{ no swap - 1 + no swap - Output index >L L[ 0 ] + " " + }for
+      Equals?{
+        " = " +
+        1 1 neq{ neq swap - 1 + neq swap - Equals index >L L[ 0 ] + " " + }for
+      }if
+      View
+    }ifelse
+  } :StackDiagram
+
+  { 1 1 ni { ni swap - Input index >L 
+             "-   in:  (" 
+              L[ 1 ] ")" + sizeClass tab + 
+              L[ 0 ]       sizeNames tab + 
+              L[ 2 ] "" ne{ " - " + L[ 2 ] + }if View
+             }for
+  } :DisplayInputs
+
+  { Input length 0 gt Output length 0 gt or Equals length 0 gt or {
+       "- Input/Output:" View
+       BlankLine
+       DisplayInputs
+       Input length 0 gt Output length 0 gt Equals length 0 gt or and { "-" View }if
+       DisplayOutputs
+       DisplayEquals
+    }if
+  } :DisplayIO
+
+  { 1 1 no { 1 - Output index >L 
+             "-   out: (" 
+             L[ 1 ] ")" + sizeClass tab + 
+             L[ 0 ]       sizeNames tab + 
+             L[ 2 ] "" ne{ " - " + L[ 2 ] + }if View
+           }for
+  } :DisplayOutputs
+
+  { 1 1 neq { 1 - Equals index >L 
+              "-   =    (" 
+              L[ 1 ] ")" + sizeClass tab + 
+              L[ 0 ]       sizeNames tab + 
+              L[ 2 ] "" ne{ " - " + L[ 2 ] + }if View
+            }for
+  } :DisplayEquals
+
+  { "" sizeText 5 + { "-" + }repeat View } :BorderLine
+  { "-" View } :BlankLine
+
+  { Wfile file?{
+         Wfile swap cnvs ".help" + mread dup length 6 eq
+       { {}forall >Stackw      >Stackr       >Text >Equals >Output >Input }
+       { {}forall  Stackw clear Stackr clear >Text >Equals >Output >Input }ifelse
+
+       0 --> sizeClass
+       0 --> sizeNames
+       0 --> sizeVar
+       0 --> sizeText
+
+       Text   length 0 gt --> Text?
+       Input  length 0 gt --> Input?
+       Output length 0 gt --> Output?
+       Equals length 0 gt --> Equals?
+       Stackr length 0 gt --> Stackr?
+       Stackw length 0 gt --> Stackw? 
+       Stackr? Stackw? or --> Stack?
+
+       Input { >L L[ 1 ] length sizeClass gt{ L[ 1 ] length --> sizeClass }if }forall
+       Output{ >L L[ 1 ] length sizeClass gt{ L[ 1 ] length --> sizeClass }if }forall
+       Equals{ >L L[ 1 ] length sizeClass gt{ L[ 1 ] length --> sizeClass }if }forall
+       Input { >L L[ 0 ] length sizeNames gt{ L[ 0 ] length --> sizeNames }if }forall
+       Output{ >L L[ 0 ] length sizeNames gt{ L[ 0 ] length --> sizeNames }if }forall
+       Equals{ >L L[ 0 ] length sizeNames gt{ L[ 0 ] length --> sizeNames }if }forall
+       Input { >L L[ 2 ] length sizeVar   gt{ L[ 2 ] length --> sizeVar   }if }forall
+       Output{ >L L[ 2 ] length sizeVar   gt{ L[ 2 ] length --> sizeVar   }if }forall
+       Equals{ >L L[ 2 ] length sizeVar   gt{ L[ 2 ] length --> sizeVar   }if }forall
+       Text?{ Text  { -->> Txt  length sizeText  gt{ Txt    length --> sizeText  }if }forall }if
+
+       sizeClass 4 + --> sizeClass
+       sizeNames 2 + --> sizeNames
+       sizeClass sizeNames + sizeVar + 6 + sizeText max --> sizeText
+
+       Input  length --> ni
+       Output length --> no
+       Equals length --> neq
+
+       BorderLine
+       "- Function:  " FuncName + View
+       "- Class:     " Class    + View
+       BlankLine
+       DisplayText
+       BlankLine
+       StackDiagram
+       BlankLine
+       DisplayIO
+       BlankLine
+       BorderLine
+
+    }if
+
+  } :helptext
+
+  { " " View
+    'No help for the function "' FuncName + '"' + ' in the class "' + Class + '"' + View
+    'but try the following classes:' View
+    " " View
+    FuncName helpkeys switch
+    { { 0 swap index "  " swap + View }forall }if
+    " " View
+  } :helplist
+
+  { --> Class >hname
+
+    hname cnvs "[" / "]" / swap! swap! --> FuncName
+    FuncName helpkeys switch{
+       Class swap switch
+          {helptext}
+          {helplist}ifelse
+     }
+     { " " View
+       'No help was found for the function "' FuncName + '".' + View 
+       " " View
+     }ifelse
+  } :explain
+ 
+end
+
+Helpmeout obj :HELP $HELP :HelpWord $HELP begin
+
+  { >HelpWord
+\   stacksize 0 gt{ dup }if
+     classname HelpWord swap
+     HELP,explain
+  } ::explain
+
+end
+
+

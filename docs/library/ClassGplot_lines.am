@@ -1,0 +1,42 @@
+{ 0 1 8{ --> iline
+    iline g_writeLineType
+  }for
+} :g_writeLineTypes
+
+{ --> iline
+  0 LineTypes[      iline ] index --> LineWidth
+  1 LineTypes[      iline ] index --> LineStyle
+    LineTypesColor[ iline ]       --> LineColor
+  'set style line '
+  iline 1 + cnvs    +
+  ' lt rgb "#'      +
+  LineColor         +
+  '" lw '           +
+  LineWidth cnvs    + --> gfp  \ Example:  'set style line 1 lt rgb "#0000aa" lw 1' --> gfp
+} :g_writeLineType
+
+{ 1 - --> iline --> LineColor --> LineStyle --> LineWidth \Example:  2 "points" "#ff0000" 0 g,setLine
+  LineWidth   0 LineTypes[      iline ] --> index
+  LineStyle   1 LineTypes[      iline ] --> index
+  LineColor --> LineTypesColor[ iline ]
+  iline g_writeLineType
+} :g_setLine
+
+{ 1 - --> iline --> LineWidth
+  LineWidth 0 LineTypes[ iline ] --> index
+  LineTypes[ iline ] aload --> LineStyle --> LineWidth LineTypesColor[ iline ] --> LineColor
+  LineWidth LineStyle LineColor iline 1 + setLine
+} :g_setLineWidth
+
+{ 1 - --> iline --> LineStyle
+  LineStyle 1 LineTypes[ iline ] --> index
+  LineTypes[ iline ] aload --> LineStyle --> LineWidth LineTypesColor[ iline ] --> LineColor
+  LineWidth LineStyle LineColor iline 1 + setLine
+} :g_setLineStyle
+
+{ 1 - --> iline --> LineColor
+  LineColor --> LineTypesColor[ iline ]
+  LineTypes[ iline ] aload --> LineStyle --> LineWidth LineTypesColor[ iline ] --> LineColor
+  LineWidth LineStyle LineColor iline 1 + setLine
+} :g_setLineColor
+

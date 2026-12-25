@@ -1,0 +1,15 @@
+
+0. :Crest_Max
+0. :Crest_Min
+0. :Crest_Mean
+0. :Crest_Sdev
+
+{ dup max  --> Crest_Max
+  dup min  --> Crest_Min
+  dup mean --> Crest_Mean
+      sdev --> Crest_Sdev
+
+  Crest_Max Crest_Mean -
+  Crest_Mean Crest_Min - max Crest_Sdev /
+
+} :CrestFactor

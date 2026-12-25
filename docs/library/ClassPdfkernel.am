@@ -1,0 +1,117 @@
+"ClassDistributions" load
+"ClassSystem"        load
+"ClassDefaultplots"  load
+
+\ --------------------------------------------------------------
+\ --
+\ --  pdf ( size id ---        ) :create
+\ --      (         --- signal ) :reading
+\ --      (  signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+{ "pdf" :classname
+  ^create
+
+  "" :Identify --> Identify
+
+  Normal obj :NN
+
+  -3. :x1
+   3. :x2
+  100 :nx
+   1. :kwidth
+ 1.e-6 :kmin
+   3  :m
+
+  0 signal :xin
+  0 signal :xdist
+
+  { NN,f } :kernel
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                          setXaxis  8 Scalex,setLin
+  <linyaxis                          setYaxis  8 Scaley,setLin
+  <linlingrid                        setGrid
+  { "z"                            } setXname
+  { "P(z)"                         } setYname
+  { "Probability Density Function" } setTitle
+  { plotnorm                       } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :pdf pdf begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+0. :rnx
+0. :rx
+0  :i
+0  :i1
+0  :i2
+
+0 signal :xdist1
+0 signal :xdist2
+ 
+\---------------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------------
+
+{ "<pdf:" Identify + ">" + } :printing
+
+{ enterdata
+  xin np cnvr --> rnx
+
+  nx xdist  --> mp
+  nx xdist1 --> mp
+  nx xdist2 --> mp
+  x2 x1 - nx 1 - cnvr / x1 nx xdist init
+  xdist --> xdist2
+
+  kwidth NN,setSigma
+
+  0 1 xin np 1 - { --> i
+    i m - 0          max --> i1
+    i m + xin np 1 - min --> i2
+    i1 i2 i1 - 1 + xin xdist1 truncate
+    xdist1 sdev kwidth * NN,setSigma
+    xin[ i ] NN,setMu
+    xdist2 zero
+    { NN,f } xdist2 functionx
+    1. xin np cnvr / xdist2 *
+    xdist2 xdist +
+  }for
+
+} :writing
+
+{ xdist } :reading
+
+ 
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ --> x1     } :setX1
+{ --> x2     } :setX2
+{ --> nx     } :setNx
+{ --> kwidth } :setKwidth
+{ --> m      } :setM
+{ --> kmin   } :setKmin
+ 
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ dup  signal? not
+  over vector? not and{
+     "The pdf class requires either a signal or vector as input." view
+     stop
+  }if
+
+  dup signal?{ @ np xin --> mp --> xin 0. xin --> t1 1. xin --> dt }
+             { @ np xin --> mp
+               @ swapxy= --> xin swapxy
+               0. xin --> t1 1. xin --> dt }ifelse
+} :enterdata
+
+\---------------------------------------------------------------
+end 

@@ -1,0 +1,65 @@
+{ 20 matrix :coef
+  20 matrix :coefp
+
+  0  :i
+  0  :j
+  0  :count
+  0. :a
+  0. :b
+  0. :del
+  0. :dc
+} root class :Solvepoly Solvepoly begin
+
+  { "<Solvepoly object>" } :printing
+
+\ --- Public functions
+
+  { @Type switch! } :writing
+  { a             } :reading
+  { --> dc        } :setY
+  { coef poly     } :eval
+  { coef          } :getC
+  { coefp         } :getCP
+  { a coef poly   } :y
+
+\ --- Private functions
+
+  [
+  [ {matrix?} { >coef setPrime } ]
+  [ {real?  } { --> a solve    } ]
+  [ default   { "Error with Solvepoly object" view stop  } ]
+  ] :Type
+
+  { cnvs cnvr      } :round
+  {coef  poly dc - } :F
+  {coefp poly      } :FP
+  { @F over FP / - } :next
+
+  { 1           coefp --> nc
+    coef nr 1 - coefp --> nr
+    1 1 coefp nr { --> i i 1 - --> j
+       i 0 coef      index i cnvr * 
+       j 0 coefp --> index
+    }for
+  } :setPrime
+
+  { 1. --> del
+    0  --> count
+    coef nr 2 lt coef nc 1 ne or {
+       "Invalid coefficients in Solvepoly" view
+       stop
+    } if
+    {del 0. ne count 50 lt and }
+    {a next --> b
+     a round b round - --> del
+     b --> a
+     count 1 + --> count       }while
+     count 50 ge {
+        "Unable to find solution in Solvepoly" view
+        "object after 50 iterations."          view
+        stop
+     }if
+  } :solve
+
+end
+

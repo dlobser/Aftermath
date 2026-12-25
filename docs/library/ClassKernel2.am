@@ -1,0 +1,221 @@
+"ClassKernel1" load
+
+{ "" :Identify --> Identify
+
+   0. :hopt2
+   0. :rn
+   0. :dx
+   0. :dy
+   0. :Hxby
+   0. :Hybx
+   0. :Hxy
+   0. :Hx
+   0. :Hy
+   0. :Int
+   0. :IXY
+  100 :npdf
+    0 :nmax
+
+  0 signal :xin
+  0 signal :yin
+  0 vector :vin
+
+  0 matrix :mpdf
+
+  "kx" kernel1 obj :kx
+  "ky" kernel1 obj :ky
+
+} root class :kernel2 kernel2 begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+2. pi * :pi2
+
+0. :px
+0. :py
+0. :rx
+0. :ry
+0. :rx1
+0. :rx2
+0. :ry1
+0. :ry2
+0. :r
+0. :rsum
+0  :i
+0  :j
+0  :k
+0 signal :mpdf_x
+0 signal :mpdf_y
+0 vector :v0
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<kernel2:" Identify + ">" + } :printing
+
+{ mpdf } :reading
+
+{ >v0
+  nmax 0 eq{ v0,np --> vin,mp v0 --> vin }
+           { nmax  --> vin,mp nmax --> vin,np x0 vin bootstrap } ifelse
+  vin,np cnvr --> rn
+  calc_hopt
+
+  hopt2 kx,set_hopt2
+  hopt2 ky,set_hopt2
+
+  vin,np --> xin,mp vin swapxy= --> xin xin --> kx kx,H --> Hx
+  vin,np --> yin,mp vin swapxy= --> yin yin --> ky ky,H --> Hy
+
+  calc_pdf
+ } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> npdf
+  npdf @* --> mpdf,mp
+} :setNpdf
+
+{ @ kx,setNpdf ky,setNpdf } :setNpdfxy
+
+{ -->  nmax } :setNmax
+
+{ --> ry --> rx
+  0.
+  0 1 vin,np 1 - { --> i
+    vin[ i ] swap rx - hopt2 / swap ry - hopt2 / kern +
+  }for
+  vin,np cnvr /
+  hopt2 /
+} :calcf
+
+{ mpdf lookup } :f
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ @* swap @* + } :sumsq
+
+{ swap rx - swap ry - sumsq -2. / exp pi2 / } :kern
+{ sumsq -2. / exp pi2 / } ::kern
+
+{ 0.96 rn -1. 6. / ** * --> hopt2 } :calc_hopt
+
+{ npdf npdf * --> mpdf,mp
+  npdf        --> mpdf_x,mp
+  npdf        --> mpdf_y,mp
+
+  vin xmin hopt2 3. * - --> rx1
+  vin xmax hopt2 3. * + --> rx2
+  vin min  hopt2 3. * - --> ry1
+  vin max  hopt2 3. * + --> ry2
+
+\ vin xmin              --> rx1
+\ vin xmax              --> rx2
+\ vin min               --> ry1
+\ vin max               --> ry2
+
+  rx2 rx1 - npdf 1 - cnvr / --> dx
+  ry2 ry1 - npdf 1 - cnvr / --> dy
+
+  dx rx1 npdf mpdf_x init {} mpdf_x,functionx
+  dy ry1 npdf mpdf_y init {} mpdf_y,functionx
+
+  0 0. npdf npdf mpdf,init
+  0 1 vin,np 1 - { --> k
+    vin[ k ] --> ry1 --> rx1
+    0 1 mpdf_x,np 1 - { --> i
+      mpdf_x[ i ] --> rx2
+      0 1 mpdf_y,np 1 - { --> j
+        mpdf_y[ j ] --> ry2
+           rx2 rx1 - hopt2 /
+           ry2 ry1 - hopt2 / kern
+        i j mpdf     index +
+        i j mpdf --> index
+      }for
+    }for
+  }for
+  1. vin,np cnvr / mpdf *
+  1. hopt2 @* /    mpdf *
+
+  calcHxy
+  calcHybx
+  calcHxby
+  calcInt
+} :calc_pdf
+
+{ 0. --> rsum
+  0 1 mpdf_x,np 1 - { --> i
+    mpdf_x[ i ] kx,f --> px
+    0 1 mpdf_y,np 1 - { --> j
+      i j mpdf index @ log2 * rsum + --> rsum
+    }for
+  }for
+  rsum dx * dy * -1. * --> Hxy
+} :calcHxy
+
+{ 0.
+  { @ rot + swap } mpdf function
+  dx * dy * --> Int
+} :calcInt
+
+{ 0. --> rsum
+  0 1 mpdf_x,np 1 - { --> i
+    mpdf_x[ i ] kx,f --> px
+    0 1 mpdf_y,np 1 - { --> j
+      i j mpdf index @ px / log2 * rsum + --> rsum
+    }for
+  }for
+  rsum dx * dy * -1. * --> Hybx
+} :calcHybx
+      
+{ 0. --> rsum
+  0 1 mpdf_y,np 1 - { --> j
+    mpdf_y[ j ] ky,f --> py
+    0 1 mpdf_x,np 1 - { --> i
+      i j mpdf index @ py / log2 * rsum + --> rsum
+    }for
+  }for
+  rsum dx * dy * -1. * --> Hxby
+} :calcHxby
+
+{ 0. --> IXY
+  0 1 mpdf nr 1 - { --> i
+    mpdf_x[ i ] kx,f --> px
+    0 1 mpdf nc 1 - { --> j
+      mpdf_y[ j ] ky,f --> py
+      px 0. gt py 0. gt and {
+         i j mpdf index @ px / py / log2 * IXY + --> IXY
+      }if
+    }for
+  }for
+  IXY dx * dy * -1. * --> IXY
+} :calcIXY
+
+{ Hy Hybx -     } :Ixy1
+{ Hx Hxby -     } :Ixy2
+{ Hx Hy + Hxy - } :Ixy3
+
+{ Ixy1 Ixy2 Ixy3 } :Ixy123
+
+{ Ixy1 Ixy2 Ixy3 + + 3. / } :Ixy
+
+{ 1. Ixy -2. * exp - sqrt } :Lxy
+
+      
+
+{ dup 0. le{ ! 0. }{ ln 2. ln / }ifelse } :log2
+{ dup 0. le{ ! 0. }{ ln         }ifelse } ::log2
+  
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end

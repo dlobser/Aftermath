@@ -1,0 +1,157 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassInput"        load
+"ClassEditor"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  filter2 ( f1 f2 nu1 nu2 size  ---        ) :create
+\ --          (                     --- signal ) :reading
+\ --          (              signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"filter2	( f1 f2 nu1 nu2 size id --- )" --> classes
+{ "filter2"           :classname
+                      :Identify
+                      ^create
+                      :size
+                      :nu2
+                      :nu1
+                      :f2
+                      :f1
+  0.                  :Resamplefreq
+  0                   :nu1old
+  0                   :nu2old
+  0.                  :f1old
+  0.                  :f2old
+  0.                  :delta
+  -1.                 :fsr
+  true                :buildtf?
+  1 signal            :fx
+  nu2 pow2 signal     :tf
+  nu2 pow2 signal     :tfout
+  nu2 pow2 2 * signal :xb
+  size signal         :fout 
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  8 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time (seconds)"        } setXname
+  { "Acceleration (g's)"    } setYname
+  { "Filtered Time History" } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :filter2
+
+filter2 begin
+
+{ "<filter2: " Identify + ">" + } :printing
+{ drop "filter2" } :classname
+
+{ cnvr --> f1           } :setF1
+{ cnvr --> f2           } :setF2
+{ false --> buildtf?    } :setBuildtfOff
+
+{ --> tf 
+  false --> buildtf?
+\ dup --> tf !
+\ tf np cnvr ln 2. ln / nint --> nu1 nu1 1 + --> nu2
+\ nu2 pow2 dup tf --> mp dup tfout --> mp 2 * xb --> mp
+\ --> tf !
+\ tf np 1 + ceiling2
+\ tf ifft pad fft stop !
+} :setTf
+
+{ cnvi --> nu1
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp  } :setNu1
+
+{ cnvi --> nu2    
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp  } :setNu2
+
+{ cnvi dup --> nu1 1 + --> nu2
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp } :setNu12
+
+{ cnvr --> Resamplefreq  } :setNewsr
+
+{ f1           } :getF1
+{ f2           } :getF2
+{ nu1          } :getNu1
+{ nu2          } :getNu2
+{ Resamplefreq } :getNewsr
+
+{ --> delta 2. nu1 1 - cnvr ** delta *      } :tloss
+{ --> delta 1. delta / nu1 pow2 cnvr / 2. * } :transition
+
+{ 1. swap / 
+  dup fsr    ne
+  f1  f1old  ne or
+  f2  f2old  ne or
+  nu1 nu1old ne or
+  nu2 nu2old ne or
+  { --> fsr
+    f1  --> f1old
+    f2  --> f2old
+    nu1 --> nu1old
+    nu2 --> nu2old
+    f1  f2 
+    nu1 nu2 
+    fsr tf xfer2
+  } 
+  { drop } ifelse
+  tf -->> tfout polar= real
+  0.       tfout --> t1
+  fsr 2. / tfout np 1 - cnvr / tfout --> dt
+} :transfer_function
+
+{ f1   cnvs   "  " + 
+  f2   cnvs + "  " + 
+  nu1  cnvs + "  " + 
+  nu2  cnvs + "  " + 
+  size cnvs +        } :showparams
+
+{ --> size
+  size fout --> mp } :setSize
+
+{ >fx
+  buildtf? {fx buildtf}if
+  nu1 nu2 
+  xb  tf 
+  fx   fout filter
+  Resamplefreq 0. gt {
+     1. fout dt / Resamplefreq / nint fout decimate
+  } if
+} :writing
+
+{ fout } :reading
+
+{ geth drop drop drop swap drop 
+  1. swap / } :getsr
+
+{ getsr dup fsr ne
+  f1 f1old      ne or
+  f2 f2old      ne or
+  nu1 nu1old    ne or
+  nu2 nu2old    ne or
+  { --> fsr
+    f1  --> f1old
+    f2  --> f2old
+    nu1 --> nu1old
+    nu2 --> nu2old
+    f1  f2 
+    nu1 nu2 
+    fsr  tf
+    xfer2
+  }{!} ifelse
+} :buildtf
+
+end
+

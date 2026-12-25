@@ -1,0 +1,1534 @@
+{
+ "any:hamming": {
+  "doc": [
+   "Select the Hamming window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. For a",
+   "signal of n points the weights are w(i) = 1 - 0.857504*cos(2*pi*i/n), i =",
+   "0..n-1. Sets windowname to \"Hamming\" and windowfactor to",
+   "sqrt(.5)/sqrt(0.683828277504) (about 0.8551), the reciprocal of the rms",
+   "value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:hanning": {
+  "doc": [
+   "Select the Hanning window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. For a",
+   "signal of n points the weights are w(i) = 1 - cos(2*pi*i/n), i = 0..n-1.",
+   "Sets windowname to \"Hanning\" and windowfactor to sqrt(.5)/sqrt(.75) (about",
+   "0.8165), the reciprocal of the rms value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:p300": {
+  "doc": [
+   "Select the P300 window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. A",
+   "three-term cosine window: for a signal of n points the weights are w(i) = c0",
+   "+ 2*c1*cos(t) + 2*c2*cos(2*t), with t = pi + 2*pi*i/n and c = 1.0, 0.585956,",
+   "0.0922245. Sets windowname to \"P300\" and windowfactor to",
+   "sqrt(.5)/sqrt(0.851849792336283) (about 0.7661), the reciprocal of the rms",
+   "value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:p301": {
+  "doc": [
+   "Select the P301 window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. A",
+   "three-term cosine window: for a signal of n points the weights are w(i) = c0",
+   "+ 2*c1*cos(t) + 2*c2*cos(2*t), with t = pi + 2*pi*i/n and c = 0.999028,",
+   "0.925752, 0.351960. Sets windowname to \"P301\" and windowfactor to",
+   "sqrt(.5)/sqrt(1.479921079496058) (about 0.5813), the reciprocal of the rms",
+   "value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:p310": {
+  "doc": [
+   "Select the P310 window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. A",
+   "three-term cosine window: for a signal of n points the weights are w(i) = c0",
+   "+ 2*c1*cos(t) + 2*c2*cos(2*t), with t = pi + 2*pi*i/n and c = 1.0, 0.611290,",
+   "0.111290. Sets windowname to \"P310\" and windowfactor to",
+   "sqrt(.5)/sqrt(0.886060928200034) (about 0.7512), the reciprocal of the rms",
+   "value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:p320": {
+  "doc": [
+   "Select the P320 window as the current data windowing function. It is the",
+   "window applied by applywindow and, to each segment, by afft and xpsd. An",
+   "eleven-term cosine window: for a signal of n points the weights are w(i) =",
+   "c0 + 2*sum_{j=1}^{10} c(j)*cos(j*t), with t = pi + 2*pi*i/n and c = 1.0,",
+   "6.00524e-01, 1.02252e-01, 0.0, -2.56803e-06, 2.47449e-04, -3.14466e-04,",
+   "3.29447e-04, -3.22230e-04, 2.92653e-04, -2.19609e-04. Sets windowname to",
+   "\"P320\" and windowfactor to sqrt(.5)/sqrt(0.871085052447891) (about 0.7576),",
+   "the reciprocal of the rms value of the window."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:rectangular": {
+  "doc": [
+   "Select the rectangular window (no windowing) as the current data windowing",
+   "function. applywindow then leaves a signal unchanged, and afft and xpsd use",
+   "contiguous segments with no overlap. Sets windowname to \"Rectangular\" and",
+   "windowfactor to 1.0."
+  ],
+  "stack": {
+   "in": "",
+   "out": ""
+  },
+  "inputs": [],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "any:sbread": {
+  "doc": [
+   "Read one bit of each data word from a binary signal file of the kind written",
+   "by swrite. Each point of s is set to 1. or 0. according to bit ibit of the",
+   "raw integer value (ibit = 1 is the least significant bit); the calibration",
+   "factors are not applied. The type, dt, t1 and tag of s are taken from the",
+   "file header.",
+   "The range to read is given as a starting time or index and an ending time or",
+   "number of points. A real directly beneath fname is taken as a reference time",
+   "tr and subtracted from the start time in the file, so a range given as times",
+   "needs tr as well. If the file holds a table of timing errors, the starting",
+   "index is shifted by the last timing error that precedes the start time.",
+   "Prints \"Unable to open ...\", \"... is not a binary data file.\" or \"Can not",
+   "locate starting point in file ...\" and stops on failure. Nothing is left on",
+   "the stack; use sbread= to return s."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 [tr] fname s ibit",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "int",
+    "name": "ibit",
+    "text": "Bit to extract, 1 = least significant"
+   },
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Receives the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "real",
+    "name": "tr",
+    "text": "Optional. Reference time, subtracted from the start time in the file"
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "End time (real) -or- number of data points (int)"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time (real) -or- starting index (int)"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "any:windowfactor": {
+  "doc": [
+   "Return the correction factor of the current data windowing function: 1.0 for",
+   "the rectangular window, otherwise the reciprocal of the rms value of the",
+   "window. Multiply an FFT by this factor, or a PSD by its square, to",
+   "compensate for the window. The value is set by the window selection commands",
+   "(rectangular, hanning, hamming, p300, p301, p310, p320)."
+  ],
+  "stack": {
+   "in": "",
+   "out": "factor"
+  },
+  "inputs": [],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "factor",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "any:windowname": {
+  "doc": [
+   "Return the name of the current data windowing function as a string:",
+   "\"Rectangular\", \"Hanning\", \"Hamming\", \"P300\", \"P301\", \"P310\" or \"P320\".",
+   "Before any window has been selected the name is \"rectangular\" (lower case)."
+  ],
+  "stack": {
+   "in": "",
+   "out": "name"
+  },
+  "inputs": [],
+  "outputs": [
+   {
+    "type": "string",
+    "name": "name",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "int:setdwt": {
+  "doc": [
+   "Select the wavelet filter used by dwt and idwt. A value of 0 selects the",
+   "dedicated Daubechies 4-coefficient routine (the default); 4, 12 or 20 select",
+   "the general routine with the Daubechies 4-, 12- or 20-coefficient filter.",
+   "Any other value prints \"Unavailable option in setdwt.\" and \"Available values",
+   "are {0,4,12,20}.\" and execution stops."
+  ],
+  "stack": {
+   "in": "n",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "int",
+    "name": "n",
+    "text": "0:daub4, 4:daub4, 12:daub12, 20:daub20"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "int:signal": {
+  "doc": [
+   "Create a new signal with space for mp data points and return it on the",
+   "stack. The signal starts out empty (np = 0), real-valued, with dt = 0, t1 =",
+   "0 and a blank tag. Prints \"Unable to allocate memory for this signal.\" and",
+   "stops if the memory is not available.",
+   "",
+   "Example: 1024 signal   (returns a signal that can hold 1024 points)"
+  ],
+  "stack": {
+   "in": "mp",
+   "out": "s"
+  },
+  "inputs": [
+   {
+    "type": "int",
+    "name": "mp",
+    "text": "Maximum number of data points"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "oary:binarylistread": {
+  "doc": [
+   "Read a multi-channel binary file into a list of signals. The file holds a",
+   "4-byte integer ns (the number of channels), then ns eight-character channel",
+   "names, then the data as 4-byte floats interleaved by channel, one value per",
+   "channel for each point. The first ns signals of L are filled. Each gets np =",
+   "(file size - 4 - 8*ns)/(4*ns) points, t1 = 0, dt = 1, and a tag made from",
+   "its channel name with trailing blanks removed.",
+   "Prints a message and stops if the file cannot be opened, if L holds anything",
+   "other than signals (\"This list must consist entirely of signals!\"), if L",
+   "holds fewer than ns signals (\"Not enough output signals in the list.\") or if",
+   "the signals are too small (\"Signals are not large enough!\"). Nothing is left",
+   "on the stack; use binarylistread= to return L."
+  ],
+  "stack": {
+   "in": "fname L",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "list",
+    "name": "L",
+    "text": "List of signals to receive the channels"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "list",
+    "name": "L",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:afft": {
+  "doc": [
+   "Calculate an averaged FFT of the real-valued time history x. x is divided",
+   "into ns segments of np = np(x)/ns points. Each segment has its mean removed,",
+   "is scaled by sqrt(npnew/np), has the current data window applied, is padded",
+   "with zeroes to npnew points and is transformed; npnew is the smallest power",
+   "of two not less than np, doubled if npad is greater than zero. For every",
+   "frequency above zero the absolute values of the real and imaginary parts are",
+   "summed over the segments and multiplied by 2/(df*nseg), where df =",
+   "1/(dt*npnew) and nseg is the number of segments.",
+   "If the current window is not rectangular the segments overlap by half their",
+   "length, giving 2*ns-1 segments. No correction for the window is applied (see",
+   "windowfactor). y is a work buffer; y and z must have space for npnew points.",
+   "z becomes a frequency domain signal with np = npnew, dt = df and t1 = 0.",
+   "Nothing is left on the stack; use afft= to return z."
+  ],
+  "stack": {
+   "in": "npad ns x y z",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Receives the averaged spectrum"
+   },
+   {
+    "type": "signal",
+    "name": "y",
+    "text": "Work buffer"
+   },
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "Time history input data"
+   },
+   {
+    "type": "int",
+    "name": "ns",
+    "text": "Number of segments to average"
+   },
+   {
+    "type": "int",
+    "name": "npad",
+    "text": "If greater than zero, pad to twice the length"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:aread": {
+  "doc": [
+   "Read a signal from an ascii file of the kind written by awrite. Lines at the",
+   "top of the file that begin with \"#\" form the header and may set the type,",
+   "dt, t1, np and tag of the signal (#type, #dt, #t1, #np and one #tag line for",
+   "each tag field). The data values follow, one per line.",
+   "The range to read is given as a starting time or index and an ending time or",
+   "number of points; times are relative to the t1 and dt found in the header.",
+   "No more than the np given in the header is read, and s must have space for",
+   "the points requested. Prints \"Unable to open ...\" and stops if the file",
+   "cannot be opened. Nothing is left on the stack; use aread= to return s."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Receives the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "End time (real) -or- number of data points (int)"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time (real) -or- starting index (int)"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:awrite": {
+  "doc": [
+   "Write a signal to an ascii file. The header lines \"#dt\", \"#t1\" and \"#np\" are",
+   "written first, then one \"#tag\" line for each field of the signal's tag, then",
+   "the data values one per line. The values are written in the current number",
+   "format (see fix and sci). The file can be read back with aread. Prints",
+   "\"Unable to open file\" if the file cannot be created. The signal is not",
+   "changed and nothing is left on the stack; use awrite= to return s."
+  ],
+  "stack": {
+   "in": "fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to be written"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:binaryread": {
+  "doc": [
+   "Read a signal from a binary file of the kind written by binarywrite: a",
+   "4-byte float holding dt, followed by the data values as 4-byte floats.",
+   "Values are read until the end of the file is reached or the signal is full.",
+   "The start time is set to 0. Prints \"Unable to open ...\" and stops if the",
+   "file cannot be opened. Nothing is left on the stack; use binaryread= to",
+   "return s."
+  ],
+  "stack": {
+   "in": "fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Receives the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:binarywrite": {
+  "doc": [
+   "Write a signal to a binary file as 4-byte floats: first dt, then the data",
+   "values. Nothing else is stored, so the start time and tag are lost; the",
+   "start time of the signal itself is also set to 0. The file can be read back",
+   "with binaryread. Prints \"Unable to open ...\" and stops if the file cannot be",
+   "created."
+  ],
+  "stack": {
+   "in": "fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to be written"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "signal:convolvecirc": {
+  "doc": [
+   "Perform a circular convolution between two signals. s2 is overwritten with",
+   "the result. s1 is taken in wrap-around order, with zero lag at its first",
+   "point and negative lags at its end, as produced by irf or by an inverse FFT.",
+   "s2 is treated as periodic, so its length does not change:",
+   "",
+   "   s2(i) = dt * sum_{j=0}^{n1-1} s1((n1-j) mod n1) * s2((i+j) mod n2)",
+   "",
+   "where n1 and n2 are the lengths of s1 and s2 and dt is the time step of s2.",
+   "If lag is not zero the result is then rotated to the right by lag points",
+   "(see rotate). Nothing is left on the stack; use convolvecirc= to return s2."
+  ],
+  "stack": {
+   "in": "lag s1 s2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Raw time history data, overwritten with the result"
+   },
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "Impulse response function, in wrap-around order"
+   },
+   {
+    "type": "int",
+    "name": "lag",
+    "text": "Number of positions to rotate the result"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:correlate": {
+  "doc": [
+   "Perform a correlation between two signals. s1, a shorter signal than s2, is",
+   "first aligned with the start of s2 and the dot product of the overlapping",
+   "portions is calculated, with s1 in forward order. This is repeated as s1 is",
+   "moved along s2 one point at a time, and s2 is overwritten with the dot",
+   "products, each multiplied by the dt of s2:",
+   "",
+   "   s2(i) = dt * sum_{j=0}^{n1-1} s1(j) * s2(i+j)",
+   "",
+   "The length of s2 is reduced by n1, the length of s1, and its start time is",
+   "advanced by lag*dt. Nothing is left on the stack; use correlate= to return",
+   "s2."
+  ],
+  "stack": {
+   "in": "lag s1 s2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Time history data, overwritten with the result"
+   },
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "Signal to correlate against s2"
+   },
+   {
+    "type": "int",
+    "name": "lag",
+    "text": "Number of time steps added to the start time of s2"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:correlatecirc": {
+  "doc": [
+   "Perform a circular correlation between two signals. s2 is overwritten with",
+   "the result and is treated as periodic, so its length does not change:",
+   "",
+   "   s2(i) = dt * sum_{j=0}^{n1-1} s1(j) * s2((i+j) mod n2)",
+   "",
+   "where n1 and n2 are the lengths of s1 and s2 and dt is the time step of s2.",
+   "If lag is not zero the result is then rotated to the right by lag points",
+   "(see rotate). The start time is not changed. Nothing is left on the stack;",
+   "use correlatecirc= to return s2."
+  ],
+  "stack": {
+   "in": "lag s1 s2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Time history data, overwritten with the result"
+   },
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "Signal to correlate against s2"
+   },
+   {
+    "type": "int",
+    "name": "lag",
+    "text": "Number of positions to rotate the result"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:fetch": {
+  "doc": [
+   "Place a range of data values from a signal onto the stack as real numbers.",
+   "The range is given as a starting time or index and an ending time or number",
+   "of points, and does not extend past the end of the signal. The values are",
+   "pushed in order, so the last value of the range ends up on top of the stack.",
+   "The signal is not changed."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 s",
+   "out": "x[i] ... x[j]"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "End time -or- # of data points"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time -or- index"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "x[i]...x[j]",
+    "text": "One real for each data point in the range"
+   }
+  ],
+  "confidence": "medium"
+ },
+ "signal:fft2": {
+  "doc": [
+   "Calculate the fast fourier transform (FFT) of a complex-valued signal, in",
+   "place. The data are taken as np/2 complex points stored as alternating real",
+   "and imaginary parts, and the result is divided by the number of complex",
+   "points. The function does not provide any special treatment for handling",
+   "signal length; the data must have a length equal to some power of two. dt",
+   "becomes 1/(dt*np/2) and t1 becomes 0. Prints \"fft2 only operates on complex",
+   "signals.\" and stops if the signal is real-valued. Nothing is left on the",
+   "stack; use fft2= to return s."
+  ],
+  "stack": {
+   "in": "s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Complex-valued signal, transformed in place"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:ifft2": {
+  "doc": [
+   "Calculate the inverse of fft2: the inverse fast fourier transform of np/2",
+   "complex points stored as alternating real and imaginary parts, in place. No",
+   "scaling is applied, so fft2 followed by ifft2 restores the original data.",
+   "The data must have a length equal to some power of two. dt becomes",
+   "1/(dt*np/2) and the signal is marked as complex-valued. Nothing is left on",
+   "the stack; use ifft2= to return s."
+  ],
+  "stack": {
+   "in": "s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Complex-valued signal, transformed in place"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:newedits": {
+  "doc": [
+   "Create or update the edits file of a data file by comparing an original",
+   "signal x with an edited copy y. For every point at which x and y differ a",
+   "record is written holding the position of the point in the data file (its",
+   "index plus the offset of x), the new value and the old value. Both values",
+   "are converted back to raw counts using the calibration factors stored with",
+   "the signals. Records already in the edits file are merged in order of",
+   "position; where a point is edited again its original old value is kept.",
+   "The edits file is named after the data file with \".e\" added and is written",
+   "in the current directory by way of a temporary file and the system command",
+   "mv. If installed edits are in effect, the existing edits file is first",
+   "copied with rcp and local edits are switched on. x and y must have the same",
+   "t1 and dt; otherwise \"Incompatible start times for edit signals.\" or",
+   "\"Incompatible delta times for edit signals.\" is printed and execution stops."
+  ],
+  "stack": {
+   "in": "fnamein x y",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "y",
+    "text": "Edited signal"
+   },
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "Original signal, as read from the data file"
+   },
+   {
+    "type": "string",
+    "name": "fnamein",
+    "text": "Name of the data file"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium"
+ },
+ "signal:offset": {
+  "doc": [
+   "Return the offset of a signal: the index of its first data point within the",
+   "file it was read from, as set by abread and mustread. The offset is zero for",
+   "a new signal, grows by the starting index when subset is applied, and is",
+   "restored by reset."
+  ],
+  "stack": {
+   "in": "s",
+   "out": "offset"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "offset",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:phasederive": {
+  "doc": [
+   "Convert a signal of phase angles (radians) into frequency by differencing",
+   "over a window of the given size, in the units of dt. Each point is first",
+   "replaced by a running sum of the wrapped phase steps,",
+   "fmod(x(i)+2*pi-x(i+1),pi)/dt. The change in that sum across ns = size/dt",
+   "points, divided by 2*pi*size, is then meant to replace each point. The",
+   "length of the signal is reduced by ns+1 and its start time is advanced by",
+   "dt/2 + size/2.",
+   "As written, the second step does not advance through the data, so only the",
+   "first point receives the windowed difference. Nothing is left on the stack;",
+   "use phasederive= to return s."
+  ],
+  "stack": {
+   "in": "size s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Phase signal, modified in place"
+   },
+   {
+    "type": "real",
+    "name": "size",
+    "text": "Width of the differencing window"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:swrite": {
+  "doc": [
+   "Write a signal to a binary file as scaled 16-bit integers. The header holds",
+   "the signal type, the number of bytes per value (2), the number of",
+   "calibration factors (2), np, the number of timing errors (0), dt, t1, six",
+   "calibration factors and the tag. The data are scaled linearly so that the",
+   "minimum and maximum of the signal map to -32767 and +32767, and the two",
+   "factors that undo the scaling, x = cal0 + cal1*counts, are stored in the",
+   "header. Prints \"Unable to open file\" if the file cannot be created. The",
+   "signal is not changed."
+  ],
+  "stack": {
+   "in": "fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to be written"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium"
+ },
+ "signal:t1": {
+  "doc": [
+   "Get or set the start time of a signal. Used by itself, the start time is",
+   "returned. Following a store operator, the real value beneath the signal",
+   "becomes the new start time.",
+   "",
+   "Examples:",
+   "   x t1          \\ Return the start time of x",
+   "   0. x --> t1   \\ Set the start time of x to zero"
+  ],
+  "stack": {
+   "in": "s",
+   "out": "start"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "start",
+    "text": "Store form only: the new start time"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "start",
+    "text": "Returned when not storing"
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:t1skew": {
+  "doc": [
+   "Get or set the t1skew value held with a signal. The value is zero for a new",
+   "signal and is filled in from the \"t1skew\" entry of the file header by abread",
+   "and mustread. Used by itself, the value is returned. Following a store",
+   "operator, the real value beneath the signal becomes the new t1skew.",
+   "",
+   "Examples:",
+   "   x t1skew          \\ Return the t1skew of x",
+   "   0. x --> t1skew   \\ Set the t1skew of x to zero"
+  ],
+  "stack": {
+   "in": "s",
+   "out": "q"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "q",
+    "text": "Store form only: the new t1skew"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "q",
+    "text": "Returned when not storing"
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:tag": {
+  "doc": [
+   "Get or set the tag of a signal. The tag is a string of descriptive fields",
+   "separated by backslashes. Used by itself, the whole tag is returned.",
+   "Following a store operator, a string that begins with a backslash replaces",
+   "the whole tag; any other string is appended to the tag as a new field.",
+   "Prints \"Tag space already full!\" if the string is longer than 254",
+   "characters.",
+   "",
+   "Examples:",
+   "   x tag                 \\ Return the tag of x",
+   "   \"Units=g\" x --> tag   \\ Append a field to the tag of x"
+  ],
+  "stack": {
+   "in": "s",
+   "out": "tag"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   },
+   {
+    "type": "string",
+    "name": "tag",
+    "text": "Store form only: new tag, or field to append"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "string",
+    "name": "tag",
+    "text": "Returned when not storing"
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:tagfield": {
+  "doc": [
+   "Get or set one field of the tag of a signal. The fields of a tag are",
+   "separated by backslashes and are numbered from zero. Used by itself, field",
+   "nf is returned as a string; if there is no such field, \"Attempting to access",
+   "a nonexistent tag field.\" is printed and nf and the signal are put back on",
+   "the stack. Following a store operator, the string beneath nf replaces field",
+   "nf; if nf is greater than the number of fields, the string is added as a new",
+   "last field.",
+   "",
+   "Examples:",
+   "   0 x tagfield                 \\ Return the first tag field of x",
+   "   \"Units=g\" 0 x --> tagfield   \\ Replace the first tag field of x"
+  ],
+  "stack": {
+   "in": "nf s",
+   "out": "sp"
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "nf",
+    "text": "Field number, starting at zero"
+   },
+   {
+    "type": "string",
+    "name": "tag",
+    "text": "Store form only: new contents of the field"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "string",
+    "name": "sp",
+    "text": "Returned when not storing"
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:tekwrite": {
+  "doc": [
+   "Write a signal to the ascii file \"tek.plot\" in the current directory. Each",
+   "line holds the time and the value of one data point, in exponential format.",
+   "Any existing file of that name is replaced. Prints \"Unable to open file\" if",
+   "the file cannot be created."
+  ],
+  "stack": {
+   "in": "s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to be written"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "signal:xcorr": {
+  "doc": [
+   "Calculate the normalized cross correlation function of the real-valued time",
+   "histories x and y by way of the FFT. The signals are divided into ns",
+   "segments of np = np(x)/ns points. Each pair of segments is padded with",
+   "zeroes to twice the smallest power of two not less than np and transformed,",
+   "and conj(X)*Y is summed over the segments and transformed back.",
+   "The value at lag i is divided by ns, by the number of overlapping points",
+   "(taken as np-i+1) and by the product of the rms values of x and y, so the",
+   "result is a correlation coefficient. The means are not removed. z keeps lags",
+   "0 through 3*np/4-1, with dt equal to that of x and t1 = 0. xb and yb are",
+   "work buffers; xb, yb and z must have space for the padded length. Nothing is",
+   "left on the stack; use xcorr= to return z."
+  ],
+  "stack": {
+   "in": "ns x y xb yb z",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Receives the correlation function"
+   },
+   {
+    "type": "signal",
+    "name": "yb",
+    "text": "Work buffer"
+   },
+   {
+    "type": "signal",
+    "name": "xb",
+    "text": "Work buffer"
+   },
+   {
+    "type": "signal",
+    "name": "y",
+    "text": "Second time history"
+   },
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "First time history"
+   },
+   {
+    "type": "int",
+    "name": "ns",
+    "text": "Number of segments to average"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:xpsd": {
+  "doc": [
+   "Calculate the cross power spectral density of the real-valued time histories",
+   "x and y. The signals are divided into ns segments of np = np(x)/ns points.",
+   "Each segment has its mean removed, is scaled by sqrt(npnew/np), has the",
+   "current data window applied, is padded with zeroes to npnew points and is",
+   "transformed; npnew is the smallest power of two not less than np, multiplied",
+   "by 2**npad. conj(X)*Y is summed over the segments and multiplied by",
+   "2/(df*nseg), where df = 1/(dt*npnew) and nseg is the number of segments.",
+   "If the current window is not rectangular the segments overlap by half their",
+   "length, giving 2*ns-1 segments. No correction for the window is applied;",
+   "multiply the result by the square of windowfactor. xb and yb are work",
+   "buffers; xb, yb and z must have space for npnew points. z becomes a complex",
+   "frequency domain signal with np = npnew, dt = df and t1 = 0. Nothing is left",
+   "on the stack; use xpsd= to return z."
+  ],
+  "stack": {
+   "in": "npad ns x y xb yb z",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Receives the cross spectral density"
+   },
+   {
+    "type": "signal",
+    "name": "yb",
+    "text": "Work buffer"
+   },
+   {
+    "type": "signal",
+    "name": "xb",
+    "text": "Work buffer"
+   },
+   {
+    "type": "signal",
+    "name": "y",
+    "text": "Second time history"
+   },
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "First time history"
+   },
+   {
+    "type": "int",
+    "name": "ns",
+    "text": "Number of segments to average"
+   },
+   {
+    "type": "int",
+    "name": "npad",
+    "text": "Extra powers of two of zero padding"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "z",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "string:abread": {
+  "doc": [
+   "Read a signal from a binary data file that begins with an ascii header:",
+   "lines of the form \"key = value\", ending with a line that holds \"end-of-",
+   "header\". The header supplies nbytes, np, dt, t1 (or t1irig), type, t1skew,",
+   "dtype, the tag fields tag0 to tag19 and the calibration factors. Each 1- or",
+   "2-byte raw value is converted with the calibration polynomial selected by",
+   "the current units (eu, eun, volts or counts).",
+   "The range to read is given as a starting time or index and an ending time or",
+   "number of points. A real directly beneath fname is taken as a reference time",
+   "tr and subtracted from the start time in the header, so a range given as",
+   "times needs tr as well. Edits from the edits file (the file name with \".e\"",
+   "added) are applied unless editsoff is in effect; if a vector lies beneath",
+   "the range it receives the time and original value of each point that was",
+   "replaced. Files with dtype \"cw\" (3 or 6 bytes per value) are read by a",
+   "separate routine. If the header gives np = 0, values are read to the end of",
+   "the file and are appended to any data already in s.",
+   "Prints a message and stops if the file cannot be opened, if the header is",
+   "incomplete (\"Missing cal factors in an ascii file header.\", \"Missing data in",
+   "an ascii file header.\") or if the starting point cannot be located. Nothing",
+   "is left on the stack; use abread= to return s.",
+   "Note: the command is installed for strings, but the code expects the signal",
+   "on top of the stack with fname beneath it."
+  ],
+  "stack": {
+   "in": "[rejects] t1|i1 t2|i2 [tr] fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Receives the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "real",
+    "name": "tr",
+    "text": "Optional"
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "Ending time -or- length"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time -or- index"
+   },
+   {
+    "type": "vector",
+    "name": "rejects",
+    "text": "Optional. Receives the points replaced by edits"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:irf": {
+  "doc": [
+   "Build the impulse response function of an ideal band-pass filter. A transfer",
+   "function of 2**nu points with frequency spacing df = sr/2**nu is set to df",
+   "between the cutoff frequencies f1 and f2 (df/2 at the two cutoff frequencies",
+   "themselves) and to zero elsewhere, with zero phase, and is inverse fourier",
+   "transformed into tf. tf becomes a real-valued signal of 2**nu points with dt",
+   "= 1/sr and t1 = 0, in wrap-around order (zero lag at the first point).",
+   "Prints \"irffailed - wrong input parameters\" and stops if tf does not have",
+   "space for 2**nu points. Nothing is left on the stack; use irf= to return tf."
+  ],
+  "stack": {
+   "in": "f1 f2 nu sr tf",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "tf",
+    "text": "Receives the impulse response function"
+   },
+   {
+    "type": "real",
+    "name": "sr",
+    "text": "Sampling rate"
+   },
+   {
+    "type": "int",
+    "name": "nu",
+    "text": "2**nu is the number of points in the filter"
+   },
+   {
+    "type": "real",
+    "name": "f2",
+    "text": "Upper frequency cutoff"
+   },
+   {
+    "type": "real",
+    "name": "f1",
+    "text": "Lower frequency cutoff"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "tf",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:wavread": {
+  "doc": [
+   "Read a RIFF wav audio file into two signals. For a file with one channel the",
+   "data go to s1 and the length of s2 is set to zero; otherwise the first",
+   "channel goes to s1 and the second to s2. Samples of 8, 16 or 24 bits are",
+   "scaled to the range -1 to 1.",
+   "The range to read is given as a starting time or index and an ending time or",
+   "number of points, and is limited by the space available in the signals and",
+   "by the length of the file. dt is set to one over the sample rate and t1 to",
+   "the time of the first sample read. Nothing is read if the file cannot be",
+   "opened. Prints a message and stops if the file is not a valid wav file, or",
+   "if no data were read while readcheckon is in effect. Nothing is left on the",
+   "stack; use wavread= to return s1."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 fname s1 s2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Receives the second channel"
+   },
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "Receives the first channel"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "End time (real) -or- number of data points (int)"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time (real) -or- starting index (int)"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "signal:wavwrite": {
+  "doc": [
+   "Write two signals to a RIFF wav audio file as 16-bit stereo PCM, with s1 as",
+   "the first (left) channel and s2 as the second (right) channel. The number of",
+   "samples is the smaller of the two signal lengths, and the sample rate is",
+   "1/dt of s1 truncated to an integer. Both channels are multiplied by the same",
+   "factor, chosen so that the largest absolute value in either signal becomes",
+   "32767. The header values and the samples are byte swapped unless swab? is",
+   "true. Nothing is written if the file cannot be created. The signals are not",
+   "changed."
+  ],
+  "stack": {
+   "in": "fname s1 s2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s2",
+    "text": "Second (right) channel"
+   },
+   {
+    "type": "signal",
+    "name": "s1",
+    "text": "First (left) channel"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "string:wavsummary": {
+  "doc": [
+   "Print a summary of the header of a RIFF wav audio file: the chunk sizes,",
+   "audio format, number of channels, sample rate, byte rate, block alignment,",
+   "bits per sample, number of samples, bytes per sample and duration. The",
+   "duration, in seconds, is also returned on the stack. Prints \"Unable to open",
+   "file (...)\" if the file cannot be opened."
+  ],
+  "stack": {
+   "in": "fname",
+   "out": "duration"
+  },
+  "inputs": [
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "duration",
+    "text": "Length of the recording in seconds"
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:mustread": {
+  "doc": [
+   "Read a signal from a \"MUST\" file: an ascii header of \"key = value\" lines",
+   "ending with \"end-of-header\", followed by the data in binary. The header",
+   "supplies dt, t1, np, nbytes, t1skew, the data type (dtype) and the",
+   "calibration factors P0 to P5, I0, I1, V0 and V1. Each raw value is converted",
+   "with the calibration polynomial selected by the current units (eu, eun,",
+   "volts or counts). The data type may be rmis, pcmwis, PCMWIS, 8u, 8s, 16u,",
+   "uint, 16s, 24u, 24s, 32u, 32s, fp or dbl; when none is given it is chosen",
+   "from nbytes (1: 8u, 2: 16s, 3: 24u, 4: 32s, 6: 48-bit).",
+   "The range to read is given as a starting time or index and an ending time or",
+   "number of points. A real directly beneath fname is taken as a reference time",
+   "tr and subtracted from the t1 in the header, so a range given as times needs",
+   "tr as well. The vector rejects must be present; it is emptied and receives",
+   "the time and original value of each point replaced from the edits file (the",
+   "file name with \".e\" added). The edits file is loaded only for 1- and 2-byte",
+   "data, and edits are not applied while editsoff is in effect. s must have",
+   "space for the points requested. The offset, quantization and t1skew of s are",
+   "also set.",
+   "Prints a message and stops if the timing information is missing from the",
+   "header, if the format is not recognized (\"Unrecognized must file format.\"),",
+   "or if no data were read while readcheckon is in effect. Nothing is left on",
+   "the stack; use mustread= to return s."
+  ],
+  "stack": {
+   "in": "rejects t1|i1 t2|i2 [tr] fname s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Receives the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "real",
+    "name": "tr",
+    "text": "Optional. Reference time, subtracted from t1"
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "Ending time -or- length"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time -or- index"
+   },
+   {
+    "type": "vector",
+    "name": "rejects",
+    "text": "Receives the points replaced by edits"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "string:mustheader": {
+  "doc": [
+   "Read the ascii header of a \"MUST\" file into a list. The list L is first",
+   "cleared. Then, for each header line of the form \"key = value\" up to the",
+   "\"end-of-header\" line, a two-element list holding the key and the value is",
+   "appended to L. Both are stored as strings with leading and trailing white",
+   "space removed. Prints \"Unable to open ...\" and stops if the file cannot be",
+   "opened. Nothing is left on the stack; use mustheader= to return L."
+  ],
+  "stack": {
+   "in": "L fname",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   },
+   {
+    "type": "list",
+    "name": "L",
+    "text": "Receives the header as [key value] pairs"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "list",
+    "name": "L",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ }
+}

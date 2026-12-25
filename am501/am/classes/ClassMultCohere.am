@@ -1,0 +1,232 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load
+
+0 :Count
+0 :r
+0 :i
+0 :j
+0 :k
+0 :ia
+0 :ib
+
+\ --------------------------------------------------------------
+\ --
+\ --  multCohere ( ninputs navg size "id"    ---        ) :create
+\ --             (                           --- signal ) :reading
+\ --             ( [ signals ] signal2       ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"multCohere	( navg size id --- )" --> classes
+{ "multCohere"        :classname
+  ""                  :Identify --> Identify
+                      ^create
+  0                   :size     --> size
+  0                   :navg     --> navg
+  0                   :ni       --> ni
+  0                   :ny
+  true                :first?
+  false               :reading?
+  false               :writing?
+  false               :psdOnly?
+  false               :HSoff?
+  false               :HSwrite?
+  "rectangular"       :window
+  ""                  :Fname
+  ""                  :Iname
+  ""                  :Jname
+  "y"                 :Yid
+  "cohere"            :Job
+  navg size "gxy" crosspsd  obj :gxy
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                 setXaxis  4 Scalex,setLog
+  <linyaxis                 setYaxis  8 Scaley,setLin
+  <loglingrid               setGrid
+  { "Frequency (hz)"      } setXname
+  { "Coherence (re: 1.0)" } setYname
+  { "Multiple Coherence"  } setTitle
+  { plotnorm              } setPlot
+  \ ------------------------------------------------------------
+
+  [ ] :XS
+
+  0 1 ni { --> r
+     r 1 +  1  ni 1 + { --> i
+        i 1 ni 1 + { --> j
+           size signal
+           ":GS" i cnvs + "." + j cnvs + "." + r cnvs + interpret
+        }for
+     }for
+  }for
+
+  1 1 ni 1 + { --> i
+     i 1 ni 1 + { --> j
+        size signal
+        ":LS" i cnvs + "." + j cnvs + interpret
+     }for
+  }for
+
+  1 1 ni { --> i
+     size signal
+     ":HS" i cnvs + interpret
+  }for
+
+  size signal :y
+  size signal :ta
+  size signal :tb
+  size signal :tc
+  size signal :td
+  size signal :cy_x
+  size signal :gvv
+  size signal :ones
+
+} pltclass class :multCohere
+
+multCohere begin
+
+   { "<multCohere: " Identify + ">" +      } :printing
+
+   { -->> window gxy,setWindow             } :setWindow
+   { -->> navg   gxy,setNavg               } :setNavg
+   { -->  Job                              } :setJob
+   { true  --> reading?                    } :setReading
+   {                    true  --> writing? } :setWriting
+   { false --> reading? false --> writing? } :setNoReadWrite
+   { true  --> psdOnly?                    } :setPsdOnly
+   { true  --> HSoff?                      } :setHSoff
+   { true  --> HSwrite?                    } :setHSwrite
+   { --> Yid                               } :setYid
+
+   { drop "coherence" } :classname
+
+   { navg  cnvs "  " + 
+     fsize cnvs + } :showparams
+
+\-----------------------------------------------------------------------------
+\- Class variables
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Words to access signals
+\-----------------------------------------------------------------------------
+
+{ rot cnvs    "." +
+  rot cnvs  + "." +
+  swap cnvs +
+  "GS" swap + interpret } :GSr
+
+{ rot cnvs        "." +
+  rot cnvs      + "." +
+  swap cnvs     +
+  "--> GS" swap + interpret drop } :GSw
+
+{ swap cnvs "." +
+  swap cnvs +
+  "LS" swap + interpret } :LSr
+
+{ swap cnvs "." +
+  swap cnvs +
+  "--> LS" swap + interpret drop } :LSw
+
+{ cnvs     "HS" swap + interpret      } :HSr
+{ cnvs "--> HS" swap + interpret drop } :HSw
+
+\-----------------------------------------------------------------------------
+\- Additional definitions
+\-----------------------------------------------------------------------------
+
+{ --> z3! --> z2! --> z1!
+  z1 conjg z2 z3 * *
+} :triple
+
+{ --> td! --> tc! --> tb! --> ta!
+  ta tb * tc td * /
+} :ratio
+
+{ --> td! --> tc! --> tb! --> ta!
+  ta conjg tb * tc td * /
+} :cratio
+
+{ 1 1 0 GSr --> td dup / --> ones ! } :setOnes
+
+{ dup geth 4 roll ! 1 4 roll nint cnvr 3 {4 roll}repeat 5 roll puth ! } :fixHeader
+{ dup geth 3 roll nint cnvr 3 {3 roll}repeat 5 roll puth              } :fixDt
+
+{ 1 XS index np 16 le
+  { "Input data files have apparently not been read." view stop}if
+} :inputsavailable?
+
+{ dup length 1 - --> ni 
+  ni 1 + ny eq { false --> first? } { ni 1 + --> ny true --> first? }ifelse
+ 
+  XS clear 0 --> XS { --> XS }forall
+
+  1 1 ni 1 + { --> i
+     i ni 1 + eq {Yid}{i cnvs}ifelse --> Iname
+     i 1 ni 1 + { --> j
+        first? j ny eq or {
+           j ni 1 + eq {Yid}{j cnvs}ifelse --> Jname
+           Job ".psd." + Iname + "." + Jname + --> Fname Fname view
+           reading? Fname file? and
+           { Fname gxy binaryread fixHeader gxy              }
+           { inputsavailable? XS[ i ] XS[ j ] -->> gxy fixDt }ifelse
+           i j 0 GSw
+           writing? {Fname gxy binarywrite}if
+        }if
+     }for
+  }for 
+
+  psdOnly? not{
+
+     setOnes
+
+     1 1 ni { --> r
+        r 1 +  1  ni 1 + { --> j
+           first? j ny eq or {
+              Job ".ls." + r cnvs + ":" + j cnvs + view
+              r j r 1 - GSr
+              r r r 1 - GSr --> ta /
+              r j       LSw
+           }if
+        }for
+
+        r 1 +  1  ni 1 + { --> i
+           i 1 ni 1 + { --> j
+              first? j ny eq or {
+                 "PSD - " r cnvs + ":" + i cnvs + ":" + j cnvs + view
+                 i j r 1 - GSr
+                 r j       LSr
+                 r i r 1 - GSr --> ta conjg * -
+                 i j r     GSw
+              }if
+           }for
+        }for
+     }for
+
+     HSoff? not {
+        1 1 ni { ni swap - 1 + --> i
+           i ni 1 + LSr --> ta
+           Job ".hs." + i cnvs + "." + Yid + --> Fname Fname view
+           i 1 + 1 ni { --> j
+              "   HS  - " i cnvs + ":" + j cnvs + view
+              i j LSr
+              j   HSr --> tb * - --> ta 
+           }for
+           i HSw
+           HSwrite? { Fname i HSr binarywrite }if
+        }for
+
+     }if
+
+     ones
+     ni 1 + ni 1 + ni GSr --> ta 
+     ni 1 + ni 1 + 0  GSr --> tb / -  --> cy_x !
+
+  }if
+
+} :writing
+
+{ cy_x } :reading
+
+end
+

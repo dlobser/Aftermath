@@ -1,0 +1,167 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassEnv"          load
+
+0 vector :BackVector
+0 vector :RightVector
+0 vector :Vbbbbb true :BackShadow?   
+0 vector :Vrrrrr true :RightShadow?  
+
+{ RightShadow? { RightVector } { 0 } ifelse } :RightShadow
+{ BackShadow?  { BackVector  } { 0 } ifelse } :BackShadow
+
+\ --------------------------------------------------------------
+\ --
+\ --  Image ( nbits size id ---        ) :create
+\ --
+\ --------------------------------------------------------------
+
+{ "Image"   :classname
+            :Identify
+            ^create
+  0 :NR
+  0 :NC 
+  0 :IC
+  0 :NP --> NP
+  4 :Nbits --> Nbits Nbits 8 ne { 4 --> Nbits } if
+  0. :x1 1. :x2
+  0. :y1 1. :y2
+  NP matrix :M
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis              setXaxis 8 Scalex,setLin
+  <linyaxis              setYaxis 5 Scaley,setLin
+  { -1 -1 -5 -5        } setGrid
+  { "Time (seconds)" } setXname
+  { "Frequency (hz)" } setYname
+  { ""               } setTitle
+  {                  } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :Image
+Image begin
+
+  { "<Image: " Identify + ">" + } :printing
+
+  0 vector :v
+  0 :i
+
+  { np 1 - } :length
+
+  { --> y2 --> y1 --> x2 --> x1             } :setRange
+  { --> Nbits Nbits 8 ne { 4 --> Nbits } if } :setBits
+
+  { >v
+    NR 0 eq { v np --> NR NR M --> nr } if
+    M nc 1 + M --> nc
+    NC 1 + --> NC
+    0 1 v length { --> i v[ i ] i IC M --> index drop } for
+    IC 1 + --> IC
+  } :writing
+
+  { M transpose
+    x1 x2 y1 y2 --> x2 --> x1 --> y2 --> y1
+  } :Transpose
+
+  { 0 M --> nr
+    0 M --> nc
+    0   --> NC
+    0   --> NR 
+    0   --> IC } :clear
+
+  { x1 x2 y1 y2 Nbits M } :reading
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  Image3d ( window size id ---        ) :create
+\ --
+\ --------------------------------------------------------------
+
+{ "Image3d"   :classname
+              :Identify
+              ^create
+  0. :linethickness
+  0 :NR --> NR
+  0 :NC --> NC
+  0 :IC
+  NR NC * :NP
+  0. :x1 1. :x2
+  0. :y1 1. :y2
+  NP matrix :M
+  NR NC max 
+  dup vector :VX 
+  dup vector :VY
+  dup vector :VB
+  dup vector :VR !
+  "EB" env obj :EB
+
+  0 --> NR
+  0 --> NC
+
+  true :BACKShadow?
+  true :RIGHTShadow?
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis            setXaxis 5 Scalex,setLin
+  <linyaxis            setYaxis 5 Scaley,setLin
+  <linzaxis            setZaxis 5 Scalez,setLin
+  { -1 -1 -5 -5      } setGrid
+  { "Time (seconds)" } setXname
+  { "Frequency (hz)" } setYname
+  { "g**2/hz"        } setZname
+  { ""               } setTitle
+  {                  } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :Image3d
+Image3d begin
+
+  { "<Image3d: " Identify + ">" + } :printing
+
+  0 vector :v
+  0 :i
+
+  { --> BACKShadow?             } :setBackshadow
+  { --> RIGHTShadow?            } :setRightshadow
+  { --> linethickness           } :setLinethickness
+  { --> y2 --> y1 --> x2 --> x1 } :setRange
+
+  { M transpose
+    VX VY >VX >VY
+    VB VR >VB >VR     } :Transpose
+
+  { np 1 - } :length
+
+  { VX clear 0 1 v length { v index drop dup VX put } for } :setVX
+
+  { >v dup 
+    dup v max --> VR
+    --> VY
+    v --> EB
+    NR 0 eq { setVX v np --> NR NR M --> nr } if
+    M nc 1 + M --> nc
+    NC 1 + --> NC
+    0 1 v length { --> i v[ i ] i IC M --> index drop } for
+    IC 1 + --> IC
+    EB --> VB
+  } :writing
+
+  { VX clear
+    VY clear
+    VB clear
+    VR clear
+    EB,clear
+    0 M --> nr
+    0 M --> nc
+    0   --> NC
+    0   --> NR 
+    0   --> IC } :clear
+
+  { BACKShadow?  --> BackShadow?
+    RIGHTShadow? --> RightShadow?
+    VB >BackVector
+    VR >RightVector
+    linethickness BackShadow RightShadow VX VY M } :reading
+
+end
+

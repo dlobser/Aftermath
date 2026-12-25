@@ -1,0 +1,40 @@
+
+[
+[ "tiv01.rmis" "orizaba:/usr1/post_flight/rmis/TIV01/TIV01."   ]
+[ "tiv04.rmis" "orizaba:/usr1/post_flight/rmis/TIV04/TIV04."   ]
+[ "tiv05.rmis" "orizaba:/usr1/post_flight/rmis/TIV05/TIV05."   ]
+[ "tiv06.rmis" "caligula:/usr/people/lobser/rmis/tiv06/TIV06." ]
+
+[ "tiv01.lois"  "orizaba:/usr1/post_flight/op/tical/lois/TIV01/K1"    ]
+[ "tiv04.lois"  "orizaba:/usr1/post_flight/op/tical/lois/TIV04/K4"    ]
+[ "tiv05.lois"  "orizaba:/usr1/post_flight/lois/tiv05/K5"             ]
+[ "ct03.lois"   "orizaba:/usr1/post_flight/op/tical/lois/CT03/ct3"    ]
+[ "t34d03.lois" "orizaba:/usr1/post_flight/op/tical/lois/T34D03/34d3" ]
+
+[ "tiv05.wis.c.lf"  "orizaba:/usr1/post_flight/wis/tiv05/ct-2/lf/"           ]
+[ "tiv05.wis.t.lf"  "orizaba:/usr1/post_flight/wis/tiv05/trs1/lf/"           ]
+[ "tiv05.wis.tr.lf" "orizaba:/usr1/post_flight/wis/tiv05/trs1/lf/resampled/" ]
+[ "tiv05.wis.c.hf"  "orizaba:/usr1/post_flight/op/tical/wis/TIV05/ct-2/hf/"  ]
+[ "tiv05.wis.t.hf"  "orizaba:/home/blowe/tiv05hf/trs120ips/"                 ]
+
+[ "tiv04.wis.c.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV04/cs3/"  ]
+[ "tiv04.wis.c.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV04/cs3/"  ]
+[ "tiv04.wis.t.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV04/tel4/" ]
+[ "tiv04.wis.t.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV04/tel4/" ]
+
+[ "tiv01.wis.c.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/cs3/"     ]
+[ "tiv01.wis.c.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/cs3/"     ]
+[ "tiv01.wis.t.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/tel4/"    ]
+[ "tiv01.wis.t.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/tel4/"    ]
+[ "tiv01.wis.j.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/jdtf/"    ]
+[ "tiv01.wis.j.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/jdtf/"    ]
+[ "tiv01.wis.a.lf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/antigua/" ]
+[ "tiv01.wis.a.hf" "orizaba:/usr1/post_flight/op/tical/wis/TIV01/antigua/" ]
+
+] :files
+
+{ "[" / swap drop
+  "]" / swap 
+  "]" / swap drop 
+  swap lower files case swap + 
+} :file 

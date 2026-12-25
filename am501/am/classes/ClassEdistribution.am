@@ -1,0 +1,107 @@
+{ "" :Identify --> Identify
+
+  0 :nf
+  0 vector :vxp
+  0 vector :vpx
+  0 signal :xf
+
+  0 signal :xp
+
+} root class :edistribution edistribution begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0. :r1
+0. :r2
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<edistribution:" Identify + ">" + } :printing
+
+{ @ int? { buildPdf }{ buildCdf }ifelse } :writing
+
+{ pdf } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ vxp lookup } :F
+{ vpx lookup } :Fi
+
+{ randomu vpx lookup } :r
+
+{ checkPdf
+  xf lookup
+} :f
+
+{ vxp         } :cdf
+{ checkPdf xf } :pdf
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ xf,np 0 eq{
+     nf 0 eq{ 50 --> nf }if
+     nf buildPdf
+  }if
+} :checkPdf
+
+{ @ np --> vpx,mp --> vpx
+
+  xf clear
+
+  vpx,np --> xp,mp
+
+  vpx --> xp
+  .5 1. vpx,np cnvr / ** -->> r2 1. swap - --> r1
+  r2 r1 - vpx,np 1 - cnvr / --> xp,dt r1 --> xp,t1
+  xp sort= --> vpx
+
+  vpx,np --> vxp,mp vpx -->> vxp swapxy
+
+} :buildCdf
+
+{ --> nf
+  nf --> xf,mp xf clear
+  vxp,np 0 gt{
+     vxp xmin --> r1
+     vxp xmax --> r2
+     r2 r1 - nf 1 - cnvr / r1 nf xf init
+     { vxp lookup } xf functionx
+     xf derive
+  }if
+} :buildPdf
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+{
+"------------------------------------------------------------------------------"    message
+"Class Edistribution"                                                               message
+" "                                                                                 message
+'  "d" edistribution obj :d'                                                        message
+" "                                                                                 message
+"  This class calculates the empirical distribution from a given data set."         message
+" "                                                                                 message
+"  writing:   x     --> xj   \ Provide the data set."                               message
+"       or    50    --> xj   \ Calculate the pdf with 50 bins."                     message
+"                            \"                                                     message
+"  reading:   pdf            \ Return the pdf estimated from the data."             message
+"                            \"                                                     message
+"  F:         r xj,F         \ Return the cdf at r."                                message
+"  Fi:        p xj,Fi        \ Return the inverse cdf at probability p"             message
+"  f:         r xj,f         \ Return the pdf at r."                                message
+"  r:           xj,r         \ Return a random variate from the distribution."      message
+"  cdf:         xj,cdf       \ Return the cdf function (a vector)."                 message
+"  pdf:         xj,pdf       \ Return the pdf function (a signal)."                 message
+"------------------------------------------------------------------------------"    message
+} :help
+
+end

@@ -1,0 +1,158 @@
+"ClassDistributions" load
+
+{ "" :Identity --> Identity
+
+  0. :pconf
+  0. :rp
+  0. :ns
+  0. :rk
+  0. :df
+  0. :delta
+  0. :T
+  0. :rn
+  0  :n
+
+  1000.1 :itrmax
+  1.0e-6 :errmax
+
+} root class :tolerance1 tolerance1 begin
+
+\----------------------------------------
+\- Class variables
+\----------------------------------------
+
+  0.79788456080286535588 :r2pi
+  0.57236494292470008707 :alnrpi
+
+  0. :Gamma
+  0. :a
+  0. :albeta
+  0. :b
+  0. :del
+  0. :en
+  0. :errbd
+  0. :geven
+  0. :godd
+  0. :lambda
+  0. :p
+  0. :q
+  0. :lrxb
+  0. :rxb
+  0. :s
+  0. :tt
+  0. :x
+  0. :xeven
+  0. :xodd
+
+  true :negdel
+
+\----------------------------------------
+\- Implicit functions
+\----------------------------------------
+
+{ "<tolerance1:" Identity + ">" + } :printing
+{ rk                              } :reading
+{ setNsamples pconf solvek --> rk } :writing
+
+\----------------------------------------
+\- Public functions
+\----------------------------------------
+
+{ -->> rp N,Fi ns sqrt * --> delta } :setP
+{ --> pconf                        } :setConfidence
+
+\----------------------------------------
+\- Private functions
+\----------------------------------------
+
+{ --> Gamma 30. -30. Gamma 
+  { --> rk rk ns sqrt * --> T
+    delta df T calc_pconf
+    pconf
+  } solve
+} :solvek
+
+{ cnvr --> ns ns 1. - --> df rp N,Fi ns sqrt * --> delta } :setNsamples
+
+{ -1. * } :neg
+
+{ \
+  \ Russ Lenth's routine for the cdf
+  \ of the noncentral t distribution
+  \
+  \ delta = noncentrality term
+  \ df    = # degrees of freedom
+  \ T     = z-location to calculate the cdf
+  \
+
+  --> T --> df --> delta
+  
+  0. --> pconf
+  df 0.0 le{
+    "Degrees of freedom less than or equal to zero" view
+    stop
+  }if
+
+  T     --> tt
+  delta --> del
+  false --> negdel
+  T 0.0 lt{
+    true    --> negdel
+    tt  neg --> tt
+    del neg --> del
+  }if
+
+  T T * @ df + / --> x
+
+  x 0. gt{
+     del del *              --> lambda
+     -0.5 lambda * exp 2. / --> p
+     r2pi p * del *         --> q
+     0.5 p -                --> s
+     0.5                    --> a
+     0.5 df *               --> b
+
+     1. x - ln b *          --> lrxb
+     lrxb exp               --> rxb
+
+     alnrpi b gammln + a b + gammln -     --> albeta
+     a b x betai                          --> xodd
+
+     2. ln lrxb + a x ln * albeta - + exp --> godd
+     1. rxb -                             --> xeven
+     
+     b x * rxb *                          --> geven
+     p xodd * q xeven * +                 --> pconf
+
+     1. --> en
+     { a 1. + --> a
+       xodd  godd  - --> xodd
+       xeven geven - --> xeven
+
+       godd  x * a b + 1.0 - * a /       --> godd
+       geven x * a b + 0.5 - * a 0.5 + / --> geven
+
+       p lambda * en 2. * /       --> p
+       q lambda * 2. en * 1. + /  --> q
+       s p -    --> s
+       en 1.0 + --> en
+       pconf p xodd * + q xeven * + --> pconf
+       2.0 s * xodd godd - *        --> errbd
+     }{ errbd errmax gt en itrmax le and not }until
+  }if
+
+
+  en itrmax gt{
+    "Unable to converge in calc_pconf" view
+    stop
+  }if
+
+  pconf 1. del N,F - + --> pconf
+  negdel{ 1. pconf - --> pconf }if
+
+} :calc_pconf
+
+end
+
+
+

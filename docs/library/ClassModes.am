@@ -1,0 +1,23 @@
+{ "" :Identify --> Identify
+  0 matrix :m
+  0 matrix :d
+  0 matrix :e
+
+  true :destroy? --> destroy?
+
+} root class :Eigen Eigen begin
+
+  { "<Eigen: " Identify + ">" + } :printing
+
+  { e } :eigenvectors
+  { d } :eigenvalues
+
+  { d } :reading
+
+  { destroy?
+    { >m                               }
+    { dup nr dup * m --> mp --> m drop } ifelse
+    m nr d --> mp m nr m nc * e --> mp d e m eigen_sym 
+  } :writing
+
+end

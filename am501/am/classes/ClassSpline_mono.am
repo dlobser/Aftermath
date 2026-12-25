@@ -1,0 +1,64 @@
+{ "" :identify --> identify
+  0  :n        --> n
+
+  0  :last
+  2  :nwrap
+  0. :t
+
+  0 vector :vin
+  0 vector :vx
+  0 vector :vy
+
+  0 vector :vxin
+  0 vector :vyin
+
+  n signal :x
+  n vector :v
+  n vector :vxout
+  n vector :vyout
+
+} root class :Spline_mono Spline_mono begin
+
+0 :i
+0 :j
+
+{ --> n
+  n x     --> mp
+  n v     --> mp
+  n vxout --> mp
+  n vyout --> mp
+} :setN
+
+{ --> nwrap } :setNwrap
+
+{ t 1. + --> t } :inc
+{ t swap --> vy t swap --> vx inc } :pushxy
+
+{ >vin
+
+  vin np 1 - --> last
+
+  vin np vx  --> mp
+  vin np vy  --> mp
+  vin np x   --> mp
+
+  vin x copyx= 1. over --> dt .0 over --> t1 --> vx
+  vin x copyy= 1. over --> dt .0 over --> t1 --> vy
+
+  vx xmax vx xmin - n 1 - cnvr / vx xmin n x init= --> vxout
+  vy xmax vy xmin - n 1 - cnvr / vy xmin n x init= --> vyout
+
+  vxout vx splint_mono
+  vyout vy splint_mono
+
+  vyout x copyy= v copyy
+  vxout x copyy= v copyx
+
+} :writing
+
+{ v } :reading
+
+{ "<Spline:" identify + ">" + } :printing
+
+end
+

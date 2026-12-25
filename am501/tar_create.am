@@ -1,0 +1,34 @@
+
+"am501" :S
+
+true    :run?
+
+\-------------------------------------------------------------------
+\- Create a new tar file for the `S` directory after having made
+\- edits to the code so that the tar file can be copied over the the
+\- Edison computer for compilation.
+\-
+\- This will make a copy of the current `S` directory
+\- as `S`_old, deleting the previous copy if necessary. It will
+\- then extract the contents of the tar file and then deleted the
+\- tar file.
+\-------------------------------------------------------------------
+
+  { "Executing:  " swap + view } :report
+
+  { run?{system}{report}ifelse } :System
+
+\-------------------------------------------------------------------
+
+S ".tar" + file? {
+   "Deleting the existing " S + ".tar file." + view
+   "rm " S + ".tar" + System
+}if
+
+\-------------------------------------------------------------------
+
+"Creating the new " S + ".tar file." +         view
+"tar cvf " S + ".tar " + S + System
+
+\-------------------------------------------------------------------
+

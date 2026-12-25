@@ -1,0 +1,166 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  distribution ( size id ---        ) :create
+\ --               (         --- signal ) :reading
+\ --               (  signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"distribution	(size id --- )" --> classes
+{ "distribution" :classname
+                 :Identify
+                 ^create
+  0 signal       :xdata
+  0 signal       :pdbuffer
+  0              :size --> size
+  1000 signal    :Normal
+  1000 signal    :NormalBak
+  size signal    :pd 
+  0    signal    :xt 
+  false          :eu?
+  true           :fuzz?
+  0.             :Mean
+  0.             :Mdev
+  0.             :Sdev
+  0.             :Skewness
+  0.             :Kurtosis
+  0.             :x1
+  0.             :x2
+  0.             :y1
+  0.             :y2
+  0.             :z
+  0              :i
+  0              :i1
+
+   .01 -5. 1000 NormalBak init
+   { dup * -2. / exp 2. pi * sqrt / } NormalBak functionx= integrate
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "z"                                 } setXname
+  { "P(z)"                              } setYname
+  { "Probability Distribution Function" } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :distribution distribution begin
+  
+   { true --> eu? } :setEu
+
+   { "<distribution: " Identify + ">" + } :printing
+   { drop "distribution" } :classname
+   { size cnvs +         } :showparams
+
+   { pd } :reading
+
+   { 1. min --> y2
+     0. max --> y1
+   } :setRange
+
+   { >xt
+     0 --> i
+     { xt[ i ] y1 lt i xt np lt and }
+     { i 1 + --> i                  } while
+     xt t1 xt dt i 1 - cnvr * + 
+
+     { xt[ i ] y2 lt i xt np lt and }
+     { i 1 + --> i                  } while
+     xt t1 xt dt i cnvr * + 
+   } :Calculatex
+
+   { >xt --> z
+
+     z 0. gt z 1. lt and
+     { 1 --> i
+       { xt[ i ] z lt i xt np lt and }
+       { i 1 + --> i                 } while
+       i 1 - --> i1
+       z       xt[ i1 ] - 
+       xt[ i ] xt[ i1 ] - /
+       i 1 - cnvr +
+       xt dt * xt t1 +
+     } if
+   } :getx
+
+   { pd     getx } :GetX
+   { Normal getx } :NormalGetX
+
+   { >xdata 
+     xdata np pdbuffer --> mp
+     xdata   -->> pdbuffer
+     moments -->  Kurtosis
+             -->  Skewness
+             -->  Sdev
+             -->  Mdev
+             -->  Mean
+     pdbuffer fuzz? { fuzz }{!}ifelse
+     -1. Mean * pdbuffer +
+     1.  Sdev / pdbuffer *
+     size pdbuffer sort= pd probdist
+   } :calcDistribution
+
+   { --> fuzz? } :setFuzz
+
+   { eu? {
+        pd dt Sdev *        pd --> dt
+        pd t1 Sdev * Mean + pd --> t1
+     } if
+   } :adjustEU
+
+   { calcDistribution adjustEU   
+     y1 y2 lt {  pd Calculatex pd dup truncate } if
+   } :writing
+
+   { NormalBak --> Normal
+     eu? {
+        Normal dt Sdev *        Normal --> dt
+        Normal t1 Sdev * Mean + Normal --> t1
+     } if
+     y1 y2 lt { Normal Calculatex Normal dup truncate } if
+     Normal 
+   } :normal
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  pdf ( size id ---        ) :create
+\ --      (         --- signal ) :reading
+\ --      (  signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"pdf        ( size id --- )" --> classes
+{ ^create
+  "pdf" --> classname
+
+   .01 -5. 1000 NormalBak init
+   { dup * -2. / exp 2. pi * sqrt / } NormalBak functionx
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                          setXaxis  8 Scalex,setLin
+  <linyaxis                          setYaxis  8 Scaley,setLin
+  <linlingrid                        setGrid
+  { "z"                            } setXname
+  { "P(z)"                         } setYname
+  { "Probability Density Function" } setTitle
+  { plotnorm                       } setPlot
+  \ ------------------------------------------------------------
+}
+distribution class :pdf
+ 
+pdf begin
+
+   { "<pdf: " Identify + ">" + } :printing
+
+   { drop "pdf" } :classname
+ 
+   { calcDistribution
+     adjustEU 
+     pd derive
+   } :writing
+
+end
+

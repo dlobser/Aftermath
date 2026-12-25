@@ -1,0 +1,47 @@
+#!/bin/bash
+# Run this script with the command:  source Build.src
+#
+# Commented out jobs will be skipped.
+
+  amhere=`pwd`
+
+  checka=x
+  checkb=x
+# checkc=x
+  checkd=x
+
+#====================================================================
+#= Compile the Aftermath executable.
+#====================================================================
+
+  if [ $USER = "greglobser" ]
+  then
+     echo I am root
+  else 
+     AMPATH=`pwd`/classes
+     echo $AMPATH
+     echo "Not root!"
+  fi
+
+if [ $checka ]
+then
+   echo a
+fi
+
+if [ $checkb ]
+then
+   echo b
+   if [ $checkd ]
+   then
+      echo d1
+
+      echo d2
+   fi
+fi
+
+if [ $checkc ]
+then
+   echo c
+fi
+
+echo "amhere = $amhere"

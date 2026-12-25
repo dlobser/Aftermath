@@ -1,0 +1,59 @@
+{ "mafilter" :classname
+  ""         :Identify  --> Identify
+
+  0 signal :xin
+  0 signal :xmean
+  0 signal :z
+
+  0 :nfilt --> nfilt
+
+} root class :mafilter mafilter begin
+
+\--------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------
+
+0 :i
+0 :n
+
+\--------------------------------------------------------------
+\- Implicit functions
+\--------------------------------------------------------------
+
+{ "<mafilter:" Identify + ">" + } :printing
+
+{ xmean } :reading
+
+{ >xin
+  nfilt z --> mp
+  xin,np --> xmean,mp
+  xmean clear
+  nfilt 2 / --> n
+  
+  0 1 n 1 - { xin index --> xmean }for
+
+  n 1 xin np 1 - n - { --> i
+    i n - nfilt xin z truncate
+    z mean --> xmean
+  }for
+  xin np n - 1 xin np 1 - { xin index --> xmean }for
+  xin t1 xmean --> t1
+  xin dt xmean --> dt
+} :writing
+
+\--------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------
+
+{ --> nfilt } :setNfilt
+
+\--------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------
+
+\--------------------------------------------------------------
+end
+
+
+
+

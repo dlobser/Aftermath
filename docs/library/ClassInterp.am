@@ -1,0 +1,53 @@
+\ --------------------------------------------------------------
+\ --
+\ --  fftinterp (           ---        ) :create
+\ --            ( nu signal ---        ) :writing
+\ --            (           --- signal ) :reading
+\ --
+\ --------------------------------------------------------------
+
+{ ""        :Identify --> Identify
+  0         :nupad
+  0.        :T1
+  0.        :Tmax
+  0         :nyquist
+  0         :np
+  ( 0. 0. ) :z
+  0 signal  :x
+} root class :fftinterp fftinterp begin
+
+{ "<fftinterp: " Identify + ">" + } :printing
+
+{ >x            --> nupad
+  x t1          --> T1
+  x xmax x dt + --> Tmax
+
+  nupad pow2 x mp gt {
+     "Signal not large enough to hold interpolated data." view
+      nupad pow2
+      stop
+  } if
+
+  nupad 16 gt {
+     "Attempting to interpolate too many points." view
+      nupad pow2
+      stop
+  } if 
+
+  x np --> np
+  np ceiling2 x zeropad= fft
+  x np 2 / --> nyquist
+  x[ nyquist ] --> z
+  ( 0. 0. ) --> x[ nyquist ]
+  x np ceiling2 nupad pow2 * x zeropad
+  z --> x[ nyquist ]
+  x ifft
+  T1 x --> t1
+  0 np nupad pow2 * x @truncate
+
+} :writing
+
+{ x } :reading
+
+end
+

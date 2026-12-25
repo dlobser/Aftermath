@@ -1,0 +1,378 @@
+"drives" load
+
+\-------------------------------------------------------------------
+\- ClassSynchronize
+\-
+\- Synchronize the contents of two directories
+\-------------------------------------------------------------------
+
+{ "synchronize" :classname
+  "" :Identify --> Identify
+
+  "" :Base
+  "" :Base1
+  "" :Base2
+  "" :Dir1
+  "" :Dir2
+  "" :Card
+  "" :Card1
+  "" :Current
+  "" :S
+  "" :Ta
+  "" :Tb
+  "" :Exclusion
+  0  :iexclude
+  0  :i
+  0  :j
+  0  :baselength
+  0  :size_exclusion
+  0  :size_D
+
+  false :done?
+  false :alldone?
+  false :copy?
+  true  :show?
+
+  [ ] :Exclusions
+  [ ] :iExclusions
+
+  [ ] :T1
+  [ ] :F1
+  [ ] :D1
+
+  [ ] :T2
+  [ ] :F2
+  [ ] :D2
+
+  [ ] :TT
+  [ ] :FF
+  [ ] :DD
+
+  Bin_drive "/cygwin/bin/ls" + :ls_exe
+  Bin_drive "/tmp/" +          :tmp_dir
+
+} root class :synchronize synchronize begin
+
+\-------------------------------------------------------------------
+\- Class variables
+\-------------------------------------------------------------------
+
+"" :Permissions
+"" :Year
+"" :Month
+"" :Day
+"" :Time
+"" :Hms
+"" :Fname
+"" :S1
+"" :S2
+"" :S3
+0  :i1
+0  :i2
+
+[
+[ "Jan" "01" ]
+[ "Feb" "02" ]
+[ "Mar" "03" ]
+[ "Apr" "04" ]
+[ "May" "05" ]
+[ "Jun" "06" ]
+[ "Jul" "07" ]
+[ "Aug" "08" ]
+[ "Sep" "09" ]
+[ "Oct" "10" ]
+[ "Nov" "11" ]
+[ "Dec" "12" ]
+] :MonthSwitch
+
+{ MonthSwitch switch not{ "Month not found" view stop }if } :getmonth
+
+\-------------------------------------------------------------------
+\- Implicit functions
+\-------------------------------------------------------------------
+
+{ "<synchronize:" Identify + ">" + } :printing
+{ doSynchronization                } :writing
+
+\-------------------------------------------------------------------
+\- Public functions
+\-------------------------------------------------------------------
+
+{ --> ls_exe  } :set_ls_exe
+{ --> tmp_dir } :set_tmp_dir
+
+{ true  --> copy?  } :setCopy_on
+{ false --> copy?  } :setCopy_off
+{ true  --> show?  } :setShow_on
+{ false --> show?  } :setShow_off
+{ >Exclusions      } :setExclusions
+{ Exclusions clear } :clearExclusions
+
+\-------------------------------------------------------------------
+\- Synchronize function
+\-------------------------------------------------------------------
+
+{ 0 1 D1 length 1 - { --> i
+    i 0 eq{
+       D2 length 0 eq{
+         copy?{ "mkdir " Base2 +           system }if
+         show?{ "mkdir " Base2 +           view   }if
+       }if
+    }{
+       D1[ i ] D2 find not{
+         copy?{ "mkdir " Base2 + D1[ i ] + system }if
+         show?{ "mkdir " Base2 + D1[ i ] + view   }if
+       }if
+    }ifelse
+  }for
+} :updateDir2
+
+{ 0 1 D2 length 1 - { --> i
+    i 0 eq{
+       D1 length 0 eq{
+         copy?{ "mkdir " Base1 +           system }if
+         show?{ "mkdir " Base1 +           view   }if
+       }if
+    }{
+       D2[ i ] D1 find not{
+         copy?{ "mkdir " Base1 + D2[ i ] + system }if
+         show?{ "mkdir " Base1 + D2[ i ] + view   }if
+       }if
+    }ifelse
+  }for
+} :updateDir1
+
+{ 0 1 F1 length 1 - { --> i
+    F1[ i ] --> Fname
+    T1[ i ] --> Ta
+    Fname F2 findindex --> j
+    j 0 lt{
+       copy?{ "cp -f -p " Base1 + Fname + " " + Base2 + Fname + system }if
+       show?{ "cp -f -p " Base1 + Fname + " " + Base2 + Fname + view   }if
+    }{
+       T2[ j ] --> Tb
+       Ta Tb gt{
+          copy?{ "cp -f -p " Base1 + Fname + " " + Base2 + Fname + system }if
+          show?{ "cp -f -p " Base1 + Fname + " " + Base2 + Fname + view   }if
+       }if
+    }ifelse
+  }for
+} :updateFiles2
+
+{ 0 1 F2 length 1 - { --> i
+    F2[ i ] --> Fname
+    T2[ i ] --> Ta
+    Fname F1 findindex --> j
+    j 0 lt{
+       copy?{ "cp -f -p " Base2 + Fname + " " + Base1 + Fname + system }if
+       show?{ "cp -f -p " Base2 + Fname + " " + Base1 + Fname + view   }if
+    }{
+       T1[ j ] --> Tb
+       Ta Tb gt{
+          copy?{ "cp -f -p " Base2 + Fname + " " + Base1 + Fname + system }if
+          show?{ "cp -f -p " Base2 + Fname + " " + Base1 + Fname + view   }if
+       }if
+    }ifelse
+  }for
+} :updateFiles1
+
+{ Exclusions{ --> Exclusion
+     Exclusion F1 findindex -->> iexclude 0 ge { iexclude @ F1 remove ! T1 remove ! }if
+     Exclusion F2 findindex -->> iexclude 0 ge { iexclude @ F2 remove ! T2 remove ! }if
+  }forall
+
+  Exclusions{ --> Exclusion
+     Exclusion length 1 - 0 max @ Exclusion cut "/" ne{ Exclusion "/" + --> Exclusion }if
+     Exclusion length --> size_exclusion
+
+     Exclusion D1 findindex -->> i1 0 ge {
+        D1 length --> size_D
+        i1 1 + --> i2
+        { i2 size_D lt
+          { 0 size_exclusion 1 - D1[ i2 ] cut Exclusion eq }{ false }ifelse
+        }
+        { i2 1 + --> i2 }while
+        i2 1 - --> i2
+        i2 -1 i1{ D1 remove ! }for
+     }if
+
+     iExclusions clear
+     0 1 F1 length 1 - { --> i
+          0 size_exclusion 1 - 0 max F1[ i ] cut Exclusion eq {i --> iExclusions}if
+     }for
+     iExclusions length 0 gt{
+       iExclusions reverse
+       iExclusions{ --> i
+         i F1 remove !
+         i T1 remove !
+       }forall
+     }if
+
+     Exclusion D2 findindex -->> i1 0 ge {
+        D2 length --> size_D
+        i1 1 + --> i2
+        { i2 size_D lt
+          { 0 size_exclusion 1 - D2[ i2 ] cut Exclusion eq }{ false }ifelse
+        }
+        { i2 1 + --> i2 }while
+        i2 1 - --> i2
+        i2 -1 i1{ D2 remove ! }for
+     }if
+
+     iExclusions clear
+     0 1 F2 length 1 - { --> i
+          0 size_exclusion 1 - 0 max F2[ i ] cut Exclusion eq {i --> iExclusions}if
+     }for
+     iExclusions length 0 gt{
+       iExclusions reverse
+       iExclusions{ --> i
+         i F2 remove !
+         i T2 remove !
+       }forall
+     }if
+
+  }forall
+} :removeExclusions
+
+{ "= Synchronizing: " Dir1 + --> S1
+  "=                " Dir2 + --> S2
+  "" S1 length S2 length max { "=" + }repeat --> S3
+
+  S3 view
+  S1 view
+  S2 view
+  S3 view
+} :DisplayDirectories
+
+{ --> Dir2 --> Dir1
+
+  DisplayDirectories
+
+  Dir1 --> Card ReverseSlash AddSlash Card --> Base1
+  Dir2 --> Card ReverseSlash AddSlash Card --> Base2
+
+  clearall
+
+  ls_exe " --full-time -R " + Dir1 + " > " + tmp_dir + "/lslr1" + system
+  ls_exe " --full-time -R " + Dir2 + " > " + tmp_dir + "/lslr2" + system
+
+  build1
+  build2
+
+  removeExclusions
+
+  updateDir2
+  updateFiles2
+
+  updateDir1
+  updateFiles1
+
+  copy? not{ "" view "Files were not actually copied." view }if
+
+} :doSynchronization
+
+\-------------------------------------------------------------------
+\- Private definitions
+\-------------------------------------------------------------------
+
+{ " " /           } :word
+{ { word! }repeat } :skipwords
+{ In } :skipline
+
+{ Card
+  word           --> Permissions
+  5 skipwords
+  word getmonth  --> Month
+  word 2 justify --> Day
+  word           --> Hms
+  word           --> Year
+  word           --> Fname
+  drop
+  Year Month + Day + Hms + --> Time
+} :parse
+
+{ 0 0 Card cut "/" eq{ "\" }{ "" }ifelse --> Card1
+  Card "/" / Card1 swap + --> Card1 --> Card
+
+  { Card "" ne }
+  { Card1 "\" + --> Card1
+    Card "/" / Card1 swap + --> Card1 --> Card } while
+
+  Card1 --> Card
+} :ReverseSlash
+
+{ } ::ReverseSlash
+
+{ Card length 0 gt{
+    Card length 1 - dup Card cut "/" ne{ Card "/" + --> Card }if 
+  }if
+} :AddSlash
+
+{ ReverseSlash
+  0 Card length 2 - Card cut --> Card AddSlash
+  Card -->> Base --> DD
+  "" --> Current
+  Base length --> baselength
+  Follow
+} :do_colon1
+
+{ ReverseSlash
+  baselength Card length 2 - Card cut "/" + -->> Current -->  DD } :do_colon2
+{                                                                } :do_colon
+{ <do_colon1 >do_colon } :Start
+{ <do_colon2 >do_colon } :Follow
+
+{ in
+  ioerror -->> alldone? --> done?
+  alldone? not{ -->> Card "" eq --> done? }if
+} :In
+
+{ alldone? done? or } :Done?
+
+{                        } :do_directory
+
+{ Current Fname + --> FF
+          Time    --> TT } :do_file
+
+{ 0 0 Card cut "d" eq    } :directory?
+
+{ infile "" --> Base
+  { In alldone? not }
+  { do_colon skipline
+    In
+    { Done? not }
+    { parse
+      directory?{ do_directory }{ do_file }ifelse
+      In
+    }while
+  }while
+  closein
+} :process_lslr
+
+{ Start
+  D1 clear D1 >DD
+  F1 clear F1 >FF
+  T1 clear T1 >TT
+  tmp_dir "/lslr1" + process_lslr
+  Base "" ne{ Base --> Base1 }if
+} :build1
+
+{ Start
+  D2 clear D2 >DD
+  F2 clear F2 >FF
+  T2 clear T2 >TT
+  tmp_dir "/lslr2" + process_lslr
+  Base "" ne{ Base --> Base2 }if
+} :build2
+
+{ T1 clear
+  F1 clear
+  D1 clear
+  T2 clear
+  F2 clear
+  D2 clear
+} :clearall
+
+\-------------------------------------------------------------------
+end
+

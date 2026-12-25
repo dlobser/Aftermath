@@ -1,0 +1,242 @@
+
+{ >EventFunction --> Sdescription --> Sfunction --> Sbutton
+  Sbutton Sfunction <EventFunction addEventFunction
+  Sbutton Sdescription             addEventDescription
+} :g_addEvent
+
+{ >EventFunction --> Sfunction --> Sbutton
+  'bind "' Sbutton + '" ' +
+  'system(sprintf("echo ' +
+  Sfunction               +
+  ' >> '                  +
+  EventFileName           +
+  '"));'                  + --> gfp
+  [ Sfunction <EventFunction ] --> EventSwitch
+} :g_addEventFunction
+  
+{ --> Sdescription --> Sbutton
+  [ Sbutton Sdescription   ] --> DescriptionSwitch
+  DescriptionSwitch sort
+} :g_addEventDescription
+
+\=============================================================
+
+{ EventFileDirectory file? not{ "mkdir " EventFileDirectory + system }if
+  EventFileName file?{ "rm " EventFileName + system }if
+  Sgeometry "" ne Wtitle "" ne and{"gnuplot -geometry " Sgeometry + " -bg white -title '" + Wtitle + "'" + @view gfp,openp }if
+  Sgeometry "" eq Wtitle "" ne and{"gnuplot "                       " -bg white -title '" + Wtitle + "'" + @view gfp,openp }if
+  Sgeometry "" ne Wtitle "" eq and{"gnuplot -geometry " Sgeometry + " -bg white "         +                @view gfp,openp }if
+  Sgeometry "" eq Wtitle "" eq and{"gnuplot                           -bg white "                          @view gfp,openp }if
+  'set term x11 enhanced font "courier,12,roman,medium"' --> gfp
+
+  0 1 8{ --> iline
+    LineTypes[ iline ] aload --> LineStyle --> LineWidth LineTypesColor[ iline ] --> LineColor
+    LineWidth LineStyle LineColor iline 1 + setLine
+  }for
+
+  { ""       } setTitle
+  { "X-axis" } setXname
+  { "Y-axis" } setYname 
+
+  "Right" "right"         "Shift the plot to the right"          {do_right           } addEvent
+  "Left"  "left"          "Shift the plot to the left"           {do_left            } addEvent
+  "Home"  "full"          "Return to the full data"              {do_full            } addEvent
+  "Up"    "zoom_in"       "Zoom in"                              {do_zoomin          } addEvent
+  "Down"  "zoom_out"      "Zoom out"                             {do_zoomout         } addEvent
+  "End"   "exit"          "Exit interactive mode"                {do_exit            } addEvent
+  "h"     "help"          "Get keystroke descriptions"           {do_help            } addEvent
+  "l"     "change_line"   "Change line parameter to change"      {change_curve       } addEvent
+  "s"     "toggle_select" "Toggle the selection box"             {do_toggle_select   } addEvent
+  "u"     "update"        "Update the plot"                      {Update             } addEvent
+  "x"     "quit"          "Quit the program"                     {do_exit Pause quit } gth,addEvent
+
+  "1"     "curve-1"                                              {1 do_curve         } addEventFunction
+  "2"     "curve-2"                                              {2 do_curve         } addEventFunction
+  "3"     "curve-3"                                              {3 do_curve         } addEventFunction
+  "4"     "curve-4"                                              {4 do_curve         } addEventFunction
+  "5"     "curve-5"                                              {5 do_curve         } addEventFunction
+  "6"     "curve-6"                                              {6 do_curve         } addEventFunction
+  "7"     "curve-7"                                              {7 do_curve         } addEventFunction
+  "8"     "curve-8"                                              {8 do_curve         } addEventFunction
+  "<i>"                   "Cycle through line types for Line i."                       addEventDescription
+} :g_open
+
+\------------------------------------------
+\- Event functions
+\------------------------------------------
+
+{ "============================" view
+  "Help - " Identify + " keys" + view
+  "============================" view
+  DescriptionSwitch{
+     aload swap 15 tab swap + view
+  }forall
+  "============================" view
+} :do_help
+
+{ fe,read " " parse cnvr --> ry cnvr --> rx
+  box?{ xdist clear
+        rx1 ry1 dist --> xdist
+        rx2 ry1 dist --> xdist
+        rx2 ry2 dist --> xdist
+        rx1 ry2 dist --> xdist
+        xdist imin ! --> idist
+        idist 0 eq{ rx --> rx1 ry --> ry1 }if
+        idist 1 eq{ rx --> rx2 ry --> ry1 }if
+        idist 2 eq{ rx --> rx2 ry --> ry2 }if
+        idist 3 eq{ rx --> rx1 ry --> ry2 }if
+      }
+      { rx -->> rx1 rsxr 200. / + --> rx2
+        ry -->> ry1 rsyr 100. / + --> ry2
+        true --> box?
+      }ifelse
+     rx1 rx2 min rx1 rx2 max --> rx2 --> rx1
+     ry1 ry2 min ry1 ry2 max --> ry2 --> ry1
+     vbox Maxpix GplotName vbox getn Gnuwrite
+     setDataScale
+     plotVectors
+} :do_mouseb1
+
+{ false --> interact?           } :do_exit
+{ box? not --> box? plotVectors } :do_toggle_select
+
+{ 0 1 ncurves 1 - { --> icurve
+     data_vectorsi[ icurve ] --> data_vectorst[ icurve ]
+  }for
+} :getfull
+
+{ getfull
+  setDataScale
+  plotVectors
+  rsxo --> ta
+  rsxm --> tb
+  AutoUpdate
+} :do_full \full
+
+{ box?{
+     rx1 --> ta
+     rx2 --> tb
+     false --> box?
+     getfull
+     ta tb Trunc
+     setBoxScale
+     plotVectors
+     AutoUpdate
+  }{
+     gettimey ta tb + 2. / --> tim gettimey
+     rsxo rsxd + --> ta
+     rsxm rsxd - --> tb
+     getfull
+     ta tb Trunc
+     setDataScale
+     plotVectors
+     AutoUpdate
+  }ifelse
+} :do_zoomin
+
+{ --> temp_tb --> temp_ta
+  temp_ta temp_tb lt ncurves 0 gt and {
+     getfull
+     temp_ta --> ta temp_tb --> tb
+     ta tb Trunc
+     setDataScale
+     plotVectors
+  }if
+} :do_zoom
+
+{ do_zoom
+  AutoUpdate
+} :do_zoomu
+
+{ gettimey
+  getfull
+  rsxo rsxd - --> ta
+  rsxm rsxd + --> tb
+  ta tb Trunc
+  setDataScale
+  plotVectors
+  AutoUpdate
+} :do_zoomout
+
+{ rsxm Rsxm lt{ gettimey getfull rsxo rsxd + rsxm rsxd + Trunc setDataScale plotVectors AutoUpdate }if } :do_right
+{ rsxo Rsxo gt{ gettimey getfull rsxo rsxd - rsxm rsxd - Trunc setDataScale plotVectors AutoUpdate }if } :do_left
+{ gettimey getfull ta tb + 2. / @ trange +               Trunc setDataScale plotVectors AutoUpdate     } :do_right2
+{ gettimey getfull ta tb + 2. / trange - @ trange +      Trunc setDataScale plotVectors AutoUpdate     } :do_left2
+
+
+  
+[ "lines"
+  "points"
+  "dots"
+  "impulses"
+  "steps"
+] :LineTypeList
+
+{ --> icurve
+  icurve 1 - LineTypes index >LineTypei
+  LineTypei[ 1 ]
+  LineStyles switch{ 1 swap index 1 + nLineStyles mod LineStyles index aload ! icurve setLineStyle plotVectors }if
+  "Current line style for line " icurve 1 + cnvs + " is " + LineTypei[ 1 ] + "." + view
+} :change_linestyle
+
+{ --> ic
+  ic 1 - LineTypesColor index --> LineColor
+
+  LineColor LineColors switch{
+    1 swap index 1 + nLineColors 1 - mod LineColors index
+    aload ! -->> LineColor ic setLineColor plotVectors
+  }if
+  ic 1 - LineTypesColor index --> LineColor
+
+  "Current line color for line "
+  ic cnvs                           +
+  " is "                            +
+  LineColor LineColorNames switch { 8 tab + }if
+  " ("                              +
+  LineColor                         +
+  ")."                              + view
+} :change_linecolor
+
+{ --> ic
+  ic 1 - LineTypes index >LineTypei
+  LineTypei[ 0 ]
+  LineWidths switch{ 1 swap index 1 + nLineWidths mod LineWidths index aload ! ic setLineWidth plotVectors }if
+  "Current line width for line " ic cnvs + " is " + LineTypei[ 0 ] cnvs + "." + view
+} :change_linewidth
+
+{ ilineaction 1 + 3 mod --> ilineaction
+  lineactions[ ilineaction ] aload --> LineAction >do_curve
+  LineAction view
+} :change_curve
+
+{ --> tb --> ta
+  ta Ta lt{ Ta --> ta }if
+  tb Tb gt{ Tb --> tb }if
+  tb ta - --> trange
+} :checkt
+
+{ checkt
+  0 1 ncurves 1 - { --> icurve
+     ta tb data_vectorst[ icurve ] @truncate
+  }for
+} :Trunc
+
+\------------------------------------------
+\- Pseudo-interactive commands
+\------------------------------------------
+
+{  1.e20 --> ta
+  -1.e20 --> tb
+  0 1 ncurves 1 - { --> icurve
+     data_vectorst[ icurve ] xmin ta min --> ta
+     data_vectorst[ icurve ] xmax tb max --> tb
+  }for
+  tb ta - --> trange
+
+  trange Trange ge{
+     ta     --> Ta
+     tb     --> Tb
+     trange --> Trange
+  }if
+} :gettimey
+

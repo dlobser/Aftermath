@@ -1,0 +1,13 @@
+\ title: I haven't the foggiest idea
+\ tag: Errors
+\ blurb: Ask for a word that does not exist and meet the interpreter's best-known sentence. Then teach it the word.
+\ expect: stop
+\
+\ Run this as it is. Aftermath stops at "brew", because nobody has said
+\ what brewing means. Then delete the first backslash on the line below
+\ and run it again.
+
+\ { "93 degrees, four minutes, and patience." view } :brew
+
+brew
+"This line runs once brew has a meaning." view

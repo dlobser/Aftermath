@@ -1,0 +1,461 @@
+"" :Wf
+
+"ClassInput"        load
+
+{ ""    :Identify --> Identify
+  ""    :Configuration
+  0     :Run
+  0     :Gage
+  false :stats?
+  [ ]   :ExcludeComment
+  0     :ExcludeStatus
+
+  0.0 "xm" must obj :xm
+
+  20. band :b1
+2000. band :b2
+
+  b2 b1 - 1 + :nbands
+
+  nbands signal :frequencies
+
+  b1 1 b2 { bandfc --> frequencies }for
+
+  nbands vector :v_bmean
+  nbands vector :v_brms
+  nbands vector :v_bmax
+  nbands vector :v_bmin
+     100 vector :v_pdfu
+     100 vector :v_pdff
+    8192 signal :s_psd
+    8192 signal :s_psdlo
+
+   10000 signal :s_fmwmax
+   10000 signal :s_fmwmean
+   10000 signal :s_fmwmin
+
+   10000 signal :s_umwmax
+   10000 signal :s_umwmean
+   10000 signal :s_umwmin
+
+       0 signal :s_filt
+
+  nstats signal :s_stats
+  nstats matrix :m_stats
+
+  "/appl/velocity/results/wtt99/database/" :Dbpath
+
+} root class :eelvwtt eelvwtt begin
+
+\------------------------------------------------------------------------
+\- Class constants
+\------------------------------------------------------------------------
+
+  0 :RMS_1
+  1 :RMS_filt
+  2 :MAX_filt
+  3 :MIN_filt
+  4 :MEAN_filt
+  5 :RMS_raw
+  6 :MAX_raw
+  7 :MIN_raw
+  8 :MEAN_raw
+  9 :OA_bands
+
+ 10 :TIME
+ 11 :MACH
+ 12 :ALPHA
+ 13 :BETA
+ 14 :ALPI
+ 15 :PHII
+ 16 :QTUN
+ 17 :QFLT
+ 18 :SENSITIVITY
+
+ 19 :nstats
+
+\------------------------------------------------------------------------
+\- Class variables
+\------------------------------------------------------------------------
+
+0 :icomp
+0 :icomp1
+0 :icomp2
+
+{ --> icomp2 --> icomp1 --> icomp
+  icomp icomp1 ge
+  icomp icomp2 le and
+} :within?
+
+[
+[ { 1 100000 within? } "mlvg5"   ]
+[ default              "unknown" ]
+] :ConfigurationSwitch
+
+   ""       :Fin
+   0 vector :vi
+   0 signal :si
+   0 matrix :mi
+
+   0 vector :v
+   0 signal :s
+   0 matrix :m
+
+1000 matrix :bm
+1000 signal :bs
+1000 vector :bv
+
+\------------------------------------------------------------------------
+\- Intrinsic functions
+\------------------------------------------------------------------------
+
+  { "<eelvwtt:" Identify + ">" + } :printing
+
+  { dup string?{ lower setConfiguration             return }if
+    dup int?   { checkExclusions{ setGage setRun}{ 0 0 setGage setRun}ifelse return }if
+    drop
+  } :writing
+
+\------------------------------------------------------------------------
+\- Public Functions
+\------------------------------------------------------------------------
+
+  { --> Dbpath        Clear   } :setDbpath
+  { --> Configuration Clear   } :setConfiguration
+  { --> Run           Clear   Run ConfigurationSwitch switch! --> Configuration } :setRun
+  { --> Gage          Clear   } :setGage
+
+
+
+  { RMS_1       s_stats --> index } :set_RMS_1
+  { RMS_filt    s_stats --> index } :set_RMS_filt
+  { MAX_filt    s_stats --> index } :set_MAX_filt
+  { MIN_filt    s_stats --> index } :set_MIN_filt
+  { MEAN_filt   s_stats --> index } :set_MEAN_filt
+  { RMS_raw     s_stats --> index } :set_RMS_raw
+  { MAX_raw     s_stats --> index } :set_MAX_raw
+  { MIN_raw     s_stats --> index } :set_MIN_raw
+  { MEAN_raw    s_stats --> index } :set_MEAN_raw
+  { OA_bands    s_stats --> index } :set_OA_bands
+
+  { TIME        s_stats --> index } :set_TIME
+  { MACH        s_stats --> index } :set_MACH
+  { ALPHA       s_stats --> index } :set_ALPHA
+  { BETA        s_stats --> index } :set_BETA
+  { ALPI        s_stats --> index } :set_ALPI
+  { PHII        s_stats --> index } :set_PHII
+  { QTUN        s_stats --> index } :set_QTUN
+  { QFLT        s_stats --> index } :set_QFLT
+  { SENSITIVITY s_stats --> index } :set_SENSITIVITY
+
+\------------------------------------------------------------------------
+\- Functions for file names
+\------------------------------------------------------------------------
+
+  { Dbpath Configuration lower + "/" + } :F_root
+
+  { F_root "bmean/run"  + Run cnvs + ".bmean"  + } :F_bmean
+  { F_root "brms/run"   + Run cnvs + ".brms"   + } :F_brms
+  { F_root "bmax/run"   + Run cnvs + ".bmax"   + } :F_bmax
+  { F_root "bmin/run"   + Run cnvs + ".bmin"   + } :F_bmin
+  { F_root "pdfu/run"   + Run cnvs + ".pdfu"   + } :F_pdfu
+  { F_root "pdff/run"   + Run cnvs + ".pdff"   + } :F_pdff
+  { F_root "psd/run"    + Run cnvs + ".psd"    + } :F_psd
+  { F_root "psdlo/run"  + Run cnvs + ".psdlo"  + } :F_psdlo
+  { F_root "stats/run"  + Run cnvs + ".stats"  + } :F_stats
+  { F_root "agains/run" + Run cnvs + ".agains" + } :F_agains
+
+  { F_root "fmw/run"   + Run cnvs + ".fmwmax"  + } :F_fmwmax
+  { F_root "fmw/run"   + Run cnvs + ".fmwmean" + } :F_fmwmean
+  { F_root "fmw/run"   + Run cnvs + ".fmwmin"  + } :F_fmwmin
+  { F_root "umw/run"   + Run cnvs + ".umwmax"  + } :F_umwmax
+  { F_root "umw/run"   + Run cnvs + ".umwmean" + } :F_umwmean
+  { F_root "umw/run"   + Run cnvs + ".umwmin"  + } :F_umwmin
+
+  { F_root "filt/run"  + Run cnvs +                             } :D_filt
+  { D_filt "/f" + Run cnvs + "." + Gage cnvs "0" 3 strjustify + } :F_filt
+
+\------------------------------------------------------------------------
+\- Functions to install into the database
+\------------------------------------------------------------------------
+
+  { -->> bs --> bm      F_bmean Run cnvs Gage cnvs bm      wtape } :install_bmean
+  { -->> bs --> bm      F_brms  Run cnvs Gage cnvs bm      wtape } :install_brms
+  { -->> bs --> bm      F_bmax  Run cnvs Gage cnvs bm      wtape } :install_bmax
+  { -->> bs --> bm      F_bmin  Run cnvs Gage cnvs bm      wtape } :install_bmin
+  { >v                  F_pdfu  Run cnvs Gage cnvs v       wtape } :install_pdfu
+  { >v                  F_pdff  Run cnvs Gage cnvs v       wtape } :install_pdff
+  { >s                  F_psd   Run cnvs Gage cnvs s       wtape } :install_psd
+  { >s                  F_psdlo Run cnvs Gage cnvs s       wtape } :install_psdlo
+  { s_stats --> m_stats F_stats Run cnvs Gage cnvs m_stats wtape } :install_stats
+
+  { 2 fix cnvr cnvs 
+    'echo "' Gage cnvs "0" 3 strjustify + ": " + swap + '" >> ' + F_agains + system } :install_again
+
+  { @ np s_fmwmax  --> mp --> s_fmwmax  F_fmwmax  Run cnvs Gage cnvs s_fmwmax  wtape } :install_fmwmax
+  { @ np s_fmwmean --> mp --> s_fmwmean F_fmwmean Run cnvs Gage cnvs s_fmwmean wtape } :install_fmwmean
+  { @ np s_fmwmin  --> mp --> s_fmwmin  F_fmwmin  Run cnvs Gage cnvs s_fmwmin  wtape } :install_fmwmin
+  { @ np s_umwmax  --> mp --> s_umwmax  F_umwmax  Run cnvs Gage cnvs s_umwmax  wtape } :install_umwmax
+  { @ np s_umwmean --> mp --> s_umwmean F_umwmean Run cnvs Gage cnvs s_umwmean wtape } :install_umwmean
+  { @ np s_umwmin  --> mp --> s_umwmin  F_umwmin  Run cnvs Gage cnvs s_umwmin  wtape } :install_umwmin
+
+  { dup s_filt --> mp --> s_filt
+    D_filt file? not{ "mkdir " D_filt + system }if
+    D_filt file? not{ "Unable to create directory " D_filt + view stop }if
+    F_filt s_filt mustwrite
+  } :install_filt
+
+\------------------------------------------------------------------------
+\- Functions to read from the database
+\------------------------------------------------------------------------
+
+  { v_bmean   clear
+    v_brms    clear
+    v_bmax    clear
+    v_bmin    clear
+    v_pdfu    clear
+    v_pdff    clear
+    s_psd     clear
+    s_psdlo   clear
+    s_stats   clear
+    s_filt    clear
+    s_fmwmax  clear
+    s_fmwmean clear
+    s_fmwmin  clear
+    s_umwmax  clear
+    s_umwmean clear
+    s_umwmin  clear
+
+    false --> stats?
+
+    1. 0. nstats s_stats init -1.e20 s_stats +
+    s_stats --> m_stats
+  } :Clear
+
+  { >v frequencies v copyx } :setFreq
+
+  { --> Fin >vi
+    vi np 0 gt{ ! vi true return }if
+    Fin Run cnvs Gage cnvs forma? not{ false return }if
+    Fin Run cnvs Gage cnvs bm rtape= -->> vi setFreq= true } :getb
+
+  { --> Fin >si
+    si np 0 gt{ ! si true return }if
+    Fin "S" Run cnvs + Gage cnvs forma? not{ false return }if
+    Fin     Run cnvs   Gage cnvs si rtape= true } :gets
+
+  { --> Fin >vi
+    vi np 0 gt{ ! vi true return }if
+    Fin "V" Run cnvs + Gage cnvs forma? not{ false return }if
+    Fin     Run cnvs   Gage cnvs vi rtape= true } :getv
+
+  { --> Fin >si
+    si np 0 gt{ ! si true return }if
+    Fin file? not{ false return  }if
+    0 600000 Fin --> xm
+    xm np si --> mp
+    xm -->> si true
+  } :getmust
+
+  {v_bmean   F_bmean   getb    } :bmean
+  {v_brms    F_brms    getb    } :brms
+  {v_bmax    F_bmax    getb    } :bmax
+  {v_bmin    F_bmin    getb    } :bmin
+  {v_pdfu    F_pdfu    getv    } :pdfu
+  {v_pdff    F_pdff    getv    } :pdff
+  {s_psd     F_psd     gets    } :psd
+  {s_psdlo   F_psdlo   gets    } :psdlo
+  {s_filt    F_filt    getmust } :filt
+  {s_fmwmax  F_fmwmax  gets    } :fmwmax
+  {s_fmwmean F_fmwmean gets    } :fmwmean
+  {s_fmwmin  F_fmwmin  gets    } :fmwmin
+  {s_umwmax  F_umwmax  gets    } :umwmax
+  {s_umwmean F_umwmean gets    } :umwmean
+  {s_umwmin  F_umwmin  gets    } :umwmin
+
+  { stats?{ s_stats true return }if
+    F_stats Run cnvs Gage cnvs forma? not{ false return }if
+    F_stats Run cnvs Gage cnvs m_stats rtape= -->> s_stats true
+    true --> stats?
+  } :stats
+
+  { stats not{ false return }if! RMS_1     s_stats index true } :rms_1
+  { stats not{ false return }if! RMS_filt  s_stats index true } :rms_filt
+  { stats not{ false return }if! MAX_filt  s_stats index true } :max_filt
+  { stats not{ false return }if! MIN_filt  s_stats index true } :min_filt
+  { stats not{ false return }if! MEAN_filt s_stats index true } :mean_filt
+  { stats not{ false return }if! RMS_raw   s_stats index true } :rms_raw
+  { stats not{ false return }if! MAX_raw   s_stats index true } :max_raw
+  { stats not{ false return }if! MIN_raw   s_stats index true } :min_raw
+  { stats not{ false return }if! MEAN_raw  s_stats index true } :mean_raw
+  { stats not{ false return }if! OA_bands  s_stats index true } :oa_bands
+
+\------------------------------------------------------------------------
+\- Functions to check for exclusions from the database
+\------------------------------------------------------------------------
+
+"EelvWttExclusions" load
+
+0   :run
+0   :matchc
+0   :matchg
+0   :matchr1
+0   :matchr2
+[ ] :NulL
+
+{ 2 pick ge swap 2 roll le and } :within
+
+{ --> matchg --> matchr2 --> matchr1 --> matchc
+  run    matchr1 ge
+  run    matchr2 le and
+  matchc matchg  eq and } :match
+
+{ NulL >ExcludeComment -1 --> ExcludeStatus
+  swap --> run ExclusionsSwitch switch
+  { aload >ExcludeComment -->> ExcludeStatus 0 le{run matchc true}{false}ifelse}
+  { run matchc true}ifelse
+} :checkExclusions  \ run gage <checkExclusions>
+
+{ ExcludeStatus 0 gt } :excluded?
+
+end
+
+\--------------------------------------------------------------------------
+
+{ "" :Identify --> Identify
+  true :found?
+
+  "AMPATH" getenv "/abm.wtp" + --> Wf
+
+  Wf "abm"  "dat" rtape :L
+  Wf "runs" "dat" rtape :LR
+
+  [ ] :L1
+  [ ] :L2
+  [ ] :L3
+  [ ] :L4
+  [ ] :L5
+
+  "" :Configuration
+  0  :Alpha
+  0  :Beta
+  0  :Mach
+  0  :Run
+
+} root class :abm abm begin
+
+  { "<abm:" Identify + ">" + } :printing
+
+  { dup string?{ setConfiguration return }if getList } :writing
+  { run     } :reading
+
+  { upper --> Configuration } :setConfiguration
+
+  { false --> found?
+    0     --> Run
+\   ""    --> Configuration
+    1000  --> Alpha
+    1000  --> Beta
+    1000  --> Mach
+    L5    >L4
+  } :NotFound
+
+  { true --> found?
+    dup int?
+    { LR switch{ aload cnvr 100. / "" --> Configuration }{NotFound} ifelse }if
+    found? not{ return }if
+
+    Configuration "" eq{100. * nint --> Mach --> Beta --> Alpha --> Configuration}
+                       {100. * nint --> Mach --> Beta --> Alpha                  }ifelse
+    Configuration L  switch not{ NotFound return }if >L1
+    Alpha         L1 switch not{ NotFound return }if >L2
+    Beta          L2 switch not{ NotFound return }if >L3
+    Mach          L3 switch not{ NotFound return }if >L4
+
+  } :getList
+
+  { L4 length 0 gt{ 0 L4 index }{  0 }ifelse } :run
+  { L4 length 0 gt{ 1 L4 index }{ .0 }ifelse } :seconds
+  { L4 length 0 gt{ 2 L4 index }{ .0 }ifelse } :pinf
+  { L4 length 0 gt{ 3 L4 index }{ .0 }ifelse } :qinf
+  { L4 length 0 gt{ 4 L4 index }{ .0 }ifelse } :reynolds
+  { L4 length 0 gt{ 5 L4 index }{ .0 }ifelse } :phi
+  { L4 length 0 gt{ 6 L4 index }{ .0 }ifelse } :beta
+  { L4 length 0 gt{ 7 L4 index }{ .0 }ifelse } :alpha
+  { L4 length 0 gt{ 8 L4 index }{ .0 }ifelse } :alpsh1
+  { L4 length 0 gt{ 9 L4 index }{ .0 }ifelse } :alpsh2
+  { L4 length 0 gt{10 L4 index }{ .0 }ifelse } :qflt
+  { L4 length 0 gt{11 L4 index }{ .0 }ifelse } :mach
+
+end
+
+
+\--------------------------------------------------------------------------
+
+{ "" :Identify --> Identify
+  true :found?
+
+  "AMPATH" getenv "/trans.wtp" + --> Wf
+
+  Wf "SA"    "dat" rtape :L
+  Wf "trans" "dat" rtape :LR
+
+  [ ] :L1
+  [ ] :L2
+  [ ] :L3
+  [ ] :L4
+
+  [ ] :LR1
+  [ ] :LR2
+
+  "" :configuration
+  "" :description
+  0  :station
+  0  :azimuth
+  0  :channel
+
+} root class :trans trans begin
+
+  { "<trans:" Identify + ">" + } :printing
+
+  { dup string?{ setConfiguration return }if getList } :writing
+
+  { Channel } :reading
+
+  { upper --> configuration } :setConfiguration
+
+  { false --> found?
+    0     --> channel
+   -1     --> station
+   -1     --> azimuth
+    L4    >L3
+  } :NotFound
+
+  { true --> found?
+    dup int?
+    { --> channel
+      configuration LR  switch not{ NotFound return }if >LR1
+      channel       LR1 switch not{ NotFound return }if >LR2
+      LR2 aload --> description --> azimuth --> station
+      return
+    }if
+
+    found? not{ return }if
+    nint --> azimuth nint --> station
+    configuration L  switch not{ NotFound return }if >L1
+    station       L1 switch not{ NotFound return }if >L2
+    azimuth       L2 switch not{ NotFound return }if >L3
+    L3 aload --> description --> channel
+
+  } :getList
+
+  { channel       } :Channel
+  { description   } :Description
+  { station       } :Station
+  { azimuth       } :Azimuth
+  { configuration } :Configuration
+
+end
+
+
+

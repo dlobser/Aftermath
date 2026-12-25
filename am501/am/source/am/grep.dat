@@ -1,0 +1,72 @@
+ClassFileio.c:  char          s[256];
+ClassFileio.c:  char          s[256];
+ClassFileio.c:  char          s[256];
+ClassInt.c:  char    mname[256],S[256];
+ClassOMatrix.c:  *ipixel = (int)(256.0*(*fpixel));
+ClassOMatrix.c:  h# of gray in the image can be specified: nb=4:16 nb=8:256. The 
+ClassOMatrix.c:  if(nb==8) nlevels=256; else nlevels=16;
+ClassOMatrix.c:  h# of gray in the image can be specified: nb=4:16 nb=8:256. The 
+ClassOMatrix.c:  if(nb==8) nlevels=256; else nlevels=16;
+ClassOMatrix.c:  } colourindex[256];
+ClassOMatrix.c:  } colourindex[256];
+ClassOMatrix.c:  for(i=0; i<256; i++){
+ClassOMatrix.c:  } colourindex[256];
+ClassOMatrix.c:  } colourindex[256];
+ClassOMatrix.c:  char     mname[256];
+ClassOMatrix.c:  char     mname[256];
+ClassSignal.c:  h# be represented by one of only 256 possible discrete levels.  The
+ClassString.c:  char    mname[256];
+ClassString.c:  char    mname[256];
+ClassTable.c:{ static char card[256];
+ClassVector2.c:  char     Fname[256];
+ClassXary.c:{ static char card[256];
+ClassXary.c:  char     st[256];
+amplots.c:{ char s1[256],s2[256];
+amplots.c:{ char s[256];
+amplots.c:{ char s[256];
+amplots.c:{ char s[256];
+amplots.c:{ char s[256];
+amplots.c:{ char Host[256],Date[256],Uname[256];
+lex.c:char Token[KSTR],Prev[256],*tp;
+lex.c:void  (*state_new     [256])(char*); // Beginning state at the start of each new line
+lex.c:void  (*state_word    [256])(char*); // Building a word
+lex.c:void  (*state_aword   [256])(char*); // Building a word starting with a single special character
+lex.c:void  (*state_sword   [256])(char*); // Building a word with special characters
+lex.c:void  (*state_quote   [256])(char*); // Building a stement within quotes
+lex.c:void  (*state_sign    [256])(char*); // Building an integer (so far)
+lex.c:void  (*state_int     [256])(char*); // Building an integer (so far)
+lex.c:void  (*state_real    [256])(char*); // Building a real after having encountered a period
+lex.c:void  (*state_realword[256])(char*); // Building a word or a real starting with a period
+lex.c:void  (*state_reale   [256])(char*); // Building a real immediately after an "e"
+lex.c:void  (*state_reales  [256])(char*); // Building a real immediately after an "e" and a sign.
+lex.c:void  (*state_single  [256])(char*); // Executable function for each single character command.
+lex.c:{ char S[256];
+lex.c:{ char S[256];
+lex.c:{ char S[256];
+lex.c:  for(i=0; i<256; i++){
+lex.c:  for(i=0; i<256; i++){
+must.c:char  *hs[256];
+must.c:        fgets(fename,256,fedit);
+must.c:           fgets(fename,256,fedit);
+must.c:        fgets(fename,256,fedit);
+must.c:           fgets(fename,256,fedit);
+wav.c:    *ts++ = (65536.0*a3 + 256.0*a2 + (double)a1)/8388608.0;
+wav.c:    *ts1++ = (65536.0*a3 + 256.0*a2 + (double)a1)/8388608.0;
+wav.c:    *ts2++ = (65536.0*b3 + 256.0*b2 + (double)b1)/8388608.0;
+=============================================
+ClassFileio.h:  char  fname[256];
+ClassMatrix.h:   char    tag[256];
+ClassOMatrix.h:   char    tag[256];
+ClassP.h:extern char      tag[256],tagparse[256],*tagfield[50];
+ClassP.h:extern char      tag[256];
+ClassSignal.h: char  fename[256]
+ClassSignal.h:       fgets(fename,256,fedit);                                      \
+ClassSignal.h:   char    tag[256];
+ClassVector.h:   char   tag[256];
+abheader.h:   char     dtype [256];
+abheader.h:   char     tag   [256];
+abheader.h:   char     t1irig[256];
+global.h:#define KSTR      256
+must.h:   char     dtype [256];
+must.h:   char     tag   [256];
+must.h:   char     t1irig[256];

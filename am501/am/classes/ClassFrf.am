@@ -1,0 +1,114 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load
+
+\ --------------------------------------------------------------
+\ --
+\ --  frf (             size ---        ) :create
+\ --      (                  --- signal ) :reading
+\ --      ( signal1 signal2  ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"frf		( navg size id --- )" --> classes
+{ "frf"                                         :classname
+  ""                                            :Identify --> Identify
+                                                ^create
+  0                                             :fsize --> fsize
+  1                                             :navg  --> navg
+  true                                          :degrees?
+  false                                         :cycles?
+  false                                         :continuous?
+  1            signal                           :X
+  1            signal                           :Y
+  fsize        signal                           :frmag
+  fsize        signal                           :frphase
+  fsize        signal                           :frreal
+  fsize        signal                           :frimag
+    navg fsize Identify ".gxx"  + autopsd   obj :gxx
+    navg fsize Identify ".gxy"  + crosspsd  obj :gxy 
+
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                 setXaxis  4 Scalex,setLog
+  <logyaxis                 setYaxis  4 Scaley,setLog
+  <logloggrid               setGrid
+  { "Frequency (hz)"      } setXname
+  { "Gain"                } setYname
+  { "Frequency Response"  } setTitle
+  { plotnorm              } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :frf frf begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+ 0             :i
+ 180. pi /     :rtod
+ 1. 2. pi * /  :rtoc
+
+\---------------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------------
+
+ { "<frf: " Identify + ">" + } :printing
+ { frmag                     } :reading
+
+ { >Y >X
+
+   X dt Y dt - abs epsilon gt
+   { "Incompatible signals for frequency response calculation." view
+     X Y
+     stop
+   } if
+
+   X np Y np min dup X --> np Y --> np
+
+   X    --> gxx
+   X Y  --> gxy
+   gxy polar
+
+   gxy -->> frmag   real
+   gxy -->> frphase imaginary
+
+   continuous?{ frphase continuousphase } if   
+
+   remove0
+
+   frmag gxx / =                       --> frmag
+   frmag frphase frreal complex= rect= --> frimag
+
+  frreal real
+  frimag imaginary
+
+  degrees? { { rtod * } frphase functiony } if
+  cycles?  { { rtoc * } frphase functiony } if
+
+ } :writing
+
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+ { dup gxy,setWindow gxx,setWindow        } :setWindow
+ { -->> navg gxy,setNavg navg gxx,setNavg } :setNavg
+ { true  --> degrees? false --> cycles?   } :setDegrees
+ { false --> degrees? false --> cycles?   } :setRadians
+ { true  --> cycles?  false --> degrees?  } :setCycles
+ { true  --> continuous?                  } :setContinuousOn
+ { false --> continuous?                  } :setContinuousOff
+ { frmag                                  } :magnitude
+ { frphase                                } :phase
+ { frreal                                 } :real
+ { frimag                                 } :imaginary
+ { navg  cnvs "  " + fsize cnvs +         } :showparams
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+ { drop "frf" } :classname
+
+ { { dup epsilon lt { drop epsilon } if } gxx functiony } :remove0
+
+end

@@ -1,0 +1,1179 @@
+{
+ "any:op4dimensions": {
+  "doc": [
+   "Read the header of a binary OP4 (NASTRAN OUTPUT4) matrix file and return the",
+   "dimensions of the first matrix in the file, followed by a string which is",
+   "\"single precision\" if the type word in the header is 1 and \"double",
+   "precision\" otherwise. The header words are byte swapped if \"swab?\" is true.",
+   "The message \"Unable to open op4 file (name)\" is printed if the file can not",
+   "be opened."
+  ],
+  "stack": {
+   "in": "Fname",
+   "out": "nrows ncols precision"
+  },
+  "inputs": [
+   {
+    "type": "string",
+    "name": "Fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "nrows",
+    "text": "Number of rows"
+   },
+   {
+    "type": "int",
+    "name": "ncols",
+    "text": "Number of columns"
+   },
+   {
+    "type": "string",
+    "name": "precision",
+    "text": "\"single precision\" or \"double precision\""
+   }
+  ],
+  "confidence": "high"
+ },
+ "any:op4readcol": {
+  "doc": [
+   "Read a single column of the first matrix in a binary OP4 (NASTRAN OUTPUT4)",
+   "file. The column number \"kcol\" starts with zero. The data is placed into",
+   "either a matrix, which is then dimensioned as an nrows x 1 column vector, or",
+   "a signal, whose length is set to nrows. The storage of the receiving object",
+   "is enlarged if it is too small. Rows of the column that are not stored in",
+   "the file are set to zero. Both single and double precision files can be",
+   "read, and the data is byte swapped if \"swab?\" is true.",
+   "",
+   "Examples:",
+   "",
+   "   2 \"k.op4\" A op4readcol   \\ third column into matrix A",
+   "   0 \"k.op4\" s op4readcol   \\ first column into signal s"
+  ],
+  "stack": {
+   "in": "kcol Fname A",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "A",
+    "text": "OMatrix (or signal) to receive the data"
+   },
+   {
+    "type": "string",
+    "name": "Fname",
+    "text": "File name"
+   },
+   {
+    "type": "int",
+    "name": "kcol",
+    "text": "Column to read, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "A",
+    "text": "OMatrix (or signal) result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:eigen_sym": {
+  "doc": [
+   "Calculate the eigenvalues and eigenvectors of a real symmetric matrix \"z\" of",
+   "dimension n x n. The matrix is reduced to tridiagonal form by Householder's",
+   "method (see \"tred2\") and the tridiagonal problem is then solved by the QL",
+   "algorithm with implicit shifts. The eigenvalues are written to \"d\", which is",
+   "dimensioned as a 1 x n row vector, sorted from largest to smallest. The",
+   "corresponding eigenvectors are written to the columns of \"e\". The contents",
+   "of \"z\" are restored. There must be space for n values in d and n*n values in",
+   "e; this is not checked. The message \"Too many iterations in TQLI\" is printed",
+   "if the solution does not converge within 30 iterations.",
+   "",
+   "Example:  m nr d --> mp   m nr m nc * e --> mp   d e m eigen_sym"
+  ],
+  "stack": {
+   "in": "d e z",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "z",
+    "text": "Real symmetric matrix"
+   },
+   {
+    "type": "matrix",
+    "name": "e",
+    "text": "Receives the eigenvectors"
+   },
+   {
+    "type": "matrix",
+    "name": "d",
+    "text": "Receives the eigenvalues"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "d",
+    "text": "Eigenvalues. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "medium"
+ },
+ "omatrix:ijmax": {
+  "doc": [
+   "Locate the maximum element of a matrix. The row number and then the column",
+   "number of the largest element are returned, both starting with zero. If the",
+   "maximum value occurs more than once, the first one found when searching down",
+   "each column in turn is returned."
+  ],
+  "stack": {
+   "in": "m",
+   "out": "imax jmax"
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "imax",
+    "text": "Row number of the maximum"
+   },
+   {
+    "type": "int",
+    "name": "jmax",
+    "text": "Column number of the maximum"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:ijmin": {
+  "doc": [
+   "Locate the minimum element of a matrix. The row number and then the column",
+   "number of the smallest element are returned, both starting with zero. If the",
+   "minimum value occurs more than once, the first one found when searching down",
+   "each column in turn is returned."
+  ],
+  "stack": {
+   "in": "m",
+   "out": "imin jmin"
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "imin",
+    "text": "Row number of the minimum"
+   },
+   {
+    "type": "int",
+    "name": "jmin",
+    "text": "Column number of the minimum"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:image": {
+  "doc": [
+   "Given a matrix containing data to be plotted as an image, this routine",
+   "scales each element between the values \"xo\" and \"xm\" and prints the image to",
+   "a currently opened postscript plot file. Larger values appear as black;",
+   "smaller values appear as white, and values outside of the range are clipped.",
+   "The scaling is logarithmic if xd=0, otherwise it is linear. The number of",
+   "shades of gray in the image can be specified: nb=4:16 nb=8:256. Only the",
+   "pixel values are written, as hexadecimal digits, 32 pixels per line,",
+   "proceeding down each column of the matrix in turn. Unlike \"histimage\", the",
+   "shades are not equalized."
+  ],
+  "stack": {
+   "in": "nb xo xd xm m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "OMatrix of image data"
+   },
+   {
+    "type": "real",
+    "name": "xm",
+    "text": "Scale: max value (drawn as black)"
+   },
+   {
+    "type": "real",
+    "name": "xd",
+    "text": "Scale: major grid size; zero selects log scaling"
+   },
+   {
+    "type": "real",
+    "name": "xo",
+    "text": "Scale: min value (drawn as white)"
+   },
+   {
+    "type": "int",
+    "name": "nb",
+    "text": "2^nb = number of shades of gray (4, or 8)"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "omatrix:imageOMatrix": {
+  "doc": [
+   "Print a matrix of pixel values to a currently opened postscript plot file.",
+   "No scaling is performed: each element is expected to lie between 0 and 255,",
+   "and is written as the two digit hexadecimal value of 255 minus the element,",
+   "so that larger values appear darker. Values outside of this range are",
+   "clipped. The pixels are written 32 per line, proceeding down each column of",
+   "the matrix in turn."
+  ],
+  "stack": {
+   "in": "m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "OMatrix of pixel values, 0 to 255"
+   }
+  ],
+  "outputs": [],
+  "confidence": "high"
+ },
+ "omatrix:init": {
+  "doc": [
+   "Dimension a matrix as nr x nc and fill it with real values taken from the",
+   "stack. The values are typed one row at a time. They must be preceded by an",
+   "item which is not a real number, typically the integer zero; this marks the",
+   "end of the values and is removed from the stack. If fewer than nr*nc values",
+   "are provided, then the entries at the start of the matrix are all set to the",
+   "first value typed, so that a single value fills the entire matrix. The",
+   "message \"This matrix does not have enough space allocated.\" is printed if",
+   "nr*nc exceeds the storage size of the matrix.",
+   "",
+   "Examples:",
+   "",
+   "   0 0. 3 3 A init                    \\ 3x3 matrix of zeroes",
+   "   0 1. 2. 3. 4. 5. 6. 2 3 A init     \\ rows (1 2 3) and (4 5 6)"
+  ],
+  "stack": {
+   "in": "0 x(1)(1) ... x(nr)(nc) nr nc m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "nc",
+    "text": "Number of columns"
+   },
+   {
+    "type": "int",
+    "name": "nr",
+    "text": "Number of rows"
+   },
+   {
+    "type": "real",
+    "name": "x(1)(1) ... x(nr)(nc)",
+    "text": "Values, one row at a time"
+   },
+   {
+    "type": "int",
+    "name": "0",
+    "text": "Marker below the values; any item that is not a real"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:inv": {
+  "doc": [
+   "Calculate the inverse of a square matrix by LU decomposition. The matrix is",
+   "overwritten by its inverse. If the inverse can not be calculated, one of the",
+   "messages \"OMatrix is not square.\", \"This matrix is empty.\" or \"This matrix",
+   "is singular (and may have been destroyed)!\" is printed, and the matrix is",
+   "left on the stack."
+  ],
+  "stack": {
+   "in": "a",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "a",
+    "text": "Square matrix"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "a",
+    "text": "The inverse. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:max": {
+  "doc": [
+   "Find the maximum of all elements in a matrix. An empty matrix returns",
+   "-1.0e21."
+  ],
+  "stack": {
+   "in": "m",
+   "out": "mmax"
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "mmax",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:min": {
+  "doc": [
+   "Find the minimum of all elements in a matrix. An empty matrix returns",
+   "1.0e21."
+  ],
+  "stack": {
+   "in": "m",
+   "out": "mmin"
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "mmin",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:nc": {
+  "doc": [
+   "Read or set the number of columns of a matrix. When writing, the value is",
+   "reduced if necessary so that nr*nc does not exceed the maximum storage size",
+   "of the matrix. The stored values are not changed.",
+   "",
+   "Examples:",
+   "",
+   "   Read:      A     nc",
+   "   Write:   3 A --> nc"
+  ],
+  "stack": {
+   "in": "m",
+   "out": "nc"
+  },
+  "stacks": [
+   {
+    "in": "m",
+    "word": "nc",
+    "out": "nc",
+    "write": false
+   },
+   {
+    "in": "nc m",
+    "word": "--> nc",
+    "out": "",
+    "write": true
+   }
+  ],
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "nc",
+    "text": "New number of columns (writing only)"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "nc",
+    "text": "Number of columns (reading only)"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:nr": {
+  "doc": [
+   "Read or set the number of rows of a matrix. When writing, the value is",
+   "reduced if necessary so that nr*nc does not exceed the maximum storage size",
+   "of the matrix. The stored values are not changed or moved. Since a matrix is",
+   "stored one column after another, changing the number of rows changes the row",
+   "and column to which each value belongs.",
+   "",
+   "Examples:",
+   "",
+   "   Read:      A     nr",
+   "   Write:   3 A --> nr"
+  ],
+  "stack": {
+   "in": "m",
+   "out": "nr"
+  },
+  "stacks": [
+   {
+    "in": "m",
+    "word": "nr",
+    "out": "nr",
+    "write": false
+   },
+   {
+    "in": "nr m",
+    "word": "--> nr",
+    "out": "",
+    "write": true
+   }
+  ],
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "nr",
+    "text": "New number of rows (writing only)"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "nr",
+    "text": "Number of rows (reading only)"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:op4read": {
+  "doc": [
+   "Read the first matrix from a binary OP4 (NASTRAN OUTPUT4) file. Both single",
+   "and double precision files can be read. The matrix is dimensioned to match",
+   "the file, and its storage is enlarged if it is too small. Each column in the",
+   "file holds a run of rows; only those rows are written to the matrix. The",
+   "data is byte swapped if \"swab?\" is true. The message \"Unable to open op4",
+   "file (name)\" is printed if the file can not be opened.",
+   "",
+   "Example:  \"k.op4\" A op4read"
+  ],
+  "stack": {
+   "in": "Fname A",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "A",
+    "text": "OMatrix to receive the data"
+   },
+   {
+    "type": "string",
+    "name": "Fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "A",
+    "text": "OMatrix result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:partition": {
+  "doc": [
+   "Copy selected rows and columns of the matrix \"m1\" into the matrix \"m2\",",
+   "which is dimensioned to fit. Row and column numbers start with zero. The",
+   "selection can be made in three ways: with two lists of integers, with two",
+   "signals holding the row and column numbers (rounded to the nearest integer),",
+   "or with four integers giving a range of rows i1 to i2 and a range of columns",
+   "j1 to j2, inclusive.",
+   "",
+   "With lists or signals, the rows and columns are copied in the order given,",
+   "and a negative number leaves the corresponding entries of m2 unchanged. With",
+   "ranges, giving the larger number first copies the rows (or columns) in",
+   "reverse order. A message is printed if a row or column number is out of",
+   "range, or if m2 does not have enough space allocated.",
+   "",
+   "Examples:",
+   "",
+   "   [ 2 0 ] [ 1 3 ] A B partition   \\ rows 2,0 and columns 1,3",
+   "   0 1 1 3 A B partition           \\ rows 0-1 and columns 1-3"
+  ],
+  "stack": {
+   "in": "Lrows Lcols m1 m2",
+   "out": ""
+  },
+  "stacks": [
+   {
+    "in": "Lrows Lcols m1 m2",
+    "word": "partition",
+    "out": "",
+    "write": false
+   },
+   {
+    "in": "Srows Scols m1 m2",
+    "word": "partition",
+    "out": "",
+    "write": false
+   },
+   {
+    "in": "i1 i2 j1 j2 m1 m2",
+    "word": "partition",
+    "out": "",
+    "write": false
+   }
+  ],
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m2",
+    "text": "Receives the partition"
+   },
+   {
+    "type": "matrix",
+    "name": "m1",
+    "text": "Source matrix"
+   },
+   {
+    "type": "list",
+    "name": "Lcols",
+    "text": "Column numbers (or signal Scols, or int j1 j2)"
+   },
+   {
+    "type": "list",
+    "name": "Lrows",
+    "text": "Row numbers (or signal Srows, or int i1 i2)"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m2",
+    "text": "The partitioned matrix. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:read": {
+  "doc": [
+   "Read a matrix from a binary file of the kind written by \"write\". The file",
+   "holds the row and column dimensions, the tag, and then the values of the",
+   "matrix stored one column after another. If the matrix does not have enough",
+   "space allocated for the data in the file, then the number of rows is reduced",
+   "until it fits, and only that many values are read. The message \"Input file",
+   "not found in funcMreadbmp.\" is printed if the file can not be opened.",
+   "",
+   "Example:  \"x.dat\" m read"
+  ],
+  "stack": {
+   "in": "fname m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "OMatrix to receive the data"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:readbwbmp": {
+  "doc": [
+   "Read an uncompressed 8 bit-per-pixel (gray scale) BMP image file into a",
+   "matrix. The matrix is dimensioned with one row for each line of the image",
+   "and one column for each pixel across, with row zero at the top of the image.",
+   "Each element is set to the pixel value, 0 to 255; the color table in the",
+   "file is not applied. The contents of the file header are printed to the",
+   "screen. A 24 bit image is rejected with the message \"Not reading color",
+   "images at this time.\" No check is made that the matrix has enough space",
+   "allocated for the image.",
+   "",
+   "Example:  \"photo.bmp\" m readbwbmp"
+  ],
+  "stack": {
+   "in": "fname m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "OMatrix to receive the image"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "BMP file name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:readcolorbmp": {
+  "doc": [
+   "Read an uncompressed 24 bit-per-pixel BMP image file into three matrices,",
+   "which receive the red, green and blue values (0 to 255) of each pixel. Each",
+   "matrix is dimensioned with one row for each line of the image and one column",
+   "for each pixel across. The lines are stored in the order found in the file,",
+   "so that row zero is normally the bottom of the image. The byte order of the",
+   "header is determined from the first two bytes of the file. The color of the",
+   "first pixel is printed to the screen. No check is made that the file has 24",
+   "bits per pixel, or that the matrices have enough space allocated.",
+   "",
+   "Example:  \"photo.bmp\" R G B readcolorbmp"
+  ],
+  "stack": {
+   "in": "fname mr mg mb",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "mb",
+    "text": "Receives the blue values"
+   },
+   {
+    "type": "matrix",
+    "name": "mg",
+    "text": "Receives the green values"
+   },
+   {
+    "type": "matrix",
+    "name": "mr",
+    "text": "Receives the red values"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "BMP file name"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "mr",
+    "text": "The red matrix. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:solve": {
+  "doc": [
+   "Solve the system of linear equations a*x = b by LU decomposition. The matrix",
+   "\"a\" must be square, and \"b\" holds one or more right-hand sides as columns.",
+   "The solution x is written over b, and a is overwritten by its LU",
+   "decomposition. If a is singular, the integer zero is left on the stack",
+   "instead. One of the messages \"OMatrix is not square.\", \"These matrices are",
+   "not consistent.\" or \"This matrix is empty.\" is printed if the dimensions are",
+   "not suitable.",
+   "",
+   "Example:  A B solve   \\ B now holds the solution"
+  ],
+  "stack": {
+   "in": "a b",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "b",
+    "text": "Right-hand sides; receives the solution"
+   },
+   {
+    "type": "matrix",
+    "name": "a",
+    "text": "Square coefficient matrix (destroyed)"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "b",
+    "text": "The solution. Not left on the stack; = pushes it."
+   },
+   {
+    "type": "int",
+    "name": "0",
+    "text": "Left on the stack only if a is singular"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:transpose": {
+  "doc": [
+   "Transpose a matrix. The matrix is overwritten by its transpose, so that an",
+   "nr x nc matrix becomes an nc x nr matrix."
+  ],
+  "stack": {
+   "in": "m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:transpose2": {
+  "doc": [
+   "Transpose a matrix about its other diagonal, the one which runs from the",
+   "lower left corner to the upper right corner. The entry at row i and column j",
+   "of an nr x nc matrix is moved to row nc-1-j and column nr-1-i. This is the",
+   "same as an ordinary transpose followed by reversing the order of both the",
+   "rows and the columns. The matrix is overwritten by the result."
+  ],
+  "stack": {
+   "in": "m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:tred2": {
+  "doc": [
+   "Reduce a real symmetric n x n matrix \"a\" to tridiagonal form by",
+   "Householder's method. The diagonal of the tridiagonal matrix is written to",
+   "\"d\" and the off-diagonal to \"e\", starting at its second entry (the first",
+   "entry is zero). Both are dimensioned as 1 x n row vectors. The matrix a is",
+   "overwritten by the transpose of the orthogonal matrix Q of the",
+   "transformation, where Q'*a*Q is the tridiagonal matrix. All three matrices",
+   "are returned to the stack. There must be space for n values in d and in e;",
+   "this is not checked. This is the first step of \"eigen_sym\"."
+  ],
+  "stack": {
+   "in": "d e a",
+   "out": "d e a"
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "a",
+    "text": "Real symmetric matrix"
+   },
+   {
+    "type": "matrix",
+    "name": "e",
+    "text": "Receives the off-diagonal"
+   },
+   {
+    "type": "matrix",
+    "name": "d",
+    "text": "Receives the diagonal"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "d",
+    "text": "Diagonal of the tridiagonal matrix"
+   },
+   {
+    "type": "matrix",
+    "name": "e",
+    "text": "Off-diagonal of the tridiagonal matrix"
+   },
+   {
+    "type": "matrix",
+    "name": "a",
+    "text": "Transformation matrix (transposed)"
+   }
+  ],
+  "confidence": "high"
+ },
+ "omatrix:write": {
+  "doc": [
+   "Write a matrix to a binary file. The file holds the row and column",
+   "dimensions, the tag, and then the values of the matrix stored one column",
+   "after another. The file can be read back with \"read\". The message \"Input",
+   "file not found in funcMreadbmp.\" is printed if the file can not be opened",
+   "for writing.",
+   "",
+   "Example:  \"x.dat\" m write"
+  ],
+  "stack": {
+   "in": "fname m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "File name"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium"
+ },
+ "omatrix:writebwbmp": {
+  "doc": [
+   "Write a matrix to an uncompressed 8 bit-per-pixel gray scale BMP image file.",
+   "Each element is written as one pixel and should lie between 0 (black) and",
+   "255 (white). Row zero of the matrix is the top of the image. A string naming",
+   "the byte order is also required: if it is \"little-endian\", then the words of",
+   "the file header are byte swapped. The values placed in the header are",
+   "printed to the screen. The message \"Output file can not be opened for",
+   "writing in omtrxwritebwbmp.\" is printed if the file can not be opened.",
+   "",
+   "Example:  \"big-endian\" \"photo.bmp\" m writebwbmp"
+  ],
+  "stack": {
+   "in": "order fname m",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "OMatrix of pixel values, 0 to 255"
+   },
+   {
+    "type": "string",
+    "name": "fname",
+    "text": "BMP file name"
+   },
+   {
+    "type": "string",
+    "name": "order",
+    "text": "Byte order; \"little-endian\" swaps the header bytes"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "medium"
+ },
+ "signal:copyc": {
+  "doc": [
+   "Copy from a column of a matrix to a signal. The column number starts with",
+   "zero. The length of the signal will be set, but if the signal is not large",
+   "enough, only enough entries from the matrix to fill the signal will be",
+   "copied. The start time of the signal is set to zero and its time step to",
+   "one.",
+   "",
+   "Example:  2 A s copyc"
+  ],
+  "stack": {
+   "in": "col m s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to receive the column"
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "col",
+    "text": "Column number, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "signal:copyr": {
+  "doc": [
+   "Copy from a row of a matrix to a signal. The row number starts with zero.",
+   "The length of the signal will be set, but if the signal is not large enough,",
+   "only enough entries from the matrix to fill the signal will be copied. The",
+   "start time of the signal is set to zero and its time step to one.",
+   "",
+   "Example:  2 A s copyr"
+  ],
+  "stack": {
+   "in": "row m s",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Signal to receive the row"
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "row",
+    "text": "Row number, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:copycx": {
+  "doc": [
+   "Copy from a column of a matrix to the \"x\" portion of a vector. The \"y\"",
+   "portion of the vector is set to zero. The vector dimension will be set, but",
+   "if the vector is not large enough, only enough entries from the matrix to",
+   "fill the vector will be copied."
+  ],
+  "stack": {
+   "in": "col m v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "col",
+    "text": "Column number, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:copyrx": {
+  "doc": [
+   "Copy from a row of a matrix to the \"x\" portion of a vector. The \"y\" portion",
+   "of the vector is set to zero. The vector dimension will be set, but if the",
+   "vector is not large enough, only enough entries from the matrix to fill the",
+   "vector will be copied."
+  ],
+  "stack": {
+   "in": "row m v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "row",
+    "text": "Row number, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:copyrxy": {
+  "doc": [
+   "Copy from two rows of a matrix to the \"x\" and \"y\" portions of a vector. The",
+   "vector dimension will be set, but if the vector is not large enough, only",
+   "enough entries from the matrix to fill the vector will be copied."
+  ],
+  "stack": {
+   "in": "rx ry m v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "ry",
+    "text": "Row copied to the \"y\" portion"
+   },
+   {
+    "type": "int",
+    "name": "rx",
+    "text": "Row copied to the \"x\" portion"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:copyry": {
+  "doc": [
+   "Copy from a row of a matrix to the \"y\" portion of a vector. The dimension of",
+   "the vector must correspond to the column dimension of the matrix. The \"x\"",
+   "portion of the vector is not changed."
+  ],
+  "stack": {
+   "in": "row m v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "matrix",
+    "name": "m",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "row",
+    "text": "Row number, starting with zero"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Result. Not left on the stack; = pushes it."
+   }
+  ],
+  "confidence": "high"
+ }
+}

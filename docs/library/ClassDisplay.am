@@ -1,0 +1,166 @@
+"ClassGif"   load
+"ClassScale" load
+
+{ 623 :xsize
+  385 :ysize
+
+  xsize ysize "p"  gifplot obj :p
+              "Sx" scale   obj :Sx
+              "Sy" scale   obj :Sy
+
+  "HOME" getenv "/public_html/aftermath/gifplot.gif" + --> p
+
+  {Sx} p,setXaxis
+  {Sy} p,setYaxis
+
+  [ ] :L
+  0 signal :xin
+  0 vector :vin
+
+  5 Sx,setLin
+  4 Sy,setLin
+
+  p,Black :color
+
+  [ p,Black
+    p,Yellow
+    p,Red
+    p,Cyan
+    p,Green
+    p,Purple
+    p,White
+  ] :colors
+
+  colors length :ncolors
+
+xsize ysize p,setSize
+
+} gifplot class :Display Display begin
+
+\-----------------------------------------------------------
+\- Intrinsic functions
+\-----------------------------------------------------------
+
+{ Sx,clear
+  Sy,clear
+  dup signal?{
+     >xin
+     xin xmin xin xmax --> Sx xin --> Sy
+     color xin --> p
+     return
+  }if
+
+  dup vector?{
+     >vin
+     vin xmin vin xmax --> Sx vin --> Sy
+     color vin --> p
+     return
+  }if
+
+  dup list?{
+     >L
+     L{ @ xmin over xmax --> Sx --> Sy}forall
+     0 1 L length 1 - { --> i
+        i ncolors mod colors index
+        L[ i ] --> p
+     }for
+     return
+  }if
+
+} :writing
+
+{ p,write } :reading
+
+\-----------------------------------------------------------
+\- "GIF" functions
+\-----------------------------------------------------------
+
+{ p,setXname   } :setXname
+{ p,setYname   } :setYname
+{ p,setTitle   } :setTitle
+{ p,setXaxis   } :setXaxis
+{ p,setYaxis   } :setYaxis
+{ p,setMargins } :setMargins
+{ p,setSize    } :setSize
+
+\-----------------------------------------------------------
+\- Public functions
+\-----------------------------------------------------------
+
+{ p,Black        --> color } :black
+{ p,Gray         --> color } :gray
+{ p,DarkGray     --> color } :darkgray
+{ p,Red          --> color } :red
+{ p,Purple       --> color } :purple
+{ p,Yellow       --> color } :yellow
+{ p,BrightYellow --> color } :brightyellow
+{ p,White        --> color } :white
+{ p,Blue         --> color } :blue
+{ p,Cyan         --> color } :cyan
+{ p,Green        --> color } :green
+
+{ p,display    } :display
+{ p dimensions } :size
+
+{ Sx,setLog    } :setLogx
+{ Sy,setLog    } :setLogy
+{ Sx,setLin    } :setLinx
+{ Sy,setLin    } :setLiny
+
+end
+
+\-----------------------------------------------------------
+\- Display objects
+\-----------------------------------------------------------
+
+Display obj :Pxy   5 Pxy,setLinx  4 Pxy,setLiny
+Display obj :PxY   5 PxY,setLinx -4 PxY,setLogy
+Display obj :PXy  -4 PXy,setLogx  4 PXy,setLiny
+Display obj :PXY  -4 PXY,setLogx -4 PXY,setLogy
+
+\-----------------------------------------------------------
+\- Example
+\-----------------------------------------------------------
+
+"ClassInput"  load
+"ClassFilter" load
+
+0 :i
+0. :Tloss
+
+100000 signal :x1
+100000 signal :x2
+100000 signal :x3
+100000 signal :x4
+100000 signal :x5
+100000 signal :x6
+100000 signal :x7
+100000 signal :x8
+
+"t0" "xin" must    obj :xin
+0. 50. 10 11 100000 "xf" filter obj :xf
+
+.0025 xf,tloss --> Tloss
+
+0. Tloss - 50. Tloss + "[tiv17.rmis.merg]2325" -->> xin -->> xf --> x1
+\ 0. Tloss - 50. Tloss + "[tiv16.rmis.merg]2325" -->> xin -->> xf --> x2
+\ 0. Tloss - 50. Tloss + "[tiv07.rmis.merg]2325" -->> xin -->> xf --> x3
+
+0. 50. xin xin truncate
+
+.0 xf -->> x1 +
+.1 xf -->> x2 +
+.2 xf -->> x3 +
+.3 xf -->> x4 +
+.4 xf -->> x5 +
+.5 xf -->> x6 +
+.6 xf -->> x7 +
+.7 xf -->> x8 +
+
+\  [ x1 x2 x3 ] -->> Pxy
+
+  [ x1 x2 x3 x4 x5 x6 x7 x8 ] -->> Pxy
+
+ Pxy,display
+
+

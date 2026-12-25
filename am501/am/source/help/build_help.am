@@ -1,0 +1,276 @@
+\-----------------------------------------------------------------------------
+\- Program Description
+\- 
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Constant declaration
+\-----------------------------------------------------------------------------
+
+"commands.mtp" :Wfile
+"help.dat"     :Hfile
+"help.mtp"     :Wout
+
+\ Wfile mlist
+  Wfile "func.dat" mread :func
+
+false :unix?
+true --> unix?
+
+\-----------------------------------------------------------------------------
+\- Variable declaration
+\-----------------------------------------------------------------------------
+
+
+"" :F
+"" :Func
+"" :ClassName
+"" :CmdName
+"" :FuncName
+"" :Str
+"" :Var
+1  :count
+0  :i
+0  :StkIndex
+
+false :Stack?
+
+[ ] :Functions
+[ ] :Text
+[ ] :Input
+[ ] :Output
+[ ] :Equals
+[ ] :Stackr
+[ ] :Stackw
+[ ] :L
+
+[ ] :STIR1   [ ] :STOR1  [ ] :STER1 [ STIR1 STOR1 STER1 ] :Stack1r
+[ ] :STIR2   [ ] :STOR2  [ ] :STER2 [ STIR2 STOR2 STER2 ] :Stack2r
+[ ] :STIR3   [ ] :STOR3  [ ] :STER3 [ STIR3 STOR3 STER3 ] :Stack3r
+[ ] :STIR4   [ ] :STOR4  [ ] :STER4 [ STIR4 STOR4 STER4 ] :Stack4r
+[ ] :STIR5   [ ] :STOR5  [ ] :STER5 [ STIR5 STOR5 STER5 ] :Stack5r
+[ ] :STIR6   [ ] :STOR6  [ ] :STER6 [ STIR6 STOR6 STER6 ] :Stack6r
+
+[ ] :STIW1   [ ] :STOW1  [ ] :STEW1 [ STIW1 STOW1 STEW1 ] :Stack1w
+[ ] :STIW2   [ ] :STOW2  [ ] :STEW2 [ STIW2 STOW2 STEW2 ] :Stack2w
+[ ] :STIW3   [ ] :STOW3  [ ] :STEW3 [ STIW3 STOW3 STEW3 ] :Stack3w
+[ ] :STIW4   [ ] :STOW4  [ ] :STEW4 [ STIW4 STOW4 STEW4 ] :Stack4w
+[ ] :STIW5   [ ] :STOW5  [ ] :STEW5 [ STIW5 STOW5 STEW5 ] :Stack5w
+[ ] :STIW6   [ ] :STOW6  [ ] :STEW6 [ STIW6 STOW6 STEW6 ] :Stack6w
+
+"build_help-4" view
+\-----------------------------------------------------------------------------
+\- Functions
+\-----------------------------------------------------------------------------
+
+{ in inclosed? not { dup length unix?{1}{2}ifelse - 0 swap rot cut }if } :inn
+
+{{}forall} ::aload
+
+{ " " / !
+  " " / swap!
+  "(" / swap! 
+  dup func switch
+  { aload ! --> ClassName --> CmdName }
+  {  ""  "" --> ClassName --> CmdName }ifelse
+} :functionName
+
+{ Text clear
+  {inn functionName? not ioerror not and}
+  { helpText --> Text                  }while
+  functionName --> F
+} :getText
+
+{ "#" / !
+  "#" / swap! } :helpText
+
+{ dup "##" find } :functionName?
+
+{ false --> Stack?
+  Text   clear
+  Input  clear
+  Output clear
+  Equals clear
+  STIR1  clear   STOR1 clear   STER1 clear
+  STIR2  clear   STOR2 clear   STER2 clear
+  STIR3  clear   STOR3 clear   STER3 clear
+  STIR4  clear   STOR4 clear   STER4 clear
+  STIR5  clear   STOR5 clear   STER5 clear
+  STIR6  clear   STOR6 clear   STER6 clear
+  STIW1  clear   STOW1 clear   STEW1 clear
+  STIW2  clear   STOW2 clear   STEW2 clear
+  STIW3  clear   STOW3 clear   STEW3 clear
+  STIW4  clear   STOW4 clear   STEW4 clear
+  STIW5  clear   STOW5 clear   STEW5 clear
+  STIW6  clear   STOW6 clear   STEW6 clear
+  Stackr clear 
+  Stackw clear
+} :clearLists
+
+{ Func func switch @ cnvs Func ":" + swap + VIEW {
+     aload ! --> ClassName --> FuncName
+     FuncName Functions switch 
+     {     >L [ ClassName count ] --> L                              }
+     { [ ] >L [ ClassName count ] --> L [ FuncName L ] --> Functions }ifelse
+
+     Stack?{
+        STIR1 length 0 gt STOR1 length 0 gt or STER1 length 0 gt or { Stack1r --> Stackr }if
+        STIR2 length 0 gt STOR2 length 0 gt or STER2 length 0 gt or { Stack2r --> Stackr }if
+        STIR3 length 0 gt STOR3 length 0 gt or STER3 length 0 gt or { Stack3r --> Stackr }if
+        STIR4 length 0 gt STOR4 length 0 gt or STER4 length 0 gt or { Stack4r --> Stackr }if
+        STIR5 length 0 gt STOR5 length 0 gt or STER5 length 0 gt or { Stack5r --> Stackr }if
+        STIR6 length 0 gt STOR6 length 0 gt or STER6 length 0 gt or { Stack6r --> Stackr }if
+        STIW1 length 0 gt STOW1 length 0 gt or STEW1 length 0 gt or { Stack1w --> Stackw }if
+        STIW2 length 0 gt STOW2 length 0 gt or STEW2 length 0 gt or { Stack2w --> Stackw }if
+        STIW3 length 0 gt STOW3 length 0 gt or STEW3 length 0 gt or { Stack3w --> Stackw }if
+        STIW4 length 0 gt STOW4 length 0 gt or STEW4 length 0 gt or { Stack4w --> Stackw }if
+        STIW5 length 0 gt STOW5 length 0 gt or STEW5 length 0 gt or { Stack5w --> Stackw }if
+        STIW6 length 0 gt STOW6 length 0 gt or STEW6 length 0 gt or { Stack6w --> Stackw }if
+     }if
+
+     Wout count cnvs ".help" + [ Input Output Equals Text Stack?{ Stackr Stackw }if ] mwrite
+     count 1 + --> count
+  }if
+} :WriteFunc
+
+0 :k
+{ inn inclosed?
+  { false }
+  { 1 +> k "In-" k cnvs + view dup 0 0 rot cut swap 1 1024 rot cut swap Cswitch switch ! true "In-2" view }ifelse
+} :In
+
+\-----------------------------------------------------------------------------
+\- Process lines based on first character.
+\-----------------------------------------------------------------------------
+
+"build_help-5" view
+
+{ !         } :VIEW
+{ @view out } :View
+
+{ dup VIEW Func "" ne { WriteFunc }if clearLists --> Func   } :process_function
+{                                                --> Text   } :process_text
+{ [ swap "`" / swap "`" / swap "`" / swap ! ]    --> Input  } :process_input
+{ [ swap "`" / swap "`" / swap "`" / swap ! ]    --> Equals } :process_equals
+{ [ swap "`" / swap "`" / swap "`" / swap ! ]    --> Output } :process_output
+
+{ dup "`" / drop process_input  process_instack    } :process_Input
+{ dup "`" / drop process_output process_outstack   } :process_Output
+{ dup "`" / drop process_equals process_equalstack } :process_Equals
+
+{ true --> Stack?
+  "`" / --> Str 
+  "`" / --> Var drop
+  0 2 Str length 1 - { --> i
+     Var 
+     i 1 + dup Str cut cnvi --> StkIndex
+     i     dup Str cut @VIEW     STISwitch switch!
+  }for
+} :process_instack
+
+{ true --> Stack?
+  "`" / --> Str 
+  "`" / --> Var drop
+  0 2 Str length 1 - { --> i
+     Var 
+     i 1 + dup Str cut cnvi --> StkIndex
+     i     dup Str cut      STOSwitch switch!
+  }for
+} :process_outstack
+
+{ true --> Stack?
+  "`" / --> Str 
+  "`" / --> Var drop
+  0 2 Str length 1 - { --> i
+     Var 
+     i 1 + dup Str cut cnvi --> StkIndex
+     i     dup Str cut      STESwitch switch!
+  }for
+} :process_equalstack
+
+{ >L StkIndex L length - @ 1000000 gt{ stop }if { "" --> L }repeat L } :SetSize
+{ >L StkIndex 1 - L --> index } :Store
+
+[
+[ "a" { STIR1 SetSize Store } ]
+[ "b" { STIR2 SetSize Store } ]
+[ "c" { STIR3 SetSize Store } ]
+[ "d" { STIR4 SetSize Store } ]
+[ "e" { STIR5 SetSize Store } ]
+[ "f" { STIR6 SetSize Store } ]
+[ "A" { STIW1 SetSize Store } ]
+[ "B" { STIW2 SetSize Store } ]
+[ "C" { STIW3 SetSize Store } ]
+[ "D" { STIW4 SetSize Store } ]
+[ "E" { STIW5 SetSize Store } ]
+[ "F" { STIW6 SetSize Store } ]
+] :STISwitch
+
+[
+[ "a" { STOR1 SetSize Store } ]
+[ "b" { STOR2 SetSize Store } ]
+[ "c" { STOR3 SetSize Store } ]
+[ "d" { STOR4 SetSize Store } ]
+[ "e" { STOR5 SetSize Store } ]
+[ "f" { STOR6 SetSize Store } ]
+[ "A" { STOW1 SetSize Store } ]
+[ "B" { STOW2 SetSize Store } ]
+[ "C" { STOW3 SetSize Store } ]
+[ "D" { STOW4 SetSize Store } ]
+[ "E" { STOW5 SetSize Store } ]
+[ "F" { STOW6 SetSize Store } ]
+] :STOSwitch
+
+[
+[ "a" { STER1 SetSize Store } ]
+[ "b" { STER2 SetSize Store } ]
+[ "c" { STER3 SetSize Store } ]
+[ "d" { STER4 SetSize Store } ]
+[ "e" { STER5 SetSize Store } ]
+[ "f" { STER6 SetSize Store } ]
+[ "A" { STEW1 SetSize Store } ]
+[ "B" { STEW2 SetSize Store } ]
+[ "C" { STEW3 SetSize Store } ]
+[ "D" { STEW4 SetSize Store } ]
+[ "E" { STEW5 SetSize Store } ]
+[ "F" { STEW6 SetSize Store } ]
+] :STESwitch
+
+[
+[ "f" { process_function } ]
+[ "h" { process_text     } ]
+[ "i" { process_input    } ]
+[ "o" { process_output   } ]
+[ "I" { process_Input    } ]
+[ "O" { process_Output   } ]
+[ "e" { process_equals   } ]
+[ "E" { process_Equals   } ]
+] :Cswitch
+
+{
+"Process-1" view
+  {In}{ }while
+"PRocess-11" view
+  "" process_function 
+"Process-2" view
+  Wout "keys.help" Functions mwrite
+"Process-3" view
+} :Process
+
+\-----------------------------------------------------------------------------
+\- Process the file
+\-----------------------------------------------------------------------------
+
+"build_help-6" view
+
+"rm " Wout + system
+
+Hfile infile
+
+"build_help-7" view
+Process
+"build_help-8" view
+
+closein
+
+

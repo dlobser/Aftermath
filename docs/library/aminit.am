@@ -1,0 +1,88 @@
+"ClassSystem"    load
+"ClassClassHelp" load
+
+22 => ndisplay
+
+\------------------------------------
+\- Functions for online documentation
+\------------------------------------
+
+{ lastdefinition
+  $Helper defined? not{
+     Private?
+     Private
+        "Helper" classhelp obj :Helper
+     not {Public}if
+  }if
+  Helper,add
+} :Doc
+
+{ -->> Helper } :Help
+
+{ @ object?{
+     @ $Helper defined?{ -->> Helper }if
+  }{ over string?{ swap cnvn explain}{!}ifelse
+  }ifelse
+} ::Help
+
+{ @ object?{ @ $Helper defined?{ -->> Helper }{!}ifelse
+  }{ stacksize 2 ge{        over string?{ swap cnvn explain }{!}ifelse}{cnvn explain}ifelse
+  }ifelse
+} ::Help
+
+\-----------------------------------------
+\- Timer functions
+\-    Tic - reset timer
+\-    Toc - current accumulated clock time
+\-----------------------------------------
+
+0.0 :Tic0
+
+{ time " " parse ! 3{swap!}repeat hms --> Tic0 } :Tic Tic
+{ time " " parse ! 3{swap!}repeat hms Tic0 -   } :Toc
+
+\------------------------------------
+\- Other functions
+\------------------------------------
+
+{ 1. mod } :frac
+
+{ "" swap { " " + }repeat swap over + + } :Expand
+
+\------------------------------------
+\- Constants
+\------------------------------------
+
+2.20462262 :lbs_kg    \ Pounds in a kilogram
+3.2808399  :ft_meters \ Feet in a meter
+
+\------------------------------------
+\- Function to get the directory of a
+\- file in the Aftermath search path.
+\------------------------------------
+
+[ ] :AMdirectories
+""  :AMfile
+
+{ @ "/" find{
+     AMdirectories clear
+     "/" parse={ --> AMdirectories }repeat
+     AMdirectories reverse
+     AMdirectories pop !
+     "" AMdirectories{ "/" swap + + }forall
+     "/" +
+  }{ ! "./" }ifelse
+} :expandamdirectory1
+
+{ -->> AMfile expandampath{
+     expandamdirectory1
+     true
+  }{false}ifelse
+} :expandamdirectory2
+
+{ -->> AMfile expandampath{
+     expandamdirectory1
+     true
+  }{AMfile ".am" + expandamdirectory2}ifelse
+} :expandamdirectory
+

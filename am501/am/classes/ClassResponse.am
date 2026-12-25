@@ -1,0 +1,172 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  response (   Q relative size id ---        ) :create
+\ --           (                      --- vector ) :reading
+\ --           (          signal freq ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"response      ( Q id --- )" --> classes
+{ "response"   :classname
+               :Identify
+               ^create
+  0  :size           --> size
+  "" :Relative lower --> Relative
+  0. :Q              --> Q 
+  0. :Residual
+  1  :nri
+
+  true        :accel?
+  false       :relative
+  Relative "relative" eq 
+  { true  --> relative } 
+  { false --> relative } ifelse
+
+  1.          :fn
+  size signal :xr
+  0    signal :xin
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis 8 Scalex,setLin
+  <linyaxis               setYaxis 8 Scaley,setLin
+  <linlingrid             setGrid
+  { "Time (seconds)"    } setXname
+  { "Response (g's)"    } setYname
+  { "Relative Response" } setTitle
+  { plotnorm            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :response
+
+response begin
+   0 :ntotal
+
+   { "<response: " Identify + ">" + } :printing
+
+   { drop "response" } :classname
+
+   { Q    cnvs   "  " + 
+     size cnvs +
+   } :showparams
+
+   { cnvr  --> Q        } :setQ
+   { cnvr  --> fn       } :setF
+   { true  --> relative } :setRelative
+   { false --> relative } :setAbsolute
+   { cnvr  --> Residual } :setResidual
+   { cnvi  --> nri      } :setNri
+   { true  --> accel?   } :setAcceleration
+   { false --> accel?   } :setDisplacement
+
+   { cnvi dup xr mp le
+     { --> size }
+     { drop     } ifelse
+   } :setSize
+
+   { >xin 
+     xin np Residual xin dt / nint + --> ntotal
+     ntotal xr --> mp
+     fn Q ntotal nri xin xr 
+     accel?{
+        relative { rosc } { osc } ifelse
+     }{
+        oscd
+     }ifelse
+   } :writing
+
+   { xr } :reading
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  ResponseSpectrum (   Q relative size nf id ---        ) :create
+\ --              (                         --- vector ) :reading
+\ --              (             signal freq ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"ResponseSpectrum  ( Q fa fb nf id --- )" --> classes
+{ "ResponseSpectrum"  :classname
+                 :Identify
+                 ^create
+  0  :nf             --> nf
+  0. :fb             --> fb
+  0. :fa             --> fa
+  0. :Q              --> Q
+  1  :nri
+
+  100000     :size
+  "relative" :Relative
+  true       :relative
+
+  { sdev } :Process
+
+  Q Relative size Identify ".xr" + response obj :XR
+  nf vector                                     :Spectrum
+
+  0 signal :xin
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis 8 Scalex,setLin
+  <linyaxis               setYaxis 8 Scaley,setLin
+  <linlingrid             setGrid
+  { "Frequency (hz)"    } setXname
+  { "Response (g's)"    } setYname
+  { "Relative Response" } setTitle
+  { plotnorm            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :ResponseSpectrum
+ 
+ResponseSpectrum begin
+
+   { "<ResponseSpectrum: " Identify + ">" + } :printing
+
+   { drop "ResponseSpectrum" } :classname
+
+   "ResponseSpectrum  ( Q fa fb relative size nf id --- )" --> classes
+
+   { Q    cnvs   " " +
+     fa cnvs   + " " +
+     fb cnvs   + " " +
+     Relative  + " " +
+     size cnvs + " " +
+     nf cnvs   + 
+   } :showparams
+
+   { >Process                   } :setProcess
+   {       --> Q      Q XR,setQ } :setQ
+   { cnvr --> fa                } :setF1
+   { cnvr --> fb                } :setF2
+   {      --> nri nri XR,setNri } :setNri
+
+   { cnvi        --> nf 
+     nf Spectrum --> mp
+   } :setNf
+
+
+   { "relative" --> Relative true  --> relative XR,setRelative } :setRelative
+   { "absolute" --> Relative false --> relative XR,setAbsolute } :setAbsolute
+
+   { dup XR mp le
+     { --> size size XR,setSize }
+     { drop                     } ifelse
+   } :setSize
+
+   0. :freq
+   0. :df
+   { >xin
+     Spectrum clear
+     fb fa - nf 1 - cnvr / --> df
+     fa --> freq
+     nf {
+        freq XR,setF
+        xin --> XR
+        freq XR Process Spectrum put
+        freq df + --> freq
+     } repeat
+   } :writing
+
+   { Spectrum } :reading
+
+end

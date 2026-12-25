@@ -1,0 +1,23 @@
+
+matrix :a
+matrix :b
+matrix :c
+
+3 :nrc
+
+100 signal :x
+
+{ a clear
+  nrc{ x clear
+       nrc{ randomg => x }repeat
+       x => a
+  }repeat
+  a
+} :builda
+
+builda => b
+builda => c
+
+b c inv
+
+

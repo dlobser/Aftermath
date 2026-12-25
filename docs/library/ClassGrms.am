@@ -1,0 +1,160 @@
+\-----------------------------------------------
+\- Integrate a piecewise linear PSD on a log-log
+\- scale to calculate the overall g-rms.
+\-
+\- The area of each segment (x0 to x1) is 
+\- calculated by:
+\-
+\-    a    = ln(y1/y0)/ln(x1/x0) + 1
+\-
+\-    Area = (x0*y0/a)*((x1/x0)^a - 1)
+\-
+\- After summing up the areas for the different
+\- segements, the square root is then calculated
+\- to get to the overall g-rms.
+\-----------------------------------------------
+
+{ "" :Identify --> Identify
+
+  0. :result
+
+  1 vector :v
+  0 vector :v1
+
+} root class :grms grms begin
+
+\------------------------------------
+\- Class variables
+\------------------------------------
+
+0 vector :v
+
+0. :x0
+0. :y0
+0. :x1
+0. :y1
+0. :a
+0  :i
+
+\------------------------------------
+\- Implicit functions
+\------------------------------------
+
+{ "<grms:" Identify + ">" + } :printing
+
+{ @ real?{
+     v np v mp eq{
+       v np v1 --> mp v --> v1
+       v np 2 * v --> mp
+       v1 --> v
+     }if
+     --> v
+  }{ @ np v --> mp --> v }ifelse
+  calc_grms
+} :writing
+
+{ result } :reading
+
+\------------------------------------
+\- Public functions
+\------------------------------------
+
+{ v clear 0. --> result } :clear
+
+\------------------------------------
+\- Private functions
+\------------------------------------
+
+{ 0. --> result
+  1 1 v np 1 - { --> i
+    i 1 - v index --> y0 --> x0
+    i     v index --> y1 --> x1
+    y1 y0 / ln
+    x1 x0 / ln / 1. + --> a
+    x0 y0 * a /
+    x1 x0 / a ** 1. - * result + --> result
+  }for
+  result sqrt --> result
+} :calc_grms
+
+\------------------------------------
+end
+
+"GRMS" grms obj :GRMS
+
+\ Example:
+\
+\    GRMS,clear 3 fix
+\      5.  .015  -->  GRMS
+\     15.  .015  -->  GRMS
+\    500. 1.e-6  -->> GRMS
+
+\################################################
+
+{ "" :Identify --> Identify
+
+  0  :size --> size
+  0. :result
+
+  1 vector :v
+  0 vector :v1
+
+} root class :grms2 grms2 begin
+
+\------------------------------------
+\- Class variables
+\------------------------------------
+
+0 vector :v
+
+0. :x0
+0. :y0
+0. :x1
+0. :y1
+0. :a
+0  :i
+
+\------------------------------------
+\- Implicit functions
+\------------------------------------
+
+{ "<grms:" Identify + ">" + } :printing
+
+{ @ real?{
+     v np v mp eq{
+       v np v1 --> mp v --> v1
+       v np 2 * v --> mp
+       v1 --> v
+     }if
+     --> v
+  }{ @ np v --> mp --> v }ifelse
+  calc_grms
+} :writing
+
+{ result } :reading
+
+\------------------------------------
+\- Public functions
+\------------------------------------
+
+{ v clear 0. --> result } :clear
+
+\------------------------------------
+\- Private functions
+\------------------------------------
+
+{ 0. --> result
+  1 1 v np 1 - { --> i
+    i 1 - v index --> y0 --> x0
+    i     v index --> y1 --> x1
+    y1 y0 / ln
+    x1 x0 / ln / 1. + --> a
+    x0 y0 * a /
+    x1 x0 / a ** 1. - * result + --> result
+  }for
+  result sqrt --> result
+} :calc_grms
+
+\------------------------------------
+end
+

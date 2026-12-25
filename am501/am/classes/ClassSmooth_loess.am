@@ -1,0 +1,95 @@
+
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassDistributions" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  loess ( nfit order id ---        ) :create
+\ --         (               --- signal ) :reading
+\ --         (        signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"loess 	( id --- )" --> classes
+{ "loess"  :classname
+  ""        :Identify  --> Identify
+            ^create
+
+  0 :order --> order
+  0 :nfit  --> nfit   nfit  2 * :nfit2
+                      nfit2 1 + :nfita
+
+  0 vector :vin
+  0 vector :vsmooth
+  0 signal :xin
+
+  10 matrix :coef
+
+  nfita signal :xfit
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "x"                                 } setXname
+  { "y"                                 } setYname
+  { "Loess Smoother"                   } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :loess loess begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+0 :i
+
+\---------------------------------------------------------------
+\- Intrinsic functions
+\---------------------------------------------------------------
+
+{ "<loess:" Identify + ">" + } :printing
+
+{ dup np vin --> mp --> vin
+
+  vin np vsmooth --> mp vsmooth clear
+  vin np xin     --> mp vin --> xin
+
+  0 nfita xin xfit truncate
+  0. xfit --> t1 1. xfit --> dt
+  order xfit coef regression
+  0 1 nfit 1 - { --> i
+    xcoord i cnvr coef poly --> vsmooth
+  }for
+
+  nfit 1 xin np 1 - nfit - { --> i
+    i nfit - nfita xin xfit truncate 
+    0 nfit - cnvr xfit --> t1 1. xfit --> dt
+    order xfit coef regression
+    xcoord 0. coef poly --> vsmooth
+  }for
+
+  xin np nfita - 1 - nfita xin xfit truncate
+  0 nfit - cnvr xfit --> t1 1. xfit --> dt
+  order xfit coef regression
+  xin np nfit - 1 xin np 1 - { --> i
+    xcoord i xin np nfit - - cnvr coef poly --> vsmooth
+  }for
+} :writing
+
+{ vsmooth } :reading
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ --> order                 } :setOrder
+{ --> nfit nfit xfit --> mp } :setNfit
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ vin[ i ] ! } :xcoord
+
+end

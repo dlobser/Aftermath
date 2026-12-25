@@ -1,0 +1,244 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\===============================================================
+\= Classes:
+\=
+\=    autopsd
+\=    crosspsd
+\=
+\===============================================================
+
+
+\ --------------------------------------------------------------
+\ --
+\ --  autopsd ( navg size ---        ) :create
+\ --          (           --- signal ) :reading
+\ --          (    signal ---        ) :writing
+\ --          (  "window" ---        ) :setWindow
+\ --          (  freq_low ---        ) :setFlow
+\ --          ( freq_high ---        ) :setFhigh
+\ --          (      navg ---        ) :setNavg
+\ --------------------------------------------------------------
+"autopsd		( navg size id --- )" --> classes
+{ "autopsd"   :classname
+              :Identify
+              ^create
+  0           :size   --> size
+  0           :navg   --> navg
+  windowname lower :window
+  1 signal    :x 
+  size signal :gxxdat 
+  0.          :f1
+  0.          :f2
+  0.          :rms
+  0           :Pad  
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                         setXaxis  4 Scalex,setLog
+  <logyaxis                         setYaxis -6 Scaley,setLog
+  <logloggrid                       setGrid
+  { "Frequency (hz)"              } setXname
+  { "g**2/hz"                     } setYname
+  { "Auto Power Spectral Density" } setTitle
+  { plotnorm                      } setPlot
+  \ ------------------------------------------------------------
+}
+pltclass class :autopsd autopsd begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+   { "<autopsd: " Identify + ">" + } :printing
+
+   { gxxdat } :reading
+
+   { >x 
+     buildxbuffer
+     window interpret 
+     Pad navg x xbuffer gxxdat apsd= real=
+     f1 f2 ne { f1 f2 rot dup truncate= } if
+     windowfactor dup * swap * =
+     psdrms --> rms 
+   } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+   { lower --> window   } :setWindow
+   { cnvr --> f1        } :setFlow
+   { cnvr --> f2        } :setFhigh
+   { cnvi --> navg      } :setNavg
+   {      --> Pad       } :setPad
+   { 0    --> Pad       } :setNopad
+   {      --> size
+     size gxxdat --> mp } :setSize
+   { rms                } :overall
+
+   { drop "autopsd"     } :classname
+   { navg cnvs + "  " + 
+     size cnvs +        } :showparams
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+   { x np navg / ceiling2 
+     Pad{dup 0 gt}{swap 2 * swap 1 - }while drop dup
+     xbuffer --> mp
+     gxxdat  --> mp
+   } :buildxbuffer
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+[ "autopsd class"
+  " "
+  "Calculate the auto power spectral density of a time series. Although based"
+  "on the fast fourier transform, there is no restriction on the length of"
+  "the input signal."
+  " "
+  "Available help commands:"
+  " "
+  "   help_setWindow"
+] :Help1
+
+[ "<autopsd> setWindow"
+  " "
+  "Set the data window to be applied in subsequent PSD calculations."
+  "Available windows are:"
+  " "
+  "   rectangular"
+  "   Hanning"
+  "   Hamming"
+  "   P300"
+  "   P301"
+  "   P310"
+  "   P320"
+] :Help_setWindow
+
+{ Help1{ message }forall } :Help
+{ Help                   } :help
+
+{ Help_setWindow{ message }forall } :help_setWindow
+
+end
+
+\===============================================================
+
+\ --------------------------------------------------------------
+\ --
+\ --  crosspsd  ( pad navg size    ---        ) :create
+\ --            (                  --- signal ) :reading
+\ --            ( signal1 signal2  ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"crosspsd	( pad navg size id --- )" --> classes
+{ "crosspsd"    :classname
+                :Identify
+                ^create
+  0             :size --> size
+  0             :navg --> navg
+  windowname lower :window
+  1 signal      :x 
+  1 signal      :y 
+  size signal   :gxy 
+  0.            :f1
+  0.            :f2
+  0             :Pad  
+  true          :complex?
+  false         :magnitude?
+  false         :phase?
+  true          :continuous?
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                          setXaxis 4 Scalex,setLog
+  <logyaxis                          setYaxis 4 Scaley,setLog
+  <logloggrid                        setGrid
+  { "Frequency (hz)"               } setXname
+  { "g**2/hz"                      } setYname
+  { "Cross Power Spectral Density" } setTitle
+  { plotnorm                       } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :crosspsd crosspsd begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+   { "<crosspsd: " Identify + ">" + } :printing
+   { gxy } :reading
+
+   { >y >x
+     buildxbuffer
+     buildybuffer
+     window interpret
+     Pad navg x y xbuffer ybuffer gxy xpsd =
+     windowfactor dup * swap *
+     complex? not
+     { gxy polar
+       magnitude? { gxy real }
+                  { gxy imaginary continuous? { gxy continuousphase } if
+                  } ifelse
+       f1 f2 ne { f1 f2 gxy @ truncate } if
+     } if
+   } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+   { lower --> window      } :setWindow
+   { cnvr  --> f1          } :setFlow
+   { cnvr  --> f2          } :setFhigh
+   { cnvi  --> navg        } :setNavg
+   {       --> Pad         } :setPad
+   { 0     --> Pad         } :setNopad
+   { rms                   } :overall
+   {      --> size
+     size gxy --> mp       } :setSize
+   { false --> complex?
+     true  --> magnitude?
+     false --> phase?      } :setMagnitude
+   { false --> complex?
+     false --> magnitude?
+     true  --> phase?      } :setPhase
+   { true  --> complex?
+     false --> magnitude?
+     false --> phase?      } :setComplex
+   { true  --> continuous? } :setContinuousOn
+   { false --> continuous? } :setContinuousOff
+
+   { drop "crosspsd"       } :classname
+   { Pad  cnvs   "  " + 
+     navg cnvs + "  " + 
+     size cnvs +           } :showparams
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+   { x np navg / ceiling2 
+     Pad{dup 0 gt}{swap 2 * swap 1 - }while drop
+     xbuffer --> mp
+   } :buildxbuffer
+
+   { y np navg / ceiling2 
+     Pad{dup 0 gt}{swap 2 * swap 1 - }while drop
+     ybuffer --> mp
+   } :buildybuffer
+
+end

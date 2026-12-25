@@ -1,0 +1,172 @@
+"ClassPlots" load
+
+{ ""  :Identity --> Identity
+  0   :ncol     --> ncol
+  0   :nrow     --> nrow
+  0.1 :space
+
+  .fx1 :FX1
+  .fy1 :FY1
+  .fx  :FX
+  .fy  :FY
+  0    :i
+  0    :ii
+  0    :j
+  [ ]  :L
+  { }  :exc
+
+
+  subplot obj :p
+
+  FX ncol 1 - cnvr space * - ncol cnvr /   :fxs
+  FY nrow 1 - cnvr space * - nrow cnvr /   :fys
+
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      FX1 j cnvr fxs space + * +
+      FY1 i cnvr fys space + * +
+      fxs fys
+      .landmode plotframe obj reading subplot obj >p
+      j 0 eq         p,setYlabels?
+      i 0 eq         p,setXlabels?
+      { ""         } p,setXname
+      { ""         } p,setYname
+      { ""         } p,setTitle
+      { 1 1 -5 -5  } p,setGrid
+      { plotpixels } p,setPlot
+      1              p,Scalex,setLin
+      1              p,Scaley,setLin
+
+      <p ":p." i cnvs + "." + j cnvs + interpret
+
+    }for
+  }for
+
+} root class :plotmatrix plotmatrix begin
+
+\--------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------
+
+\--------------------------------------------------------------
+\- Intrinsic functions
+\--------------------------------------------------------------
+
+{ "p."  swap cnvs + "." + swap cnvs + interpret      } :pij
+{ "<p." swap cnvs + "." + swap cnvs + interpret @ >p } :getpij
+
+{ "<plotmatrix:" Identity + ">" + } :printing
+{ thisobj                         } :reading
+
+{ swap getpij
+  --> p
+} :writing
+
+\--------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------
+
+{ <p words        } :checkp
+{ 0 0 getpij view } :check
+
+{ swap getpij p } :sub
+
+{ --> space
+  FY nrow 1 - cnvr space * - nrow cnvr /   --> fys
+  FX ncol 1 - cnvr space * - ncol cnvr /   --> fxs
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      j i getpij >p
+      FX1 j cnvr fxs space + * +   <p --> fx1
+      FY1 i cnvr fys space + * +   <p --> fy1
+      fxs <p --> fx
+      fys <p --> fy
+    }for
+  }for
+} :setSpace
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    i 0 getpij setXname
+  }for
+} :setXnames
+  
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    0 i getpij setYname
+  }for
+} :setYnames  
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    i nrow 1 - getpij setTitle
+  }for
+} :setTitles
+  
+{ >exc
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      <exc j i getpij setPlot
+    }for
+  }for
+} :setPlot
+
+{ >exc
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      <exc j i getpij setGrid
+    }for
+  }for
+} :setGrid
+
+{ 0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      false j i getpij setAxes?
+    }for
+  }for
+} :setAxesOff
+
+{ 0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      false j i getpij setXlabels?
+    }for
+  }for
+} :setXlabelsOff
+
+{ 0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      false j i getpij setYlabels?
+    }for
+  }for
+} :setYlabelsOff
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get >exc
+    0 1 nrow 1 - { --> j
+      <exc i j getpij setXaxis
+    }for
+  }for
+} :setXaxis
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get >exc
+    0 1 ncol 1 - { --> j
+      <exc j i getpij setYaxis
+    }for
+  }for
+} :setYaxis
+
+\--------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------
+
+end
+
+
+
+  

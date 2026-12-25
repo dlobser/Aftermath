@@ -1,0 +1,58 @@
+[
+ {
+  "id": "hello-stack",
+  "title": "Hello, stack",
+  "tag": "Start here",
+  "blurb": "Numbers, strings, lists and a first procedure. Everything goes on the stack; every word takes what it needs from the top.",
+  "thumb": "",
+  "stops": false
+ },
+ {
+  "id": "two-tones",
+  "title": "Two tones in the noise",
+  "tag": "Signals",
+  "blurb": "Build a signal from two sine waves and random noise, then let a power spectral density pull the tones back out.",
+  "thumb": "thumbs/two-tones.svg",
+  "stops": false
+ },
+ {
+  "id": "half-sine",
+  "title": "The shock spectrum of a half-sine",
+  "tag": "Shock",
+  "blurb": "The textbook pulse: a 50 g, 5 millisecond half-sine and its absolute acceleration shock response spectrum at Q = 10.",
+  "thumb": "thumbs/half-sine.svg",
+  "stops": false
+ },
+ {
+  "id": "bike-ride",
+  "title": "Where you are, there you go",
+  "tag": "Mountain bike",
+  "blurb": "Eight seconds of a rocky descent from a handlebar accelerometer: the ride itself, its spectrum, and the shock spectrum of the rock strikes.",
+  "thumb": "thumbs/bike-ride.svg",
+  "stops": false
+ },
+ {
+  "id": "coffee-roast",
+  "title": "If wishes were horses",
+  "tag": "Coffee roasting",
+  "blurb": "A roast log against the curve you meant to follow: smooth the bean temperature, take its derivative for rate of rise, and find the turning point.",
+  "thumb": "thumbs/coffee-roast.svg",
+  "stops": false
+ },
+ {
+  "id": "stock-pot",
+  "title": "Cooling the stock",
+  "tag": "Cooking",
+  "blurb": "Fit Newton's law of cooling to a pot of stock with a straight-line regression, then ask when it is safe to put away.",
+  "thumb": "thumbs/stock-pot.svg",
+  "stops": false
+ },
+ {
+  "id": "foggiest",
+  "title": "I haven't the foggiest idea",
+  "tag": "Errors",
+  "blurb": "Ask for a word that does not exist and meet the interpreter's best-known sentence. Then teach it the word.",
+  "thumb": "",
+  "stops": true
+ }
+]

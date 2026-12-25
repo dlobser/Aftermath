@@ -1,0 +1,162 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  env  (  size  ---        ) :create
+\ --       (        --- vector ) :reading
+\ --       ( vector ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"env		( size id --- )" --> classes
+{ "env"       :classname
+              :Identify
+              ^create
+  0           :size
+  0           :count
+  { max }     :function
+  size vector :accum 
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis            setXaxis  4 Scalex,setLog
+  <logyaxis            setYaxis -4 Scaley,setLog
+  <logloggrid          setGrid
+  { "Frequency (hz)" } setXname
+  { "g**2/hz"        } setYname
+  { "Envelope"       } setTitle
+  { plotnorm         } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :env
+
+env begin
+
+   { "<env: " Identify + ">" + } :printing
+   { drop "env" } :classname
+
+   { size cnvs } :showparams
+
+   { accum } :reading
+ 
+   { accum clear 0 --> count } :clear
+
+   {         >function } :setFunction
+   { { min } >function } :setMin
+   { { max } >function } :setMax
+
+   { accum area sqrt } :narrow_band_psd_rms
+
+   { dup np accum mp gt { dup np -->> size accum --> mp}if
+      accum np 0 eq
+     { --> accum                      }
+     { <function swap accum functiony } ifelse
+     count 1 + --> count
+   } :writing
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  VectorStatistics (  size  ---        ) :create
+\ --                   (        --- vector ) :reading
+\ --                   ( vector ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"VectorStatistics ( size id --- )" --> classes
+{ "VectorStatistics" :classname
+  ""                 :Identify --> Identify
+                     ^create
+  0 :size -->  size
+
+  0.          :n
+  1.          :factor
+  size vector :Sum
+  size vector :Mean
+  size vector :Sigma
+  size vector :Sigmam
+  size vector :Plus
+  size vector :Minus
+  size vector :Plusm
+  size vector :Minusm
+  size vector :Amax
+  size vector :Max
+  size vector :Min
+  size vector :dev.x
+  size vector :dev.y
+
+  
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis            setXaxis 4 Scalex,setLog
+  <logyaxis            setYaxis 4 Scaley,setLog
+  <logloggrid          setGrid
+  { "Frequency (hz)"     } setXname
+  { "g**2/hz"            } setYname
+  { "Standard Deviation" } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :VectorStatistics  VectorStatistics begin
+
+   { "<VectorStatistics: " Identify + ">" + } :printing
+
+   { dup * } :sq
+
+   { Mean } :reading
+
+   { --> factor } :setFactor
+
+   { --> size
+     size Sum    --> mp
+     size Mean   --> mp
+     size Sigma  --> mp
+     size Sigmam --> mp
+     size Plus   --> mp
+     size Minus  --> mp
+     size Plusm  --> mp
+     size Minusm --> mp
+     size Amax   --> mp
+     size Max    --> mp
+     size Min    --> mp
+     size dev.x  --> mp
+     size dev.y  --> mp } :setSize
+
+   { 0. --> n
+     Sum    clear
+     Mean   clear
+     Sigma  clear  
+     Sigmam clear  
+     Amax   clear
+     Max    clear
+     Min    clear
+   } :clear
+
+   { --> dev.x 
+     n 0. ne {
+        { max  } dev.x Max functiony
+        { min  } dev.x Min functiony
+        { amax } dev.x Amax functiony
+        dev.x --> dev.y dev.y sq= Sum +
+        Mean --> dev.y 1. n 1. + / dev.x n dev.y *= += *=                 --> Mean
+        n 1. +                                                            --> n
+        Mean --> dev.y 1. n 1. - / Sum -1.0 n dev.y sq= *= *= += *= sqrt= --> Sigma
+     } {
+        dev.x --> dev.y dev.y sq= --> Sum
+        dev.x                     --> Mean
+        1.                        --> n
+        dev.x                     --> Sigma
+        dev.x                     --> Max
+        dev.x                     --> Min
+        dev.x                     --> Amax
+        { drop 0. } Sigma functiony
+     } ifelse
+     Sigma --> Sigmam 1. n 1. - / sqrt Sigmam *
+
+     Sigma -->> Plus  --> Plusm  1. n 1. - / sqrt Plusm *
+     Sigma -->> Minus --> Minusm 1. n 1. - / sqrt Minusm *
+     Mean factor Plus   *= +
+     Mean factor Minus  *= -
+     Mean factor Plusm  *= +
+     Mean factor Minusm *= -
+   } :writing
+
+end
+
+{ VectorStatistics } :dev   \ A synonym for the old name
+

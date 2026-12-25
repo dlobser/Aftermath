@@ -1,0 +1,97 @@
+\ -----------------------------------------------------------
+\ --
+\ -- plotframe  ( fx1 fy1 fx fy land --- )           :create
+\ --          ( contents into database variables ) :reading
+\ --
+\ -----------------------------------------------------------
+
+{ :plotframe.land 
+  :plotframe.fy 
+  :plotframe.fx 
+  :plotframe.fy1 
+  :plotframe.fx1 } root class :plotframe
+
+plotframe begin
+
+{ "<plotframe object>" } :printing
+
+{ plotframe.land --> .landmode
+  plotframe.fx1  --> .fx1
+  plotframe.fy1  --> .fy1
+  plotframe.fx   --> .fx
+  plotframe.fy   --> .fy } :reading
+
+{ --> plotframe.land
+  --> plotframe.fy
+  --> plotframe.fx
+  --> plotframe.fy1
+  --> plotframe.fx1 } :setGeometry
+
+end
+
+true  :Landscape
+false :Portrait
+
+\ ***************************************************
+\ *
+\ * Define selection of plotframe objects
+\ *
+\ ***************************************************
+\
+\
+\  +------------------------------- x-coordinate, lower left corner
+\  |     +------------------------- y-coordinate, lower left corner     
+\  |     |     +------------------- Width   
+\  |     |     |     +------------- Height
+\  |     |     |     |      +------ Page orientation
+\  |     |     |     |      |
+
+  0.0   0.0   8.5  11.0   Portrait  plotframe obj :plotPpage
+  0.0   0.0  11.0   8.5   Landscape plotframe obj :plotLpage
+
+  1.0   1.50  7.0   7.0   Portrait  plotframe obj :plotP11
+  2.25  3.125 4.75  4.75  Portrait  plotframe obj :plotP11ref
+
+  2.0   5.50  5.0   3.5   Portrait  plotframe obj :plotP12
+  2.0   1.00  5.0   3.5   Portrait  plotframe obj :plotP22
+
+  2.0   7.00  5.0  2.25   Portrait  plotframe obj :plotP13
+  2.0   4.00  5.0  2.25   Portrait  plotframe obj :plotP23
+  2.0   1.00  5.0  2.25   Portrait  plotframe obj :plotP33
+
+  1.5   7.75  6.0  1.625  Portrait  plotframe obj :plotP14
+  1.5   5.50  6.0  1.625  Portrait  plotframe obj :plotP24
+  1.5   3.25  6.0  1.625  Portrait  plotframe obj :plotP34
+  1.5   1.00  6.0  1.625  Portrait  plotframe obj :plotP44
+
+  2.75  4.25  3.0   2.5  Portrait  plotframe obj :plotP11memo
+  1.5   1.75  8.0   3.50 Landscape plotframe obj :plotL11vgw
+  3.3   1.75  5.0   3.50 Landscape plotframe obj :plotL11vg
+
+  1.25  1.00  9.0   5.75 Landscape plotframe obj :plotL11
+  1.5   1.00  8.5   5.75 Landscape plotframe obj :plotL11short
+
+  1.25  4.25  9.0   2.5  Landscape plotframe obj :plotL12
+  1.25  1.00  9.0   2.5  Landscape plotframe obj :plotL22
+
+  1.5   2.00  3.75  3.75 Landscape plotframe obj :plotL12square
+  6.25  2.00  3.75  3.75 Landscape plotframe obj :plotL22square
+
+  1.5   4.25  8.5   2.5  Landscape plotframe obj :plotL12short
+  1.5   1.00  8.5   2.5  Landscape plotframe obj :plotL22short
+
+  1.5   5.35  8.5   1.4  Landscape plotframe obj :plotL13
+  1.5   3.175 8.5   1.4  Landscape plotframe obj :plotL23
+  1.5   1.00  8.5   1.4  Landscape plotframe obj :plotL33
+
+  1.5   4.25  3.75  2.5  Landscape plotframe obj :plotL14
+  6.25  4.25  3.75  2.5  Landscape plotframe obj :plotL24
+  1.5   1.0   3.75  2.5  Landscape plotframe obj :plotL34
+  6.25  1.0   3.75  2.5  Landscape plotframe obj :plotL44
+
+  1.25  4.25  2.5   2.5  Landscape plotframe obj :plotL16
+  4.50  4.25  2.5   2.5  Landscape plotframe obj :plotL26
+  7.75  4.25  2.5   2.5  Landscape plotframe obj :plotL36
+  1.25  1.0   2.5   2.5  Landscape plotframe obj :plotL46
+  4.50  1.0   2.5   2.5  Landscape plotframe obj :plotL56
+  7.75  1.0   2.5   2.5  Landscape plotframe obj :plotL66

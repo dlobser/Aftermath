@@ -1,0 +1,7 @@
+\ "d:" :Go_drive
+\ "c:" :Bin_drive
+
+"/data/nastran134/lobser" :Go_drive
+"/data/nastran134/lobser" :Bin_drive
+
+Go_drive :Winds_DbDrive

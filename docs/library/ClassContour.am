@@ -1,0 +1,287 @@
+
+"ClassSystem"    load
+"ClassParSpline" load
+"ClassCurve"     load
+"ClassPlots"     load
+
+{ "" :identify --> identify
+
+  \========================================
+    Private
+  \========================================
+
+  0 matrix :xyc
+  0 signal :xc
+  0 signal :yc
+  0 vector :vxc
+  0 vector :vyc
+
+  0. :dtx
+  0. :dty
+  0. :rmin
+
+  0  :ishow1
+  0  :ishow2
+
+  0 :npr  0 :npc
+  0 :nsr  0 :nsc
+  0 :ned
+  0 :ns
+  0 :np
+
+  true  :peak?
+  false :drawlines?
+  false :expand?
+
+  0 vector :con
+  0 signal :edges
+  0 signal :xlevels
+
+  {thinline color_black} :contourline
+
+  "crv"  curve     obj :crv
+  "ps"   parspline obj :ps
+
+  plotP11 subplot obj :cplot
+
+  [ ] :Levels
+
+} root class :contour contour begin
+
+\---------------------------------------------
+  Private \- Class variables
+\---------------------------------------------
+
+{ } :Crv <ps >Crv
+
+0 :i
+0 :k
+
+0 signal :x0
+0 signal :xc1
+0 signal :yc1
+0 signal :xz1
+
+0.95        :val
+0.          :sat1
+1.          :sat2
+240. 360. + :hue1
+-60. 360. + :hue2
+
+0. 0. 0. color obj :color_h
+
+{ hue2 hue1 - ilevel cnvr xlevels,np 1 - cnvr /               * hue1 + color_h,setH
+  sat2 sat1 - ilevel cnvr xlevels,np 1 - cnvr / 2. * 1. - abs * sat1 + color_h,setS
+  val                                                                  color_h,setV
+  color_h
+} :colr
+
+\----------------------------------------------------------------------------------
+
+10 vector :vvals
+10 vector :vsats
+10 vector :vhues
+
+0.0    .40 --> vvals
+0.5   0.70 --> vvals
+1.0   1.00 --> vvals
+
+0.0   0.50 --> vsats
+0.5   0.60 --> vsats
+1.0   0.70 --> vsats
+
+0.0 240.00 --> vhues \ blue
+0.7 120.00 --> vhues \
+1.0 -20.00 --> vhues \ red
+
+{ ilevel cnvr xlevels,np 1 - cnvr / } :plevel
+
+{ plevel vvals lookup color_h,setV
+  plevel vsats lookup color_h,setS
+  plevel vhues lookup color_h,setH
+  color_h
+} ::colr
+
+\----------------------------------------------------------------------------------
+
+0.0 0 -.9 0 0.0   0 line obj :ctr ctr,setPolygons?
+
+0.   :rx1
+0.   :ry1
+0.   :z
+0.   :rlevel
+0    :s1
+0    :l1
+0    :s2
+0    :l2
+0    :ssearch
+0    :ilevel
+0    :jlevel
+0    :nr2
+0    :nc2
+true :found?
+
+
+0 matrix :m0
+0 matrix :mat
+0 signal :xz
+
+\---------------------------------------------
+  Private \- Intrinsic functions
+\---------------------------------------------
+
+  { "<contour:" identify + ">" + } :printing
+
+  { dup nr over nc * xyc --> mp --> xyc
+    dup np yc --> mp -->> yc setT yc,np --> vyc,mp yc -->> vyc swapxy
+    dup np xc --> mp -->> xc setT xc,np --> vxc,mp xc -->> vxc swapxy
+
+    xc[ 1 ] xc[ 0 ] - --> dtx
+    yc[ 1 ] yc[ 0 ] - --> dty
+
+    xyc nr -->> npr 1 - --> nsr
+    xyc nc -->> npc 1 - --> nsc
+
+    npr npc * --> np
+    nsr nsc * --> ns
+
+    nsc nsr 1 + *  nsc 1 + nsr * + --> ned
+
+    ned 1 + edges --> mp
+    ned 1 + con   --> mp
+
+    1. 0. ned 1 + edges init
+
+    expand?{ xyc Expand }if
+
+  } :writing
+
+  { con } :reading
+
+\---------------------------------------------
+  Public \- functions
+\---------------------------------------------
+
+  { >contourline         } :setContourLine
+
+  { >cplot               } :setPlot
+  { crv,setNmult         } :setNmult
+  { ps,setSr             } :setSr
+  { ps,setFc             } :setFc
+  { @ np --> xlevels,mp
+         --> xlevels     } :setLevels       "Enter the contour levels."              Doc
+  { true  --> drawlines? } :setLinesOn
+  { false --> drawlines? } :setLinesOff
+  { true  --> expand?
+          --> rmin       } :setExpandOn   [ "Set a level outside of the provided"
+                                            "contour area so that contour lines"
+                                            "can be found along the outside edge." ] Doc
+  { false --> expand?    } :setExpandOff    "Do not set an outside perimeter."       Doc
+
+  { --> ishow2 --> ishow1
+    ishow2 ishow1 - 1 +
+       Levels length - 0 max{
+          0 vector --> Levels
+       }repeat
+  } :setShowLevels                          "Set levels to be saved to a file."      Doc
+
+  { -1 -->> ishow1
+       -->  ishow2       } :clearShowLevels "Clear levels to be saved."              Doc
+
+  { doPlot               } :Plot
+
+\---------------------------------------------
+  Private \- functions
+\---------------------------------------------
+
+  { search_first
+    found?{
+       s1 l1 z edges con xc  yc  xyc traverse_contour
+       con swapxy= imin ! con index vxc lookup swap vyc lookup nint swap cnvi
+       con swapxy
+       xyc index z le --> peak?
+    }if
+    found?
+  } :search
+
+  { --> z
+    false --> found?
+    con clear
+    ssearch z edges xc yc xyc find_edge{
+       --> ssearch --> ry1 --> rx1 rx1 ry1 --> con -->> l1 --> l2 -->> s1 --> s2
+       true --> found?
+    }if
+  } :search_first
+
+  { edges zero 1 --> ssearch } :start
+
+{ >m0
+
+  m0 nr 2 + --> nr2
+  m0 nc 2 + --> nc2
+  nr2 nc2 * --> mat,mp
+  nc2       --> xz,mp  1. 0. nc2 xz init rmin xz +
+  nc2       --> xz1,mp
+
+  0 rmin nr2 nc2 mat init
+  0 1 m0 nr 1 - { --> i
+    i m0 xz copyr
+    xz1 clear rmin -->> xz1 xz append rmin --> xz1
+    i 1 + xz1 mat copyr
+  }for
+  mat,nr mat,nc * --> m0,mp
+  mat --> m0
+
+  yc @ np 2 + --> yc1,mp --> yc1
+  xc @ np 2 + --> xc1,mp --> xc1
+  yc1,np xc1,np max 2 + --> xz1,mp
+  xz1 clear yc1 min dty - -->> xz1 yc1 append yc1 max dty + --> xz1 xz1 --> yc1
+  xz1 clear xc1 min dtx - -->> xz1 xc1 append xc1 max dtx + --> xz1 xz1 --> xc1
+
+  xc1,np --> xc,mp xc1 --> xc
+  yc1,np --> yc,mp yc1 --> yc
+
+} :Expand
+
+{ >x0
+  0. --> x0,t1
+  1. --> x0,dt } :setT
+
+{ \===========================================
+  \= Peaks:  find contours from bottom to top.
+  \===========================================
+
+  0 1 xlevels,np 1 - { --> ilevel
+     xlevels[ ilevel ] --> rlevel
+     start
+     { rlevel search }{
+        peak? {
+           ilevel ishow1 ge ilevel ishow2 le and{
+              con np ilevel ishow1 - Levels index --> mp
+              con    ilevel ishow1 - Levels --> index
+           }if
+           ctr colr con -->> ps --> cplot
+           drawlines?{ contourline ps --> cplot }if
+        }if
+     }while
+  }for
+
+  \=============================================
+  \= Valleys:  find contours from top to bottom.
+  \=============================================
+
+  xlevels,np 1 - -1 0 { -->> jlevel 1 - --> ilevel
+     xlevels[ jlevel ] --> rlevel
+     start
+     { rlevel search }{
+        peak? not {
+           ctr colr con -->> ps --> cplot
+           drawlines?{ contourline ps --> cplot }if
+        }if
+     }while
+  }for
+} :doPlot
+
+\---------------------------------------------
+
+end

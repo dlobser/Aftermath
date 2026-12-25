@@ -1,0 +1,404 @@
+ClassBoolean.c:  if (AssertStack(2,doboolean,doboolean)) StackError("boolean","and");
+ClassBoolean.c:  if (AssertStack(2,doboolean,doboolean)) StackError("boolean","and");
+ClassBoolean.c:  if (AssertStack(2,doboolean,doboolean)) StackError("boolean","xor");
+ClassCmatrix.c:  if (AssertStack(3,docmatrix,docmatrix,docmatrix))
+ClassCmatrix.c:  if(!AssertStack(2,domatrix,docmatrix)){
+ClassCmatrix.c:  if (AssertStack(2,docmatrix,docmatrix)) StackError("cmatrix","copy");
+ClassCmatrix.c:  if (AssertStack(2,domatrix,docmatrix)) StackError("cmatrix","copy");
+ClassCmatrix.c:  if (AssertStack(2,doxary,docmatrix)) StackError("cmatrix","function");
+ClassCmatrix.c:     if (AssertStack(4,docomplex,doint,doint,docmatrix)) 
+ClassCmatrix.c:     if (AssertStack(3,doint,doint,docmatrix)) StackError("cmatrix","index");
+ClassCmatrix.c:  if (AssertStack(3,doint,doint,docmatrix)) StackError("cmatrix","init");
+ClassCmatrix.c:     if (AssertStack(1,doint)) StackError("matrix","mp");
+ClassCmatrix.c:     if (AssertStack(1,doint)) StackError("cmatrix","nc");
+ClassCmatrix.c:     if (AssertStack(1,doint)) StackError("cmatrix","nc");
+ClassCmatrix.c:{ if(!AssertStack(4,dooary,dooary,docmatrix,docmatrix)){
+ClassCmatrix.c:  else if(!AssertStack(4,dosignal,dosignal,docmatrix,docmatrix)){
+ClassCmatrix.c:     if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassCmatrix.c:        if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassCmatrix.c:{ if(!AssertStack(3,dooary,docmatrix,docmatrix)){
+ClassCmatrix.c:  else if(!AssertStack(3,dosignal,docmatrix,docmatrix)){
+ClassCmatrix.c:     if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassCmatrix.c:{ if(!AssertStack(3,dooary,docmatrix,docmatrix)){
+ClassCmatrix.c:  else if(!AssertStack(3,dosignal,docmatrix,docmatrix)){
+ClassCmatrix.c:        if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassCmatrix.c:  if (AssertStack(1,doint)) ic=0; else{ get(&ic); pop(); } /*h#i(int:ic)Optional*/
+ClassCmatrix.c:  if (AssertStack(1,doint)) ir=0; else{ get(&ir); pop(); } /*h#i(int:ir)Optional*/
+ClassCmatrix.c:  if (AssertStack(2,docmatrix,docmatrix)) StackError("cmatrix","diagonal");
+ClassCmatrix.c:  if (AssertStack(2,domatrix,docmatrix)) StackError("matrix","expand");
+ClassCmatrix.c:  if (AssertStack(2,domatrix,docmatrix)) StackError("cmatrix","condense");
+ClassCmatrix.c:  if (AssertStack(3,doint,dooary,docmatrix)) StackError("cmatrix","copylcm");
+ClassComplex.c:  if (AssertStack(2,docomplex,docomplex)) StackError("complex","+");
+ClassComplex.c:     if (AssertStack(2,doreal,docomplex)) StackError("complex","imaginary");
+ClassComplex.c:     if (AssertStack(2,doreal,docomplex)) StackError("complex","polar");
+ClassComplex.c:  if (AssertStack(2,docomplex,docomplex)) StackError("complex","/");
+ClassComplex.c:  if (AssertStack(2,docomplex,docomplex)) StackError("complex","*");
+ClassComplex.c:  if (AssertStack(2,docomplex,docomplex)) StackError("complex","-");
+ClassCsignal.c:  if (!AssertStack(1,docsignal)){
+ClassCsignal.c:  else if (!AssertStack(1,dosignal)){
+ClassCsignal.c:  if (AssertStack(3,doint,docmatrix,docsignal)) 
+ClassCsignal.c:  if (AssertStack(3,doint,docmatrix,docsignal)) 
+ClassCsignal.c:  if (AssertStack(2,doxary,docsignal)) StackError("csignal","functionx");
+ClassCsignal.c:  if (AssertStack(2,doxary,docsignal)) StackError("csignal","functiony");
+ClassCsignal.c:  if (AssertStack(2,doint,docsignal)) StackError("csignal","index");
+ClassCsignal.c:  if (AssertStack(2,doint,docsignal)) StackError("csignal","pad");
+ClassCsignal.c:  if (AssertStack(2,docsignal,docsignal)) StackError("csignal","truncate");
+ClassCsignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","phasederive");
+ClassFileio.c:     if (AssertStack(1,dostr)) cnvs();
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","openw");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","openw");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","openp");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","openpr");
+ClassFileio.c:  if (AssertStack(2,dostr,dostr)) StackError("string","append");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","openr");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","parse");
+ClassFileio.c:  if (AssertStack(2,doint,dofileio)) StackError("fileio","readchars");
+ClassFileio.c:  if (AssertStack(3,doint,doint,dofileio)) StackError("fileio","seek");
+ClassFileio.c:  if (AssertStack(2,doint,dofileio)) StackError("fileio","writebyte");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","writechars");
+ClassFileio.c:  if (AssertStack(2,doint,dofileio)) StackError("fileio","writei16");
+ClassFileio.c:  if (AssertStack(2,doint,dofileio)) StackError("fileio","writei32");
+ClassFileio.c:  if (AssertStack(2,dostr,dofileio)) StackError("fileio","readwrd");
+ClassFileio.c:  if (AssertStack(8,dosignal,doint,doint,doint,doint,dostr,dostr,dostr)) StackError("string","concat");
+ClassFileio.c:  if (AssertStack(7,dostr,doint,doint,doint,doboolean,dostr,dofileio)) StackError("fileio","demultiplex");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","+");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","/");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","and");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","flag");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","or");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","shift");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","xor");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","max");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","min");
+ClassInt.c:  if (AssertStack(3,doreal,doreal,doint)) StackError("int","orderstatistics");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","permutations");
+ClassInt.c:  if (AssertStack(2,dostr,doint)) StackError("int","justify");
+ClassInt.c:  if (AssertStack(3,dostr,dostr,doint)) StackError("int","strjustify");
+ClassInt.c:  if (AssertStack(2,dostr,doint)) StackError("int","tab");
+ClassInt.c:  if (AssertStack(2,doint,doint)) StackError("int","-");
+ClassInt.c:     if (AssertStack(3,doreal,doreal,doreal)) StackError("root","linscale");
+ClassInt.c:  if (AssertStack(3,doreal,doreal,doint)) StackError("int","logscale");
+ClassList.c:  if (AssertStack(2,dooary,dooary)) StackError("list","+");
+ClassList.c:        if (AssertStack(1,doboolean)) {
+ClassList.c:  if (AssertStack(2,doint,dooary)) StackError("list","get");
+ClassList.c:       if(!AssertStack(2,doint,dooary)) doindexn();
+ClassList.c:  else if(!AssertStack(2,dostr,dooary)) doindexs();
+ClassList.c:  if (AssertStack(3,doint,domatrix,dooary)) StackError("list","copyml");
+ClassList.c:  if (AssertStack(3,doint,domatrix,dooary)) StackError("list","copyml");
+ClassList.c:  if (AssertStack(3,doint,docmatrix,dooary)) StackError("list","copycml");
+ClassList.c:  if (AssertStack(3,domatrix,dooary,dooary)) StackError("list","*");
+ClassList.c:  if (AssertStack(2,dooary,dooary)) StackError("list","replace");
+ClassMatrix.c:       if(!AssertStack(3,doint,dosignal,domatrix)) vector=0;
+ClassMatrix.c:  else if(!AssertStack(3,doint,dovector,domatrix)) vector=1;
+ClassMatrix.c:  if (AssertStack(2,domatrix,dosignal)) StackError("signal","addtrend");
+ClassMatrix.c:  if (AssertStack(2,doreal,domatrix)) StackError("matrix","poly");
+ClassMatrix.c:  if (AssertStack(2,domatrix,dosignal)) StackError("signal","removetrend");
+ClassMatrix.c:  if (AssertStack(4,dostr,dostr,dostr,domatrix)) 
+ClassMatrix.c:  if (AssertStack(3,doreal,doint,domatrix)) StackError("matrix","setcol");
+ClassMatrix.c:  if (AssertStack(3,doreal,doint,domatrix)) StackError("matrix","setrow");
+ClassMatrix.c:  if (AssertStack(6,doreal,doint,doint,doint,doint,domatrix))
+ClassMatrix.c:  if (AssertStack(1,doint)) ic=0; else{ get(&ic); pop(); }
+ClassMatrix.c:  if (AssertStack(1,doint)) ir=0; else{ get(&ir); pop(); }
+ClassMatrix.c:     if (AssertStack(2,doint,domatrix)) StackError("matrix","index");
+ClassMatrix.c:     if (AssertStack(1,doint)) StackError("matrix","m");
+ClassMatrix.c:     if (AssertStack(1,doint)) StackError("matrix","nc");
+ClassMatrix.c:     if (AssertStack(1,doint)) StackError("matrix","nr");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","+");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","-");
+ClassMatrix.c:  if (AssertStack(3,dosignal,domatrix,domatrix)) StackError("matrix","multdiagonal");
+ClassMatrix.c:  if (AssertStack(2,dosignal,domatrix)) StackError("matrix","addrows");
+ClassMatrix.c:  if (AssertStack(3,doint,doint,domatrix)) StackError("matrix","init");
+ClassMatrix.c:  if (AssertStack(2,doreal,domatrix)) StackError("matrix","putvalue");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","copy");
+ClassMatrix.c:  if (AssertStack(3,domatrix,domatrix,domatrix))
+ClassMatrix.c:  if (AssertStack(3,domatrix,domatrix,domatrix))
+ClassMatrix.c:  if (AssertStack(5,doint,doreal,doreal,doreal,domatrix))
+ClassMatrix.c:  if (AssertStack(8,doint,doreal,doreal,doreal,dosignal,dosignal,dosignal,domatrix)) 
+ClassMatrix.c:  if (AssertStack(5,doint,doreal,doreal,doreal,domatrix)) 
+ClassMatrix.c:  if (AssertStack(2,dostr,domatrix)) StackError("matrix","write");
+ClassMatrix.c:  if (AssertStack(2,dostr,domatrix)) StackError("matrix","read");
+ClassMatrix.c:  if (AssertStack(4,dostr,domatrix,domatrix,domatrix)) StackError("matrix","read");
+ClassMatrix.c:  if (AssertStack(4,dostr,domatrix,domatrix,domatrix)) StackError("matrix","write");
+ClassMatrix.c:  if (AssertStack(2,dostr,domatrix)) StackError("matrix","read");
+ClassMatrix.c:  if (AssertStack(2,doxary,domatrix)) StackError("matrix","function");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","diagonal");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","colmult");
+ClassMatrix.c:  if (AssertStack(2,domatrix,domatrix)) StackError("matrix","rowmult");
+ClassMatrix.c:  if (AssertStack(2,docmatrix,domatrix)) StackError("matrix","cm_copy");
+ClassMatrix.c:  if (AssertStack(3,doint,dooary,domatrix)) StackError("copylm","*");
+ClassMatrix.c:  if (AssertStack(3,doint,dooary,domatrix)) StackError("copylmc","*");
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dovector)) 
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dovector))
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dovector)) 
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dovector))
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dovector)) 
+ClassMatrix.c:  if (AssertStack(4,doint,doint,domatrix,dovector))
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dosignal)) 
+ClassMatrix.c:  if (AssertStack(3,doint,domatrix,dosignal)) 
+ClassMatrix.c:  if (AssertStack(3,doint,dovector,domatrix)) 
+ClassMatrix.c:  if (AssertStack(3,doint,dovector,domatrix))
+ClassMatrix.c:  if (AssertStack(3,doint,dovector,domatrix)) 
+ClassMatrix.c:  if (AssertStack(3,doint,dovector,domatrix))
+ClassMatrix.c:  if (AssertStack(4,doint,doint,dovector,domatrix)) 
+ClassMatrix.c:  if (AssertStack(3,doint,dovector,domatrix))
+ClassMatrix.c:  if (AssertStack(3,doint,dosignal,domatrix)) 
+ClassMatrix.c:  if (AssertStack(3,doint,dosignal,domatrix)) 
+ClassMatrix.c:  if (AssertStack(1,dostr)) StackError("root","op4dimensions");
+ClassMatrix.c:       if(!AssertStack(3,doint,dostr,domatrix)) signal=0;
+ClassMatrix.c:  else if(!AssertStack(3,doint,dostr,dosignal)) signal=1;
+ClassMatrix.c:{ if(!AssertStack(4,dooary,dooary,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(4,dosignal,dosignal,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(6,doint,doint,doint,doint,domatrix,domatrix)){
+ClassMatrix.c:     if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassMatrix.c:        if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassMatrix.c:{ if(!AssertStack(3,dooary,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(3,dosignal,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(4,doint,doint,domatrix,domatrix)){
+ClassMatrix.c:     if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassMatrix.c:{ if(!AssertStack(3,dooary,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(3,dosignal,domatrix,domatrix)){
+ClassMatrix.c:  else if(!AssertStack(4,doint,doint,domatrix,domatrix)){
+ClassMatrix.c:        if(AssertStack(1,doint)) StackError("matrix","partition");
+ClassObj.c:     if (!AssertStack(1,doname)){
+ClassObj.c:     if (!AssertStack(1,doname)){
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","+");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","amax");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","amin");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","complex");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","/");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","gammaq");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","gammap");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","*");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","**");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","max");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","min");
+ClassReal.c:  if (AssertStack(2,doreal,doreal)) StackError("real","-");
+ClassRoot.c:/*###*/ Long AssertStack(n,f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16)
+ClassRoot.c:  if (AssertStack(1,doint)) StackError("root","dbfirst");
+ClassRoot.c:     if (AssertStack(1,doreal)) StackError("root","epsilon");
+ClassRoot.c:     if (AssertStack(1,doint)) StackError("root","randomseed");
+ClassRoot.c:  if (AssertStack(1,dostr)) StackError("string","parse");
+ClassRoot.c:  if (AssertStack(1,dostr)) StackError("string","parse");
+ClassRoot.c:  if (AssertStack(1,dostr)) StackError("string","inparse");
+ClassRoot.c:  if (AssertStack(1,dostr)) StackError("string","inparse");
+ClassRoot.c:     if (AssertStack(1,doboolean)) StackError("root","swab?");
+ClassRoot.c:     if (AssertStack(1,doreal)) StackError("root","dpi");
+ClassRoot.c:     if (AssertStack(1,doboolean)) StackError("root","editsfullrange?");
+ClassRoot.c:     if (AssertStack(1,doint)) StackError("root","bpo");
+ClassRoot.c:     if (AssertStack(1,doint)) StackError("root","amoeba_nmax");
+ClassRoot.c:     if (AssertStack(1,doint)) StackError("root","ndisplay");
+ClassSignal.c:  if (AssertStack(4,dosignal,dosignal,dosignal,dosignal)){
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","abread");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","binaryread");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","binarywrite");
+ClassSignal.c:  if (AssertStack(2,dostr,dooary)) StackError("list","binarylistread");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","bootstrap");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","aread");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","awrite");
+ClassSignal.c:  if (AssertStack(6,doreal,doreal,doreal,doreal,doint,dosignal)) StackError("signal","line");
+ClassSignal.c:  if (AssertStack(5,doreal,doreal,doreal,doreal,dosignal)) StackError("signal","editblock");
+ClassSignal.c:  if (AssertStack(5,doreal,doreal,doreal,doreal,dosignal)) StackError("signal","edit");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","tagfield");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","mustwrite");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(5,dostr,dooary,doreal,doreal,dosignal)) StackError("signal","mustwritecal");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","mustwrited");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","mustwritef");
+ClassSignal.c:  if (AssertStack(3,dostr,dosignal,dosignal)) StackError("signal","newedits");
+ClassSignal.c:  if (AssertStack(6,doreal,doreal,doint,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(4,doreal,dosignal,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(6,doreal,doreal,doint,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal)) StackError("signal","probdist");
+ClassSignal.c:    if (AssertStack(2,doreal,dosignal)) StackError("signal","quant");
+ClassSignal.c:    if (AssertStack(2,doreal,dosignal)) StackError("signal","t1skew");
+ClassSignal.c:  if (AssertStack(5,doreal,doreal,doreal,doreal,dosignal)) StackError("signal","rangemax");
+ClassSignal.c:  if (AssertStack(5,doreal,doreal,doreal,doreal,dosignal)) StackError("signal","rangemin");
+ClassSignal.c:  if (AssertStack(6,doreal,doreal,doint,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(3,dostr,dosignal,doint)) StackError("signal","sbread");
+ClassSignal.c:  if (AssertStack(4,doreal,doreal,dosignal,dosignal)) StackError("signal","functionwin");
+ClassSignal.c:  if (AssertStack(4,doreal,doreal,dosignal,dosignal)) StackError("signal","functionwin");
+ClassSignal.c:  if (AssertStack(2,doxary,dosignal)) StackError("signal","functionx");
+ClassSignal.c:  if (AssertStack(2,doxary,dosignal)) StackError("signal","functiony");
+ClassSignal.c:  if (AssertStack(2,doxary,dosignal)) StackError("signal","functiony");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","append");
+ClassSignal.c:  if (AssertStack(5,doint,doint,dosignal,dosignal,dosignal)) 
+ClassSignal.c:  if (AssertStack(5,doint,doint,dosignal,dosignal,dosignal)) 
+ClassSignal.c:  if (AssertStack(3,doreal,dosignal,dosignal)) StackError("signal","bands");
+ClassSignal.c:  if (AssertStack(4,doreal,doint,dosignal,dosignal)) 
+ClassSignal.c:  if (AssertStack(3,dosignal,dosignal,dosignal)) StackError("signal","complex");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","convolve");
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal))
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) 
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) 
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal)) StackError("signal","cor");
+ClassSignal.c:  if (AssertStack(4,doreal,doint,dosignal,dosignal)) StackError("signal","coredit");
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal)) StackError("signal","corr");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","cosine_taper");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","linear_taper");
+ClassSignal.c:  if (AssertStack(3,doint,dosignal,dosignal)) StackError("signal","cov");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","decimate");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","/");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","dot");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","index");
+ClassSignal.c:  if (AssertStack(4,doreal,doreal,doint,dosignal)) StackError("signal","init");
+ClassSignal.c:  if (AssertStack(4,doreal,doreal,doreal,dosignal)) StackError("signal","initt");
+ClassSignal.c:  if (AssertStack(3,doreal,doreal,dosignal)) StackError("signal","interp");
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) StackError("signal","interpXY");
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) StackError("signal","interpXy");
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) StackError("signal","interpxY");
+ClassSignal.c:  if (AssertStack(2,dovector,dosignal)) StackError("signal","interpxy");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","lookup");
+ClassSignal.c:  if (AssertStack(3,doint,doint,dosignal)) StackError("signal","mavg");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","mpad");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","pad");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","phasederive");
+ClassSignal.c:  if (AssertStack(3,doreal,doreal,dosignal)) StackError("signal","psdband");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","put");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","putvalue");
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","quantile");
+ClassSignal.c:  if (AssertStack(4,doreal,doreal,doreal,dosignal)) StackError("signal","resolve");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal))
+ClassSignal.c:  if (AssertStack(2,doreal,dosignal)) StackError("signal","selectpdf");
+ClassSignal.c:  if (AssertStack(3,doreal,doreal,dosignal)) StackError("signal","sin");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","-");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","truncate");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","tavg");
+ClassSignal.c:  if (AssertStack(6,doint,dosignal,dosignal,dosignal,dosignal,dosignal)) StackError("signal","xcorr");
+ClassSignal.c:  if (AssertStack(7,doint,doint,
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","dft");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","idft");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","splice");
+ClassSignal.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","swrite");
+ClassSignal.c:  if (AssertStack(2,dosignal,dosignal)) StackError("signal","zeroes");
+ClassSignal.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","zeropad");
+ClassSignal.c:  if (AssertStack(5,doint,doreal,doreal,dosignal,dosignal)) StackError("signal","butterworthlp");
+ClassString.c:  if (AssertStack(3,doint,doint,dostr)) StackError("string","cut");
+ClassString.c:  if (AssertStack(2,dostr,dostr)) StackError("string","find");
+ClassString.c:  if (AssertStack(2,dostr,dostr)) StackError("string","find");
+ClassString.c:  if (AssertStack(2,dostr,dostr)) StackError("string","find");
+ClassString.c:  if (AssertStack(4,doint,dostr,dostr,dostr)) StackError("string","recent");
+ClassString.c:  if (AssertStack(2,doint,dostr)) StackError("string","recentfm");
+ClassString.c:  if (AssertStack(2,doint,dostr)) StackError("string","recentfc");
+ClassString.c:  if (AssertStack(2,doint,dostr)) StackError("string","recentdm");
+ClassString.c:  if (AssertStack(2,doint,dostr)) StackError("string","recentdc");
+ClassString.c:  if (AssertStack(2,dostr,dostr)) StackError("string","/");
+ClassVector.c:  if (AssertStack(2,dostr,dovector)) StackError("vector","aread");
+ClassVector.c:  if (AssertStack(2,dostr,dovector)) StackError("vector","awrite");
+ClassVector.c:  if (AssertStack(2,doint,dovector)) StackError("vector","tagfield");
+ClassVector.c:  if (AssertStack(2,doint,dovector))
+ClassVector.c:  if (AssertStack(11,doint,doint,doreal,doreal,doreal,doreal,doint,
+ClassVector.c:  if (AssertStack(12,doint,doint,doreal,doreal,doreal,doreal,doint,doint,
+ClassVector.c:  if (AssertStack(12,doint,doint,doreal,doreal,doreal,doreal,doint,doint,
+ClassVector.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","append");
+ClassVector.c:  if (AssertStack(4,doint,doint,dosignal,dovector)) StackError("vector","bands");
+ClassVector.c:  if (AssertStack(2,dosignal,dovector)) 
+ClassVector.c:  if (AssertStack(2,dosignal,dovector)) 
+ClassVector.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","extremes1");
+ClassVector.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","extremes2");
+ClassVector.c:  if (AssertStack(3,doreal,doreal,dovector)) StackError("vector","fitxy");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","interpxy");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","interpxy");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","interpxy");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","interpxy");
+ClassVector2.c:  if (AssertStack(5,doreal,doreal,doreal,dosignal,dovector)) StackError("vector","cwpsdbands");
+ClassVector2.c:  if (AssertStack(6,doreal,doreal,doreal,doreal,dosignal,dovector)) StackError("vector","edit");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector)) StackError("vector","envelope");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector))StackError("vector","pack");
+ClassVector2.c:  if (AssertStack(3,doint,dostr,dovector))StackError("vector","gnuwrite");
+ClassVector2.c:  if (AssertStack(4,doreal,doreal,dovector,dovector))
+ClassVector2.c:        if (AssertStack(1,doreal)) StackError("vector","index");
+ClassVector2.c:        if (AssertStack(2,doreal,doreal)) StackError("vector","index");
+ClassVector2.c:  if (AssertStack(3,dovector,dovector,dovector)) StackError("vector","intersect1");
+ClassVector2.c:  if (AssertStack(3,dovector,dovector,dovector)) StackError("vector","intersect");
+ClassVector2.c:  if (AssertStack(3,doreal,doreal,dovector)) StackError("vector","insert");
+ClassVector2.c:  if (AssertStack(2,doreal,dovector)) StackError("vector","lookup");
+ClassVector2.c:  if (AssertStack(9,doreal,doreal,doreal,
+ClassVector2.c:  if (AssertStack(4,doint,doint,dosignal,dovector)) StackError("vector","psdbands");
+ClassVector2.c:  if (AssertStack(4,doint,doint,dosignal,dovector)) StackError("vector","psdbands");
+ClassVector2.c:  if (AssertStack(4,dosignal,dosignal,dosignal,dovector)) StackError("vector","reservoir");
+ClassVector2.c:  if (AssertStack(4,dosignal,dosignal,dosignal,dovector)) StackError("vector","rainflow");
+ClassVector2.c:  if (AssertStack(3,doreal,doreal,dovector)) StackError("vector","put");
+ClassVector2.c:  if (AssertStack(5,doreal,doreal,doreal,doreal,dovector)) StackError("vector","resolve");
+ClassVector2.c:  if (AssertStack(2,dovector,dovector))
+ClassVector2.c:  if (AssertStack(2,dovector,dosignal))
+ClassVector2.c:  if (!AssertStack(1,doreal)){
+ClassVector2.c:  else if(!AssertStack(1,doint)){
+ClassVector2.c:  if (!AssertStack(1,doreal)){
+ClassVector2.c:  else if(!AssertStack(1,doint)){
+ClassVector2.c:  if (AssertStack(2,doxary,dovector)) StackError("vector","functionx");
+ClassVector2.c:  if (AssertStack(2,doxary,dovector)) StackError("vector","functionxy");
+ClassVector2.c:  if (AssertStack(1,dovector)) StackError("vector","functiony");
+ClassVector2.c:  while(!AssertStack(1,dovector)){
+ClassVector2.c:  if(AssertStack(1,doxary)) StackError("vector","functiony");
+ClassXary.c:  if (AssertStack(4,doint,doint,doint,doxary)) StackError("xlist","for");
+ClassXary.c:  if (AssertStack(2,dooary,doxary)) StackError("root","forall");
+ClassXary.c:  if (AssertStack(2,doboolean,doxary)) StackError("xlist","if");
+ClassXary.c:  if (AssertStack(3,doboolean,doxary,doxary)) StackError("xlist","ifelse");
+ClassXary.c:  if (AssertStack(2,doint,doxary)) StackError("xlist","repeat");
+ClassXary.c:  if (AssertStack(2,doxary,doxary)) StackError("xlist","until");
+ClassXary.c:           if (AssertStack(1,doboolean)) StackError("xlist","until");
+ClassXary.c:  if (AssertStack(2,doxary,doxary)) StackError("xlist","while");
+ClassXary.c:        if (AssertStack(1,doboolean)) StackError("xlist","while");
+ClassXary.c:  if (AssertStack(3,doreal,doreal,doxary)) StackError("xlist","integrate");
+ClassXary.c:  if (AssertStack(2,doreal,doxary)) StackError("xlist","derive");
+ClassXary.c:  if (AssertStack(3,doreal,doreal,doxary)) StackError("xlist","zero_root");
+amfork.c:     if (AssertStack(1,doint)) StackError("root","mprocesses");
+amplots.c:  if (AssertStack(13,doreal,doreal,
+amplots.c:  if (AssertStack(17,doreal,  doreal,  doreal,
+amplots.c:  if (AssertStack(14,doreal,  doreal,
+amplots.c:  if (AssertStack(14,doreal,  doreal,
+eispack.c:  if (AssertStack(3,docmatrix,docmatrix,docmatrix))
+eispack.c:  if (AssertStack(3,docmatrix,docmatrix,docmatrix))
+filter.c:  if (AssertStack(6,doreal,doreal,doint,doint,doreal,dosignal)) StackError("signal","xfer");
+filter.c:  if (AssertStack(6,doreal,doreal,doint,doint,doreal,dosignal)) StackError("signal","xfer");
+filter.c:  if (AssertStack(5,doreal,doreal,doint,doreal,dosignal))
+filter.c:  if (AssertStack(6,doint,doint,dosignal,dosignal,dosignal,dosignal))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,domatrix))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,docmatrix))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,dosignal))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,dovector))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,docmatrix))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,dosignal))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,dovector))
+forma.c:  if (AssertStack(4,dostr,dostr,dostr,dooary))
+forma.c:  if (AssertStack(3,dostr,dostr,dostr))
+forma.c:  if (AssertStack(3,dostr,dostr,dostr))
+forma.c:  if (AssertStack(3,dostr,dostr,dostr))
+forma.c:  if (AssertStack(5,dostr,dostr,dostr,dostr,dostr))
+mfile_list.c:  if (AssertStack(2,dostr,dostr))
+mfile_list.c:  if (AssertStack(2,dostr,dooary)) StackError("list","mread");
+mfile_list.c:  if (AssertStack(6,dostr,doint,dostr,doint,doint,doint)) StackError("list","mread");
+mfile_list.c:     if (AssertStack(1,domatrix)) StackError("list","mread");
+mfile_list.c:     if (AssertStack(1,dosignal)) StackError("list","mread");
+mfile_list.c:     if (AssertStack(1,dovector)) StackError("list","mread");
+mlfile.c:  if(AssertStack(6,dostr,dostr,doint,doint,doint,domatrix)) StackError("matrix","mlread");
+must.c:  if (AssertStack(2,dostr,dosignal)) StackError("signal","mustread");
+sspline.c:  if (AssertStack(3,doreal,dosignal,dovector)) StackError("vector","sspline");
+sspline.c:  if (AssertStack(4,doint,doreal,dosignal,dovector)) StackError("vector","ssplinecv");
+sspline.c:  if (AssertStack(3,doint,dosignal,dovector)) StackError("vector","ssalpha");
+sspline.c:  if (AssertStack(3,dovector,dosignal,dovector)) StackError("vector","ssplineextrema");
+sspline.c:  if (AssertStack(3,doreal,dosignal,dovector)) StackError("vector","ssplintx");
+sspline.c:  if (AssertStack(3,doreal,dosignal,dovector)) StackError("vector","ssplintxd");
+sspline.c:  if (AssertStack(3,dovector,dosignal,dovector)) StackError("vector","ssplintxdv");
+sspline.c:  if (AssertStack(6,doreal,doreal,doreal,doreal,dosignal,dovector))
+sspline.c:  if (AssertStack(6,doreal,doreal,domatrix,dosignal,dosignal,dosignal))
+ts.c:  if (AssertStack(4,doint,doreal,dosignal,dosignal)) StackError("signal","autocor_oneside");
+ts.c:  if (AssertStack(4,doint,dosignal,dosignal,dosignal)) StackError("signal","autocor");
+ts.c:  if (AssertStack(2,doint,dosignal)) StackError("signal","ars_acfsize");
+ts.c:  if (AssertStack(5,dosignal,dosignal,dosignal,dosignal,dosignal))
+ts.c:  if (AssertStack(4,doint,dosignal,dosignal,dosignal)) StackError("signal","ars_edit");
+ts.c:  if (AssertStack(5,doint,dosignal,dosignal,dosignal,dosignal))
+ts.c:  if (AssertStack(3,dosignal,dosignal,dovector)) StackError("signal","ars_rejects");
+ts.c:  if (AssertStack(3,doreal,dosignal,dosignal)) StackError("signal","ars_set");
+ts.c:  if (AssertStack(7,doreal,doint,doreal,doreal,dosignal,dosignal,dosignal))
+ts.c:  if (AssertStack(5,doreal,doreal,doreal,dosignal,dosignal)) StackError("signal","ars_trigger");
+ts.c:  if (AssertStack(3,dosignal,dosignal,dosignal)) StackError("signal","dotcirc");
+wav.c:  if (AssertStack(3,dostr,dosignal,dosignal)) StackError("signal","wavread");
+wav.c:  if (AssertStack(3,dostr,dosignal,dosignal)) StackError("signal","wavwrite");

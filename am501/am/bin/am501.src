@@ -1,0 +1,9 @@
+#
+
+setenv AMPATH  /Users/greglobser/Dropbox/GLcommon/src/am501/am/classes
+setenv AMBIN   /Users/greglobser/Dropbox/GLcommon/src/am501/am/bin
+setenv AMPATHX /Users/greglobser/Dropbox/GLcommon/Ampathx
+
+set path = ( $AMBIN $path1 )
+
+rehash

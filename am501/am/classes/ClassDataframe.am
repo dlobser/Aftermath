@@ -1,0 +1,1236 @@
+
+"ClassMfile" load
+
+{ \========================================
+     Public
+  \========================================
+
+  "" :Identify --> Identify
+
+  \========================================
+     Private
+  \========================================
+
+  "" :Fname
+  "" :Title
+  "" :ColId
+  "" :ColName
+  "" :CaseName
+  "" :MfileName
+  0  :maxlength
+  0  :irecord
+  0  :irecord1
+  0  :irecord2
+  0  :ifactor
+  0  :RowLength1
+  0  :RowLength2
+
+  true  :comma?
+  false :rownames?
+  false :mdb?
+
+  0           :nrows1         0           :nrows2
+  0           :ncols1         0           :ncols2
+  [ ]         :Ltable1        [ ]         :Ltable2
+  [ ]         :ColIds1        [ ]         :ColIds2
+  [ ]         :ColNames1      [ ]         :ColNames2
+  [ ]         :Types1         [ ]         :Types2
+  [ ]         :Formats1       [ ]         :Formats2       [ ] :Formatsb
+  [ ]         :Lengths1       [ ]         :Lengths2
+  [ ]         :RowNames1      [ ]         :RowNames2
+
+  matrix :mtable1        matrix :mtable2
+  matrix :mat1           matrix :mat2
+
+  [ ] :Cases
+
+  1000 signal :xdat
+  1000 signal :xpart
+
+  false       :RowNames?
+  ","         :Delim
+  ","         :delim
+  3           :nspaces
+  6           :maxform
+  pi -1.e+20 * :na
+
+  "mdb" mfile obj :mdb
+
+  <parse1   :Parse
+  <inparse1 :inParse
+
+} root class :dataframe dataframe begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+""   :S
+""   :Su
+""   :Sl
+0    :icard
+true :done?
+100 signal :xstrings
+[ ]  :Dataframe
+[ ]  :Card
+[ ]  :Card2
+[ ]  :Tab_strings_1
+[ ]  :Lu
+[ ]  :Lwrk
+
+{ }  :func
+
+0.  :r
+0.  :rna
+0   :I
+0   :nform
+0   :ii
+0   :ir
+0   :ic
+0   :i
+0   :j
+0   :k
+0   :n1
+0   :n2
+0   :n3
+0   :nexp
+0   :nrows
+0   :ncols
+0   :lastformat
+0   :msize
+0   :n
+[ ] :L0
+[ ] :LL0
+
+false :Real?
+
+  matrix :m0
+0 signal :x0
+0 signal :x
+0 signal :y
+
+\------------------------------------------
+   Private \- Implicit functions
+\------------------------------------------
+
+{ "<dataframe:" Identify + ">" + } :printing
+
+{ ::valuein
+  valuein @ classname TypeSwitch switch ! } ::writing
+
+[
+[ "string" { readBinaryDataframe true  --> mdb? } ]
+[ "int"    { enter               false --> mdb? } ]
+[  default { "not found" view                   } ]
+] :TypeSwitch
+
+\------------------------------------------
+   Public \ functions
+\------------------------------------------
+
+   \===================================================================================
+
+   { --> Title } :setTitle
+
+   [ 'Enter a title that is displayed when the table is displayed.'
+     ' '                                                           
+     'Example:'                                                    
+     ' '                                                           
+     '"Engine test data" df,setTitle' ] Doc
+
+   \===================================================================================
+
+   { --> maxform buildFormats } :setMaxFormat
+
+   [ 'Set a max format. Formats for each column will otherwise be'          
+     'determined automatically. Numbers that are intially provided with'    
+     'limited resolution will be displayed with only the necessary'         
+     'resolution. The "MaxFormat" will limit the display of reals that'     
+     'could otherwise required unlimited resolution.' ] Doc
+
+   { --> na } :setNA
+
+   \===================================================================================
+
+   { ","  -->   Delim
+     true -->   comma?
+     <parse1   >Parse
+     <inparse1 >inParse } :setComma
+
+   [ 'Before calling the function readTextDataframe, this indicates that'  
+     'columns are separated by commas rather than by white space. Multiple'
+     'commas (e.g. ,,,,) indicate multiple columns.'                       
+     ' '                                                                   
+     'Example:'                                                            
+     ' '                                                                   
+     '             df,setComma'                                            
+     '"engine.csv" df,readTextDataframe' ] Doc
+
+   \===================================================================================
+
+   { " "   -->  Delim
+     false -->  comma?
+     <parse    >Parse
+     <inparse  >inParse } :setSpace
+
+   [ 'Before calling the function readTextDataframe, this indicates that'
+     'columns are separated by white space, rather than with a comma.'   
+     ' '                                                                 
+     'Example:'                                                          
+     ' '                                                                 
+     '             df,setSpace'                                          
+     '"engine.txt" df,readTextDataframe' ] Doc
+
+   \===================================================================================
+
+   { Cases{ message }forall } :showCases
+
+   [ 'Multiple dataframes can be saved in a database in an "mfile" file.'
+     'After a database is opened, this will display the names of the'    
+     'included cases in the database. Each case corresponds to a single' 
+     'dataframe.'                                                        
+     ' '                                                                 
+     'Example:'                                                          
+     ' '                                                                 
+     '     "faraway" df,setDb'                                           
+     '               df,showCases' ] Doc
+
+   \===================================================================================
+
+   { --> Fname
+     Fname "" eq{
+        "No file name. Stopping." view stop
+     }if
+     Fname outfile
+     { @view out } >Out } :openOutput
+
+   [ 'Open an output text file. Tables that are displayed to the screen'
+     'will also be written to this file.'                               
+     ' '                                                                
+     '   <File_name> df,openOutput'                                     
+     ' '                                                                
+     'Example:            "test.out" df,openOutput'                     
+     ' '                                                                
+     '   Follow this up later with:  df,closeOutput' ] Doc
+
+   \===================================================================================
+
+   { closeout { view } >Out                                      } :closeOutput
+
+   [ 'Close an output text file. This would have been preceded by something' 
+     'like "test.out" df,openOutput'                                         
+     ' '                                                                     
+     'Example:  df,closeOutput' ] Doc
+
+   \===================================================================================
+
+   { {@view out} >Out } :setOutput
+
+   [ 'Set the output function.'
+     ''
+     '   Example:  {@view out} df,setOutput' ] Doc
+
+   \===================================================================================
+
+   { { view } >Out } :unsetOutput
+
+   [ 'Set the output function back to the default. Same as'
+     ''
+     '   {view} df,setOutput' ] Doc
+
+   \===================================================================================
+
+   {           --> nspaces                                       } :setNspaces
+
+     'Set the number of spaces between columns when the table is displayed.' Doc
+
+   \===================================================================================
+
+   { true      --> RowNames?                                     } :setRowNamesOn
+
+     'Include row names in the Table display.' Doc
+
+   \===================================================================================
+
+   { false     --> RowNames?                                     } :setRowNamesOff
+
+     'Do not include row names in the Table display.' Doc
+
+   \===================================================================================
+
+   {               Formats1 clear
+     @ int?{   --> Formats1         }
+           { { --> Formats1 }forall }ifelse                      } :setFormats
+
+   [ 'Set formats for displaying real numbers in the table. The format is' 
+     'simply the integer that would be provided to the "fix" function. For'
+     'example, the number pi can be displayed in a variety of ways:'       
+     ' '                                                                   
+     '     pi  4 fix cnvs     >> returns the string "3.1416"'              
+     '     pi  3 sci cnvs     >> returns the string "3.142e+00"'           
+     '     pi -3 fix cnvs     >> returns the string "3.142e+00"'           
+     ' '                                                                   
+     'Formats are entered in a list, one integer for each factor.'         
+     'Formats for qualitative factors are ignored but some value must still'
+     'be provided, typically a zero (0). There are two forms.'             
+     ' '                                                                   
+     '   <List>    df,setFormats'                                          
+     '   <Integer> df,setFormats'                                          
+     ' '                                                                   
+     'In the second form, a single integer is applied to the format of all'
+     'factors.'                                                            
+     ' '                                                                   
+     'Example:'                                                            
+     ' '                                                                   
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames' 
+     ' '                                                                   
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'     
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'     
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'     
+     ' '                                                                   
+     '                      [ 0 0 1 1 ] df,setFormats'                     
+     '   Or, alternatively,       1     df,setFormats'                     
+     ' '                                                                   
+     '   Then df,showTable displays the table'                             
+     ' '                                                                   
+     '   Engine   PowerLevel    Temp   Pressure'                           
+     '   ------   ----------   -----   --------'                           
+     '   E301     MPL          301.8      718.2'                           
+     '   E302     MPL          325.2      720.2'                           
+     '   E301     EPL          294.4      981.2'                           
+     '   --------------------------------------' ] Doc
+
+   \============================================================
+
+   { ColIds1   clear Ltable1 clear { --> ColIds1   0 --> Ltable1 }forall } :enterFactorIds
+
+   \===================================================================================
+
+   { ColNames1 clear Ltable1 clear { --> ColNames1 0 --> Ltable1 }forall } :enterColNames
+
+   [ 'Before entering data, set the column names. These appear in the'     
+     'header line of the table, but these names are also used as variable,'
+     'or factor names, to access data from the table.'                     
+     ' '                                                                   
+     '   <List> df,enterColNames'                                          
+     ' '                                                                   
+     'Example:            "test.out" df,openOutput'                        
+     ' '                                                                   
+     '   Follow this up later with:  df,closeOutput'                       
+     '                [ "a" "b" "Flow" ] df,enterColNames' ] Doc
+
+   \============================================================
+
+   { @ list?{ addRecordL }{ addRecordX }ifelse
+     RowNames?{ --> RowNames1 }if
+     mtable1,nr --> nrows1 irecord --> nrows1
+     mtable1,nc --> ncols1                                       } :addRecord
+
+   [ 'Add a row to the table. Typically, column names would have already'   
+     'been entered. There are two forms:'                                   
+     ' '                                                                    
+     '   <List>   df,addRecord'                                             
+     '   <Signal> df,addRecord'                                             
+     ' '                                                                    
+     'Example with lists:'                                                  
+     ' '                                                                    
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'  
+     ' '                                                                    
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'      
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'      
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'      
+     ' '                                                                    
+     'Example with signals:'                                                
+     ' '                                                                    
+     '   100 signal :xdata'                                                 
+     '   [ "Temp"  "Pressure"  ] df,enterColNames'                          
+     ' '                                                                    
+     '   xdata clear 718.19 301.75 --> xdata --> xdata   xdata df,addRecord'
+     '   xdata clear 720.23 325.16 --> xdata --> xdata   xdata df,addRecord'
+     '   xdata clear 981.22 294.43 --> xdata --> xdata   xdata df,addRecord' ] Doc
+
+   \===================================================================================
+
+   { >func getI1 --> ic
+     xpart clear
+     ic 0 ge{
+        ColIds1[ ic ] --> ColName
+        nrows1 --> x,mp
+        nrows1 --> xpart,mp
+        ic mtable1 x copyc
+        Types1[ ic ]  "real" eq{
+           0 1 nrows1 1 - { --> i
+              x[ i ] func { i cnvr --> xpart }if
+           }for
+        }{ Ltable1[ ic ] >L0
+           0 1 nrows1 1 - { --> i
+              x[ i ] nint L0 index func { i cnvr --> xpart }if
+           }for
+        }ifelse
+        mtable1,nr mtable1,nc * --> mat1,mp
+        xpart mtable1 mat1 partrows
+        mat1 --> mtable1
+        mtable1,nr --> nrows1
+        rebuildLtable1
+     }{   false  }ifelse } :subsetRecords
+
+   [ 'Select a subset of rows, or records.'                                 
+     ' '                                                                    
+     '   <Factor_name> <Test_Function> df,subsetRecords'                    
+     ' '                                                                    
+     'Example:'                                                             
+     ' '                                                                    
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'  
+     ' '                                                                    
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'      
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'      
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'      
+     ' '                                                                    
+     'Now select a subset. First, we need to define a function that takes a'
+     'factor value in a given record as input, and it returns a true or'    
+     'indicating if the record should be kept in the table. Following is a' 
+     'very simple example of such a function. But any function that'        
+     'the input/output requirement is acceptable. Currently, subsets can be'
+     'specified based on only a single factor at a time.'                   
+     ' '                                                                    
+     '   "PowerLevel" { "MPL" eq } df,subsetRecords'                        
+     ' '                                                                    
+     'Then df,showTable displays the subset:'                               
+     ' '                                                                    
+     '   Engine   PowerLevel    Temp   Pressure'                            
+     '   ------   ----------   -----   --------'                            
+     '   E301     MPL          301.8      718.2'                            
+     '   E302     MPL          325.2      720.2'                            
+     '   --------------------------------------' ] Doc
+
+   { @ np --> xpart,mp --> xpart
+     mtable1,nr mtable1,nc * --> mat1,mp
+     xpart mtable1 mat1 partrows
+     mat1 --> mtable1
+     mtable1,nr --> nrows1
+     rebuildLtable1
+   } :partitionRecords
+
+   \============================================================
+
+   { swap --> ColName
+     @ list?{ 11 view addFactorL 12 view }{ 13 view addFactorX 14 view }ifelse                   } :addFactor
+
+   [ 'Column names are first entered with "df,enterColNames". Here we enter' 
+     'the corresponding data into the column. There are two forms:'          
+     ' '                                                                     
+     '   <Factor_name> <List>   df,addFactor'                                
+     '   <Factor_name> <Signal> df,addFactor'                                
+     ' '                                                                     
+     'Examples (xmach and xq are signals containing the data):'              
+     ' '                                                                     
+     '                [ "Run" "Mach" "Q" ] df,enterColNames'                 
+     ' '                                                                     
+     '    "Run"   [ "r101" "r102" "r103" ] df,addFactor'                     
+     '    "Mach"  xmach                    df,addFactor'                     
+     '    "Q"     xq                       df,addFactor' ] Doc
+
+\------------------------------------------
+   Private \ functions
+\------------------------------------------
+
+   { CaseName
+     Title
+     Ltable2
+     RowNames2
+     ColNames2
+     ColIds2
+     Types2
+     mtable2
+     0
+   } :data
+
+   { --> S
+     S ColNames1 findindex --> I
+     I 0 lt{ S ColIds1 findindex --> I }if
+     I
+   } :getI1
+
+   { --> S
+     S ColNames2 findindex --> I
+     I 0 lt{ S ColIds2 findindex --> I }if
+     I
+   } :getI2
+
+   { >func --> S
+     S getI1 --> i
+     mtable1,nr --> xdat,mp
+     i mtable1 xdat copyc
+     <func xdat functiony
+     i xdat mtable1 copyc
+   } :applyFunction
+
+   { --> rna --> S
+     S getI2 --> i
+     mtable2 nr --> xdat,mp
+     i mtable2 xdat copyc
+     { @ rna eq{ ! na }if } xdat functiony
+     i xdat mtable2 copyc
+   } :make_na
+
+   \============================================================
+
+   { swap --> ColId
+     ColId getI1 swap mtable1 copyc                              } :setFactor
+
+   \============================================================
+
+   { 0 1 Ltable1 length 1 - { --> ic
+        Ltable1[ ic ] int? not{
+           Ltable1[ ic ] length 0 gt{
+              Ltable1[ ic ] >LL0
+              mtable1,nr --> y,mp 1. 0. LL0 length y init
+              mtable1,nr --> x,mp ic mtable1 x copyc
+              Lwrk clear
+              0 1 x,np 1 - { --> i
+                x[ i ] nint -->> j LL0 index --> Lwrk
+                y[ j ] 1. + --> y[ j ]
+              }for
+              Lwrk getunique ic Ltable1 putList
+
+              0 --> k
+              0 1 y,np 1 - { --> i
+                y[ i ] 0. eq{ -1. }{ k cnvr k 1 + --> k }ifelse --> y[ i ]
+              }for
+              0 1 x,np 1 - { --> i
+                x[ i ] nint y index --> x[ i ]
+              }for
+              ic x mtable1 copyc
+           }if
+        }if
+     }for
+     build                                                       } :rebuildLtable1
+
+   \============================================================
+
+   { \ rebuildLtable1
+     Types1 clear
+     mtable1,nr mtable1,nc * @ --> mat1,mp --> mat2,mp
+     mtable1,nr 0 gt{ 0 nrows1 1 - mtable1 mat1 partrows= --> mtable1 }if
+     0 1 ncols1 1 - { --> i
+        Ltable1 length 0 eq{ true --> Real? "real" --> Types1 }{
+           Ltable1[ i ] list? not{ true --> Real? }{
+              Ltable1[ i ] length 0 eq --> Real?
+           }ifelse
+           Real?{ "real" }{ "string" }ifelse --> Types1
+        }ifelse
+     }for
+     copy12                                                     
+     buildFormats 
+     checkRowNames                                               } :build
+
+     'Data entry is done. Build the table.' Doc
+
+   \============================================================
+   { ColIds2 clear { --> ColIds2 }forall
+     xpart clear ColIds2{ getI1 cnvr --> xpart }forall
+     xpart min 0.0 lt{
+        "Column Name not found. Stopping." view
+        stop
+     }if
+     xpart mtable1 mtable2 partcols
+     xpart,np --> ncols2
+     nrows1   --> nrows2
+
+     Formats2 clear
+     Types2   clear
+     Ltable2  clear
+     0 1 xpart,np 1 - { xpart index nint --> i
+        i Formats1 length lt{ Formats1[ i ] --> Formats2 }if
+        i Types1   length lt{ Types1[   i ] --> Types2   }if
+        i Ltable1  length lt{ Ltable1[  i ] --> Ltable2  }if
+     }for
+     buildFormats                                                } :buildTable
+
+   \===================================================================================
+
+   { "" --> delim
+     Formats2 length 0 eq{ Formatsb{ --> Formats2 }forall }if
+     getLengths
+     Title "" ne{ EmptyLine Title Out }if
+     EmptyLine
+     HeaderLine
+     HeaderDashes
+     writeTableData
+     FooterDashes
+\    EmptyLine
+                                                                 } :showTable
+
+   [ 'Display the table. If an output file has been opened, then it will'
+     'also be written to the file.' ] Doc
+
+   \============================================================
+   { getI2 --> ic
+     ic 0 ge{
+        ColIds2[ ic ] --> ColName
+        nrows2 --> x,mp
+        ic mtable2 x copyc
+        x true
+     }{ false  }ifelse                                           } :factor
+
+   \============================================================
+
+   { factor{ !
+        Types2[ ic ] "real" eq{ x true }{
+           [ ] >L0
+           0 1 x,np 1 - { x index nint Ltable2[ ic ] index --> L0 }for
+           L0 true
+        }ifelse
+     }{ false }ifelse                                            } :factorNames
+
+   [ 'Return a single column of the table, referenced by its column name.'
+     ' '                                                                  
+     '   <Factor_name> df,factor'                                         
+     ' '                                                                  
+     'Example:'                                                           
+     ' '                                                                  
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'
+     ' '                                                                  
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'    
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'    
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'    
+     ' '                                                                  
+     '   Then'                                                            
+     ' '                                                                  
+     '             "Temp" df,factor'                                      
+     ' '                                                                  
+     '   returns a signal containing 301.75, 325.16, and 294.43. And'     
+     ' '                                                                  
+     '             "Engine" df,factor'                                    
+     ' '                                                                  
+     '   returns the list [ "E301" "E302" "E301" ]' ] Doc
+
+   \============================================================
+   { getI2 --> ic
+     ic 0 ge{
+        Ltable2[ ic ] int? { 1 }{ Ltable2[ ic ] length }ifelse
+     }{0}ifelse                                                  } :levels
+
+   [ '<factor_name> df,levels  >>  return the number of associated levels'
+     'for a qualitative factor. A zero (0) is returned for a quantitative'
+     'factor.'                                                            
+     ' '                                                                  
+     '   <Factor_name> df,levels   >> <# levels>'                         
+     ' '                                                                  
+     'Examples:'                                                          
+     ' '                                                                  
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'
+     ' '                                                                  
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'    
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'    
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'    
+     ' '                                                                  
+     '   Then'                                                            
+     ' '                                                                  
+     '      "Engine" df,levels  >> returns 2'                             
+     '      "Temp"   df,levels  >> returns 0' ] Doc
+
+   \============================================================
+
+   { ColIds2                                                   } :factors
+
+   [ 'Return a list with the factor names.'                               
+     ' '                                                                  
+     'Example:'                                                           
+     ' '                                                                  
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'
+     ' '                                                                  
+     '   Then'                                                            
+     ' '                                                                  
+     '             df,factors'                                            
+     ' '                                                                  
+     '   returns the list [ "Engine" "PowerLevel" "Temp" "Pressure" ]' ] Doc
+
+   \===================================================================================
+
+   { 0 1 ColIds2 length 1 - { --> i
+        ColIds2[ i ] 2 justify ":  " + ColNames2[ i ] +
+        expandPercent message
+     }for                                                      } :showFactors
+
+   [ 'Column names are first entered with "df,enterColNames", or they may'
+     'be read from a database. This will display the column headers, or'  
+     'factor names, to the screen.'                                       
+     ' '                                                                  
+     'Example:'                                                           
+     ' '                                                                  
+     '                [ "Run" "Mach" "Q" ] df,enterColNames'              
+     ' '                                                                  
+     'Then,'                                                              
+     ' '                                                                  
+     '                df,showFactors'                                     
+     ' '                                                                  
+     'displays Run, Mach, and Q to the screen.' ] Doc
+
+   { ColNames2{ message }forall                                } :showColNames
+
+   \============================================================
+
+   { RowNames2 clear
+     Ltable2 length 0 gt{
+        Ltable2[ 0 ] list?{
+           Ltable2[ 0 ] length nrows2 eq{
+              RowNames2 clear
+              Ltable2[ 0 ] { --> RowNames2 }forall
+           }if
+        }if
+     }if
+   } :checkRowNames
+
+     'Check' Doc
+
+\------------------------------------------
+\- Public - readTextDataframe
+\------------------------------------------
+
+{ [ swap ] intersect = } :getunique
+
+{ -->> Su lower --> Sl
+  Sl number?{   Sl cnvr }{
+    Sl '""' eq{ "" -->> Sl --> Su }{ Sl '"' parse --> Sl Su '"' parse --> Su }ifelse
+    Sl "na" eq{ na     }
+              { Su     }ifelse }ifelse
+} :Number
+  
+{ Card  clear
+  Card2 clear
+  Delim inParse={ Number --> Card2 }repeat
+  Card2 length { Card2 pop --> Card }repeat
+  ioerror --> done?
+} :getCard
+
+{ 0 -->> nrows1 --> ncols1
+  mtable1   clear
+  Ltable1   clear
+  RowNames1 clear
+  ColNames1 clear
+  Types1    clear
+} :clearall
+  
+   \===================================================================================
+
+   { --> Fname
+
+     clearall
+     Delim --> delim
+
+     \======================
+     \= Read the input file.
+     \======================
+
+11 view
+     Fname infile
+     ColNames1 clear getCard Card{ --> ColNames1 }forall
+
+12 view
+     false --> done?
+     0 --> irecord
+     { getCard done? not }
+     { Card addRecord    }while
+     closein
+
+13 view
+     irecord --> nrows1
+
+     0 nrows1 1 - mtable1 mat1 partrows= --> mtable1
+     mtable1,nr --> nrows1
+     mtable1,nc --> ncols1
+14 view
+     build
+15 view
+     copy12
+16 view
+     checkRowNames
+17 view
+   } :readTextDataframe
+
+   [ 'Read a single table from a text file.'                              
+     ' '                                                                  
+     '   <File_name> df,readTextDataframe'                                
+     ' '                                                                  
+     'Example.  If the file engine.txt contains the following four lines:'
+     ' '                                                                  
+     'Engine    PowerLevel    Temp    Pressure'                           
+     'E301      MPL          301.75    718.19'                            
+     'E302      MPL          325.16    720.23'                            
+     'E301      EPL          294.43    981.22'                            
+     ' '                                                                  
+     'Then the following reads in the table, and it displays it to the'   
+     'screen.'                                                            
+     ' '                                                                  
+     '             df,setSpace'                                           
+     '"engine.txt" df,readTextDataframe'                                  
+     '             df,showTable'            ] Doc
+
+{ --> CaseName
+  clearall
+  readCase
+  build
+  copy12
+} :readBinaryDataframe
+
+   \===================================================================================
+
+   { --> CaseName
+     mdb,Fin "" eq{ "Database not opened. Stopping." view stop }if
+     L0 clear Title --> L0
+     CaseName "_mtable"  + mtable2   --> mdb
+     CaseName "_headers" + ColNames2 --> mdb
+     CaseName "_ids"     + ColIds2   --> mdb
+     CaseName "_strings" + Ltable2   --> mdb
+     CaseName "_title"   + L0        --> mdb
+   } :writeBinaryDataframe
+
+   [ 'Write the current dataframe to a dataframe database.'                 
+     ' '                                                                    
+     'Example:'                                                             
+     ' '                                                                    
+     '   [ "Engine"  "PowerLevel"  "Temp"  "Pressure"  ] df,enterColNames'  
+     ' '                                                                    
+     '   [ "E301"    "MPL"         301.75  718.19      ] df,addRecord'      
+     '   [ "E302"    "MPL"         325.16  720.23      ] df,addRecord'      
+     '   [ "E301"    "EPL"         294.43  981.22      ] df,addRecord'      
+     ' '                                                                    
+     '   "examples" df,setDb'                                               
+     '   "engine"   df,writeBinaryDataframe'                                
+     ' '                                                                    
+     'Then, in a separate script,'                                          
+     ' '                                                                    
+     '   "ClassDataframe" load'                                             
+     ' '                                                                    
+     '   "df" dataframe obj :df'                                            
+     ' '                                                                    
+     '   "examples"          df,setDb'                                      
+     '   "engine"        --> df'                                            
+     '                       df,showTable'                                  
+     ' '                                                                    
+     'will read the dataframe and present the same display as above.' ] Doc
+
+   \===================================================================================
+
+   { --> MfileName
+     MfileName "." parse "mtp" ne{ MfileName ".mtp" + --> MfileName }if
+     MfileName expandampath{ --> MfileName }if
+     MfileName file?{ MfileName mdb,setFile 0 --> mdb }{ MfileName mdb,setNewfile }ifelse
+     true --> mdb?
+     Cases clear
+     0 4 mdb,mf_header length 1 - { mdb,mf_header index 0 swap index "_" parse ! --> Cases }for
+   } :setDb
+
+   [ 'Multiple dataframes can be saved in a database in an "mfile" file.'
+     'This either opens a new file for writing, if the file does not yet'
+     'exist. Or it opens an existing file for both reading and writing.' 
+     'Mfiles typically have the .mtp extension, and this can either be'  
+     'provided or not. Database files can be found in directories'       
+     'indicated by AMPATH or AMPATHX.'                                   
+     ' '                                                                 
+     '   <Database_name> df,setDb'                                       
+     ' '                                                                 
+     'Example:'                                                          
+     ' '                                                                 
+     '     "faraway" df,setDb'                                           
+     ' '                                                                 
+     'will find the database file faraway.mtp and open it. Individual cases'
+     'in the database can be displayed and accessed by:'                 
+     ' '                                                                 
+     '                 df,showCases'                                     
+     '  "abrasion" --> df'                                               
+     '                 df,showTable' ] Doc
+
+\------------------------------------------
+   Private \ functions - Table
+\------------------------------------------
+
+   {   --> S
+     0 --> nexp
+     "" 0 1 S length 1 - { @ S cut @ "%" eq{ "%" + nexp 1 + --> nexp }if + }for
+   } :expandPercent
+
+   { !
+     @ nr over nc * --> mtable1,mp --> mtable1
+     Types1    clear { --> Types1    }forall
+     ColIds1   clear { --> ColIds1   }forall
+     ColNames1 clear { --> ColNames1 }forall
+     RowNames1 clear { --> RowNames1 }forall
+     Ltable1   clear { --> Ltable1   }forall
+                       --> Title
+                       --> CaseName
+     mtable1,nr        --> nrows1
+     mtable1,nc        --> ncols1
+     build
+   } :enter
+
+   \============================================================
+   { "" Lengths2[ ic ] delim length - { "-" + }repeat            } :ddashes
+   { "" nspaces                       { "-" + }repeat            } :dspaces
+   { "" Lengths2[ ic ] delim length - { " " + }repeat            } :edashes
+   { "" nspaces                       { " " + }repeat            } :espaces
+   \============================================================
+   { ""
+     0 1 ncols2 1 - { --> ic
+        ColNames2[ ic ] delim + length --> n1
+        Lengths2[ ic ]                 --> n2
+        n2 n1 - 2 /                    --> n3
+        ColNames2[ ic ] expandPercent delim + "" n3 justify +
+        n2 nspaces + nexp +                         justify +
+     }for Out                                                    } :HeaderLine
+   \============================================================
+   { "" 0 1 ntcols 1 - { --> ic
+        Tab_headers_2[ ic ] + delim +
+     }for Out                                                    } :HeaderLine_dataframe
+   \============================================================
+   { "" 0 1 ncols2 1 - { --> ic
+        espaces + ddashes + delim +
+     }for Out                                                    } :HeaderDashes
+   \============================================================
+   { 0 --> ic
+     espaces ddashes + delim + 1 1 ncols2 1 - { --> ic
+        dspaces + ddashes + delim +
+     }for Out } :FooterDashes
+   \============================================================
+   { "" Out                                                      } :EmptyLine
+
+\------------------------------------------
+   Private \ functions
+\------------------------------------------
+
+   { CaseName "_mtable" + --> mdb
+        mdb nr --> nrows1
+        mdb nc --> ncols1
+        nrows1 ncols1 * --> msize
+        msize --> mtable1,mp mtable1 clear
+        msize --> mtable2,mp mtable2 clear
+        msize --> mat1,mp    mat1    clear
+        msize --> mat2,mp    mat2    clear
+        mdb             --> mtable1
+     CaseName "_headers" + -->> mdb >ColNames1
+     CaseName "_ids"     + -->> mdb >ColIds1
+     CaseName "_strings" + -->> mdb >Ltable1
+     CaseName "_title"   + -->> mdb aload --> Title
+   } :readCase
+
+   { cnvs cnvr } :round
+
+   { --> r
+     nfix --> n
+     0    --> nform
+     { nform fix r round r ne nform maxform lt and }{ nform 1 + --> nform }while
+     n fix
+     nform
+   } :getForm 
+
+   {
+     Formats1 length 0 eq{
+        Formatsb clear
+        0 1 ncols2 1 - { --> j
+          Types2[ j ] "real" eq{
+             0
+             0 1 nrows2 10 min 1 - { --> i
+                i j mtable2 index getForm max
+             }for
+          }{ 0 }ifelse --> Formatsb
+        }for
+        Formats2 clear Formatsb{ --> Formats2 }forall
+     }if
+   } :buildFormats
+
+   { irecord mtable1,nr ge {
+        mtable1,mp 2 * --> msize
+        msize --> mtable2,mp 0 na msize 1 mtable2,init
+        mtable1 --> mtable2
+        msize --> mtable1,mp mtable2 --> mtable1
+        msize --> mat1,mp
+        msize --> mat2,mp
+        mtable1,nc 0 gt{
+           mtable1,mp mtable1,nc / --> nrows1
+           nrows1 mtable1 expand_rows
+        }if
+     }if
+   } :checkSize
+
+   { view } :Out
+
+   { >L0 mtable1,nc 0 eq{ addFirstRecordL }{ addNextRecordL }ifelse } :addRecordL
+   { >x0 mtable1,nc 0 eq{ addFirstRecordX }{ addNextRecordX }ifelse } :addRecordX
+
+   { >L0 mtable1,nc 0 eq{ 21 view addFirstFactorL 22 view }{ 23 view addNextFactorL 24 view }ifelse } :addFactorL
+   { >x0 mtable1,nc 0 eq{ addFirstFactorX }{ addNextFactorX }ifelse } :addFactorX
+
+   { --> i
+     L0[ i ] string? Ltable1 length 0 eq and {
+        ncols1{ [ ] --> Ltable1 }repeat
+     }if
+     L0[ i ] string?{
+        L0[ i ] Ltable1[ i ] findindex --> ii
+        ii 0 lt{ L0[ i ] --> Ltable1[ i ] Ltable1[ i ] length 1 - --> ii}if
+        ii cnvr --> xdat
+     }{ L0[ i ] cnvr --> xdat }ifelse
+   } :build_L_xdat
+
+   { x0 index --> xdat } :build_x_xdat
+
+   \===========================================
+
+   { 0 --> irecord
+     L0 length           --> ncols1
+     mtable1,mp ncols1 / --> nrows1
+     0 na nrows1 ncols1 mtable1 init
+     Ltable1 clear
+     xdat clear
+     0 1 ncols1 1 - { build_L_xdat }for
+     0 xdat mtable1 copyr
+     increcord
+   } :addFirstRecordL
+
+   {
+31 view
+     L0 getunique >Lu
+32 view
+     ColName getI1 --> ifactor
+33 view
+     ColNames1 length --> ncols1
+34 view
+     mtable1,mp ncols1 / --> nrows1
+35 view
+     0 na nrows1 ncols1 mtable1 init
+36 view
+     x clear L0{ Lu findindex cnvr --> x }forall
+37 view
+     x,np --> nrows1
+     ifactor x mtable1 copyc
+     Lu copyList ifactor Ltable1 putList
+38 view
+   } :addFirstFactorL
+
+   { >m0 m0,nr m0,nc * } :getsize
+
+   { checkSize
+     L0 length ncols1 gt{
+       mtable1,nr         --> nrows
+       L0 length ncols1 - --> ncols
+       nrows ncols *      --> mat1,mp
+       0 na nrows ncols mat1 init
+       ncols{ [ ] --> Ltable1 }repeat
+       mtable1 getsize
+       mat1    getsize + --> mat2,mp
+       mtable1 mat1 mat2 augment
+       mat2    getsize   --> mtable1,mp
+       mat2 --> mtable1
+       L0 length --> ncols1
+     }if
+
+     xdat clear
+     0 1 L0 length 1 - { build_L_xdat }for
+
+     irecord mtable1,nr lt{ irecord xdat mtable1 copyr increcord }if
+
+   } :addNextRecordL
+
+   { L0 getunique >Lu
+     ColName getI1 --> ifactor
+     x clear L0{ Lu findindex cnvr --> x }forall
+     ifactor x mtable1 copyc
+     Lu copyList ifactor Ltable1 putList
+   } :addNextFactorL
+
+   \===========================================
+
+   { 0 --> irecord
+     x0,np                --> ncols1
+     mtable1,mp  ncols1 / --> nrows1
+     0 0. nrows1 ncols1 mtable1 init
+     Ltable1 clear
+     xdat clear
+     0 1 ncols1 1 - { build_x_xdat }for
+     irecord xdat mtable1 copyr
+     increcord
+   } :addFirstRecordX
+
+   { ColName getI1 --> ifactor
+     ColNames1 length --> ncols1
+     mtable1,mp ncols1 / --> nrows1
+     0 na nrows1 ncols1 mtable1 init
+     x0,np --> nrows1
+     ifactor x0 mtable1 copyc
+   } :addFirstFactorX
+
+   { checkSize
+     x0,np ncols1 gt{
+       mtable1,nr     --> nrows
+       x0,np ncols1 - --> ncols
+       nrows ncols *  --> mat1,mp
+       0 na nrows ncols mat1 init
+       ncols{ [ ] --> Ltable1 }repeat
+       mtable1 mat1 mat2 augment= --> mtable1
+       x0,np  --> ncols1
+     }if
+
+     xdat clear
+     0 1 x0,np 1 - { build_x_xdat }for
+     ncols1 xdat,np - { na --> xdat }repeat
+
+     irecord mtable1,nr lt{ irecord xdat mtable1 copyr increcord }if
+
+   } :addNextRecordX
+
+   { irecord 1 + --> irecord } :increcord
+
+   { ColName getI1 --> ifactor
+     ifactor x0 mtable1 copyc
+   } :addNextFactorX
+
+   \===========================================
+
+   { >LL0 @ { LL0 fpop       --> LL0 }repeat
+              LL0 fpop! swap --> LL0
+      LL0 length swap - 1 - { LL0 fpop --> LL0 }repeat
+   } :putList
+
+   { [ ] >LL0 { --> LL0 }forall LL0 } :copyList
+
+   { nrows1 -->> nrows2
+     ncols1 -->> ncols2 * --> mtable2,mp 
+     mtable1 --> mtable2
+     Ltable2   clear Ltable1{   --> Ltable2   }forall
+     RowNames2 clear RowNames1{ --> RowNames2 }forall
+     ColNames2 clear ColNames1{ --> ColNames2 }forall
+     ColIds2   clear ColIds1{   --> ColIds2   }forall
+     Types2    clear Types1{    --> Types2    }forall
+     Formats2  clear Formats1{  --> Formats2  }forall
+   } :copy12
+
+   { nfix --> lastformat
+     Formats2 length ncols2 lt{
+        Formats2 length 0 gt{ Formats2 length 1 - Formats2 index --> lastformat }if
+        ncols2 Formats2 length - { lastformat --> Formats2 }repeat
+     }if
+     ColNames2 length ncols2 lt{
+        ncols2 ColNames2 length - { "" --> ColNames2 }repeat
+     }if
+
+     Lengths2 clear
+     0 1 ncols2 1 - { --> j
+       Formats2[ j ] applyMax fix
+       0 --> maxlength
+       0 1 nrows2 1 - { --> i
+         i j Field2a length delim length + maxlength max --> maxlength
+       }for
+       ColNames2[ j ] length delim length + maxlength max --> maxlength
+       maxlength --> Lengths2
+     }for
+
+     0 --> RowLength2
+     RowNames2{ length RowLength2 max --> RowLength2 }forall
+
+   } :getLengths
+
+   { ic Lengths2 length lt{ Lengths2[ ic ] }{ 0 }ifelse } :Length_ic
+
+   { --> ic --> ir
+     Types2[ ic ] "real" eq -->> Real? {
+        ir ic mtable2 index Cnvs \ delim + Length_ic nspaces + justify
+     }{ ir ic mtable2 index nint Ltable2[ ic ] index delim +
+     }ifelse
+   } :Field2a
+
+   { --> ic --> ir
+     Types2[ ic ] "real" eq -->> Real? {
+                ir ic mtable2 index Cnvs delim + Length_ic nspaces + justify
+     }{ espaces ir ic mtable2 index nint Ltable2[ ic ] index delim + Length_ic 1 + tab +
+     }ifelse
+   } :Field2b
+
+   { @ 0 gt{ maxform min }{ abs maxform min -1 * }ifelse } :applyMax
+
+   { --> ic
+      ic Formats2 length 1 - gt{
+         Formats2 length 1 - 0 ge{ Formats2 length 1 - Formats2 index applyMax fix }if
+      }{ Formats2[ j ] applyMax fix
+      }ifelse
+   } :applyFormat
+
+   { 0 1 nrows2 1 - { --> i
+       i mtable2 xdat copyr
+       xdat min na eq xdat max na eq and{ FooterDashes }{
+          ""
+          0 1 ncols2 1 - { --> j
+             j applyFormat
+             i j Field2b +
+          }for
+          Out
+       }ifelse
+     }for
+   } :writeTableData
+
+   { @ na ne{ cnvs }{ ! "" }ifelse } :Cnvs
+
+   { >m0 --> n
+     m0 transpose n --> m0,nc
+     m0 transpose
+   } :expand_rows
+
+"ClassDataframeSummary" load
+
+\------------------------------------------
+   Public \ Help
+\------------------------------------------
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                           Dataframe Class'                            message
+     '---------------------------------------------------------------------' message
+     ' '                                                                     message
+     'A dataframe object can be used to prepare ascii tables for display to' message
+     'the screen or to a file. They are also designed for preparation of'    message
+     'data provided to a linear model object.'                               message
+     ' '                                                                     message
+     'Get additional help with "help" functions like: df,help_addFactor'     message
+     ' '                                                                     message
+     '  Create:   "df" dataframe obj :df'                                    message
+     ' '                                                                     message
+     '  Writing:  "Case"   --> df    Read from a dataframe database.'        message
+     '            df1,data --> df2   Copy contents to a new a dataframe.'    message
+     '            [ ]      --> df    Add a dashed line to the table.'        message
+     ' '                                                                     message
+     '  Functions:'                                                          message
+     ' '                                                                     message
+     '     df,addFactor              Add a column.'                          message
+     '     df,addRecord              Add a row.'                             message
+     '     df,build                  Data entry is done. Build the table.'   message
+     '     df,checkRowNames          Check'                                  message
+     '     df,closeOutput            Close output text file.'                message
+     '     df,enterColNames          Provide column, or factor, names.'      message
+     '     df,factor                 Return a single column.'                message
+     '     df,factorNames            Return a single column.'                message
+     '     df,factors                Display factor names.'                  message
+     '     df,levels                 Display level names.'                   message
+     '     df,openOutput             Open an output text file.'              message
+     '     df,readTextDataframe      Read a single table from a text file.'  message
+     '     df,setComma               If tables are read from .csv files.'    message
+     '     df,setDb                  Open a dataframe database file.'        message
+     '     df,setFormats             Set formats for displaying reals.'      message
+     '     df,setMaxFormat           Set a max format. Otherwise auto.'      message
+     '     df,setNspaces             Number of spaces between columns.'      message
+     '     df,setRowNamesOff         Do not display row names.'              message
+     '     df,setRowNamesOn          Do display row names.'                  message
+     '     df,setSpace               If tables are formatted with spaces.'   message
+     '     df,setTitle               Enter a title for the table.'           message
+     '     df,showCases              Display case names of a database.'      message
+     '     df,showFactors            Display column, or factor, names.'      message
+     '     df,showTable              Display the table.'                     message
+     '     df,subsetRecords          Select a subset of rows, or records.'   message
+     '     df,writeBinaryDataframe   Write to a dataframe database.'         message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help1
+
+\===================================================================================
+end
+
+"dfa" dataframe obj :dfa
+"dfb" dataframe obj :dfb

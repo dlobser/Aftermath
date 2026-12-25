@@ -1,0 +1,73 @@
+"ClassPlots" load
+
+{ [ ]           :titleblock
+  Def_font      :font
+  Def_justX     :justX
+  Def_justY     :justY
+  Def_justJ     :justJ
+  Def_box?      :box?
+  Def_boxMargin :boxMargin
+  Def_boxThick  :boxThick
+  .0            :locateY   --> locateY
+  .0            :locateX   --> locateX
+  .fx           :fx
+  .fy           :fy
+  .fx1          :fx1
+  .fy1          :fy1
+} 
+root class :Text Text begin
+
+{ "<Text object>" } :printing
+
+"Tr"          :Def_font        { drop dup view --> Def_font } :setDfont
+   0          :Def_justX       { drop --> Def_justX         } :setDjustX
+  -1          :Def_justY       { drop --> Def_justY         } :setDjustY
+   0          :Def_justJ       { drop --> Def_justJ         } :setDjustJ
+false         :Def_box?        { drop true  --> Def_box?    } :setDbox
+                               { drop false --> Def_box?    } :setDblock
+  .2          :Def_boxMargin   { drop --> Def_boxMargin     } :setDMargin
+  .02         :Def_boxThick    { drop --> Def_boxThick      } :setDThickness
+
+   { drop --> Def_justJ --> Def_justY --> Def_justX         } :setDjustify
+
+   [
+   [ { int?      } { dup  titleblock index rot swap 1 swap --> index 
+                          titleblock index          0 swap --> index } ]
+   [ { function? } { [ rot rot ] --> titleblock                      } ]
+   ] :TextCase
+
+   { dup TextCase case } :writing
+
+   { .openpage not
+     { .landmode    
+          { "land" plt }
+          { "port" plt } ifelse
+       true --> .openpage
+     } if
+     fx fy fx1 fy1 setframe pltsetframe
+     justX justY justJ  setjustify
+     boxMargin boxThick setbox
+     titleblock locateX locateY 
+     font "" ne { font plt } if
+     box? setTframe? plttable
+   } :reading
+
+   { .fx  --> fx  .fy  --> fy
+     .fx1 --> fx1 .fy1 --> fy1 
+     --> locateY --> locateX           } :setLocation
+   { --> boxMargin                     } :setMargin
+   { --> boxThick                      } :setThickness
+   { --> font                          } :setFont
+   { titleblock index 1 swap --> index } :setText
+   { titleblock index 0 swap --> index } :setSize
+   { --> justJ --> justY --> justX     } :setJustify
+   { true --> box?                     } :setBox
+   { false --> box?                    } :setBlock
+   { titleblock clear drop             } :clear
+   { locateX + --> locateX             } :moveX
+   { locateY + --> locateY             } :moveY
+
+end
+
+plotPpage 4.4 7.2 Text obj :NotebookWin   0 0 0 NotebookWin,setJustify
+plotPpage 7.5 1.0 Text obj :SignatureWin  1 0 1 SignatureWin,setJustify

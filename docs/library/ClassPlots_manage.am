@@ -1,0 +1,122 @@
+"" :Pname
+"" :Pnamei
+0  :Iplot
+
+false :png?
+false :eps?
+false :amplots?
+false :border?
+
+{ true  --> png?     } :PngOn
+{ false --> png?     } :PngOff
+{ true  --> eps?     } :EpsOn
+{ false --> eps?     } :EpsOff
+{ true  --> border?  } :BorderOn
+{ false --> border?  } :BorderOff
+{ true  --> amplots? } :AmplotsOn
+{ false --> amplots? } :AmplotsOff
+
+\===============================================================
+\= Code for ClassPlots
+\===============================================================
+
+true :showPlots?
+{ true  --> showPlots? } :showPlotsOn
+{ false --> showPlots? } :showPlotsOff
+
+{ showPlots?{ @view }if } :showPlot
+
+{ --> Pname
+  1 +> Iplot
+  Pname "." + Iplot cnvs "0" 4 strjustify + --> Pnamei
+  Pnamei showPlot pltfile
+} :StartPlot_classplots
+
+{               "psam amplotfile." Pname + ".* > " +    Pname + ".ps"  +                  system
+  amplots? not{ "rm   amplotfile." Pname + ".*"    +                                      system }if
+                "ps2pdf "                               Pname + ".ps"  +                  system
+  png?        { "convert -density 300 -depth 24 -trim " Pname + ".ps " + Pname + ".png" + system }if
+                "rm "                                   Pname + ".ps"  +                  system
+
+} :FinishPlots_classplots
+
+\===============================================================
+\= Code for ClassEps
+\===============================================================
+
+{ --> Pname
+  1 +> Iplot
+  Pname "." + Iplot cnvs "0" 4 strjustify + --> Pnamei
+  Pnamei showPlot PlotEps,open
+} :StartPlot_classeps
+
+{ border?      { "epsam -b amplotfile." Pname + ".* > " + Pname + ".eps" +                     system }
+               { "epsam    amplotfile." Pname + ".* > " + Pname + ".eps" +                     system }ifelse
+  amplots? not { "rm    amplotfile." Pname + ".*" +                                            system }if
+                 "ps2pdf " Pname + ".eps"  +                                                   system
+  png?         { "convert -density 300 -depth 24 " Pname + ".eps " + Pname + ".png" + showPlot system }if
+  eps? not     { "rm "     Pname + ".eps"  +                                                   system }if
+} :FinishPlots_classeps
+
+{ FinishPlot
+  ClassPlots? not {
+               "epsam amplotfile." Pnamei + " > " +    Pnamei + ".eps"  +                   system
+     png?{     "convert -density 300 -depth 24 -trim " Pnamei + ".eps " + Pnamei + ".png" + system }if
+     eps? not{ "rm "                                   Pnamei + ".eps"  +                   system }if
+  }{ png?{     "psam  amplotfile."                     Pnamei + " > "   + Pnamei + ".ps"  + system
+               "convert -density 300 -depth 24 -trim " Pnamei + ".ps "  + Pnamei + ".png" + system
+               "rm " Pnamei + ".ps" +                                                       system
+         }if
+  }ifelse
+} :FinishPng
+
+\===============================================================
+\= Code common to both ClassPlots and ClassEps
+\===============================================================
+
+{               } :FinishPlot
+{ closepage     } :FinishPlot_plots
+{ PlotEps,close
+} :FinishPlot_eps
+
+{ } :StartPlot
+{ } :FinishPlots
+
+{ ClassPlots?{ <StartPlot_classplots <FinishPlot_plots <FinishPlots_classplots }
+             { <StartPlot_classeps   <FinishPlot_eps   <FinishPlots_classeps   }ifelse
+  >FinishPlots >FinishPlot >StartPlot
+  aftermathTagOff
+  setEpsFuncs
+} :setupManagePlots
+
+\================================================================================================
+\= Code common to both ClassPlots and ClassEps
+\================================================================================================
+
+{ } :EpsFrame          \ "Enter x0 y0 width height for a new EPS plot frame" Doc
+{ } :EpsGeometry       \ "Enter the geometry" Doc
+{ } :EpsMargins
+{ } :EpsBorderOn
+{ } :EpsBorderOff
+
+{ ClassPlots?{
+     { !!!! {} } >EpsFrame
+     { !!      } >EpsGeometry
+     { !!!!    } >EpsMargins
+     {         } >EpsBorderOn
+     {         } >EpsBorderOff
+  }{
+     5.0 3.0 EpsPlot obj ::PlotEps false PlotEps,setBorderLine?
+   
+     { Portrait plotframe obj                                } >EpsFrame
+     { 0. 0. 3 roll 3 roll Portrait PlotEps,Plot,setGeometry } >EpsGeometry
+     { PlotEps,setMarginLeft
+       PlotEps,setMarginBottom
+       PlotEps,setMarginRight 
+       PlotEps,setMarginTop                                  } >EpsMargins
+
+     { true  PlotEps,setBorderLine?                          } >EpsBorderOn
+     { false PlotEps,setBorderLine?                          } >EpsBorderOff
+  }ifelse
+} :setEpsFuncs
+

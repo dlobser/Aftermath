@@ -1,0 +1,77 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load
+
+\ --------------------------------------------------------------
+\ --
+\ --  crosscorr (     navg size ---        ) :create
+\ --            (               --- signal ) :reading
+\ --            ( signal signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"crosscorr		( navg size id --- )" --> classes
+{ "crosscorr"                :classname
+                             :Identify
+                             ^create
+  ceiling2 2 *               :size
+                             :navg         1 --> navg
+  "Rectangular"              :Window
+  true                       :bowtie?
+
+  navg size Identify 
+  ".GXY" + crosspsd obj      :GXY 1 GXY,setPad
+
+  size signal                :bow
+  1.                         :rms2
+  1 signal                   :X    
+  1 signal                   :Y 
+  size signal                :rxy
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  8 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time Lag (seconds)"    } setXname
+  { "Correlation (re: 1.0)" } setYname
+  { "Cross Correlation"     } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :crosscorr
+  
+crosscorr begin
+
+   { "<crosscorr: " Identify + ">" +          } :printing
+   { drop "crosscorr"                         } :classname
+   { navg cnvs "  " + size cnvs +             } :showparams
+   { dup *                                    } :square
+   { dup dt swap np cnvr * 1. swap /          } :df
+   { 0 X np navg / 2 * 4 / rot dup truncate   } :truncatecorr
+   { dup df rms2 / 2. / swap *                } :normalize
+   { X dt 0. X np navg / bow init= bowtie     } :bowtiecorrection
+   { --> bowtie?                              } :setBowtie
+   { --> Window Window GXY,setWindow          } :setWindow
+
+   { ! } ::setWindow
+
+   { X sdev Y sdev *                  --> rms2 
+     X np 1 - cnvr X np cnvr / rms2 * --> rms2
+     X Y                              --> GXY
+     GXY  ifft=
+     normalize
+     bowtiecorrection=
+\ -------------------
+     bowtie? not { zero 1. swap + = } if
+\ -------------------
+     dup np 0 swap GXY GXY truncate= *= truncatecorr
+   } :calc
+
+   {     >X >Y calc= --> rxy
+     X Y >X >Y calc=
+     rxy reverse=
+     dup xmax -1. * over --> t1
+     swap splice= --> rxy
+   } :writing
+
+   { rxy } :reading
+
+end
+

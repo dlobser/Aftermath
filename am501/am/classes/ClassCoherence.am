@@ -1,0 +1,79 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load
+
+\ --------------------------------------------------------------
+\ --
+\ --  coherence  (        navg size ---        ) :create
+\ --             (                  --- signal ) :reading
+\ --             ( signal1 signal2  ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"coherence	( navg size id --- )" --> classes
+{ "coherence"                                   :classname
+                                                :Identify
+                                                ^create
+                                                :fsize
+                                                :navg
+  0                                             :Pad
+  1            signal                           :x
+  1            signal                           :y
+  fsize        signal                           :coh
+  fsize        signal                           :gxyc
+    navg fsize Identify ".gxx"  + autopsd   obj :gxx
+    navg fsize Identify ".gyy"  + autopsd   obj :gyy
+    navg fsize Identify ".gxy"  + crosspsd  obj :gxy 
+
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                 setXaxis  4 Scalex,setLog
+  <linyaxis                 setYaxis  8 Scaley,setLin
+  <loglingrid               setGrid
+  { "Frequency (hz)"      } setXname
+  { "Coherence (re: 1.0)" } setYname
+  { "Coherence"           } setTitle
+  { plotnorm              } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :coherence
+
+coherence begin
+
+   { drop "coherence" } :classname
+   { "<coherence: " Identify + ">" + } :printing
+
+   { navg  cnvs "  " + 
+     fsize cnvs + } :showparams
+
+   { coh } :reading
+
+   { 1 over np 2 - rot dup truncate } :remove0
+
+   { >y >x
+     x np y np min dup x --> np y --> np
+     x     --> gxx
+     y     --> gyy
+     x y   --> gxy
+     gxy  -->> gxyc conjg
+     gxy  gxyc  * = real
+
+     gxx  remove0 
+     gyy  remove0
+     gxyc remove0
+
+     gxyc gxx gyy -->> coh *= /
+   } :writing
+
+   { --> Pad
+     Pad gxx,setPad
+     Pad gxy,setPad
+     Pad gyy,setPad } :setPad
+
+   { dup gxy,setWindow
+     dup gxx,setWindow
+         gyy,setWindow } :setWindow
+
+   { --> navg
+     navg gxy,setNavg
+     navg gxx,setNavg
+     navg gyy,setNavg  } :setNavg
+
+end

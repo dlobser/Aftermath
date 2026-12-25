@@ -1,0 +1,245 @@
+\ "ClassSystem"       load
+\ "ClassDefaultplots" load
+"ClassPlots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  boxplot ( navg size ---        ) :create
+\ --          (           --- signal ) :reading
+\ --          (    signal ---        ) :writing
+\ --------------------------------------------------------------
+  "boxplot		( id --- )" --> classes
+{ "boxplot"   ::classname
+              :Identify
+              ^create
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis  8 Scalex,setLin
+  <linyaxis               setYaxis  8 Scaley,setLin
+  { -1 -1 -10 -5        } setGrid
+  { "X"                 } setXname
+  { "Y"                 } setYname
+  { "Box Plot Analysis" } setTitle
+  { plotpixels          } setPlot
+  \ ------------------------------------------------------------
+  "" :PlotName
+  "" :Description
+  0. :Xmin
+  0. :Xmax
+  0. :Hleft
+  0. :Hright
+  0. :Median
+  0. :Xmean
+  0. :Width
+  0. :Y
+  0. :Step
+  0. :FenceLeft
+  0. :FenceRight
+  0. :xi
+  0. :wnotch
+  0. :wynotch
+ 10  :hgt
+  0  :np
+  0  :i
+
+  0. :imed
+  0. :ihr
+  0. :ihl
+
+  100 signal :outliers
+  100 signal :faroutliers
+    0 signal :xbox
+
+  .75 :Xwidth Xwidth 2. / :Xw2 Xw2 2. / :Xw4
+
+  root obj :Plot
+  false    :plotset?
+
+} pltclass class :boxplot boxplot begin
+
+  0.0 0 0. 1 0.04 00 line obj ::solidcircles
+  0.0 0 0. 4 0.06 00 line obj ::squares
+
+   100 vector :v
+
+   { drop "boxplot"                                                } :classname
+   { "<boxplot: " Identify + ">" +                                 } :printing
+   { --> PlotName "<" PlotName + interpret >Plot true --> plotset? } :setSubplot
+   { .75 --> Xwidth Xwidth 2. / --> Xw2 Xw2 2. / --> Xw4           } :setWidth
+   {     --> Xwidth Xwidth 2. / --> Xw2 Xw2 2. / --> Xw4           } ::setWidth
+   { --> Description                                               } :setDescription
+   { --> hgt                                                       } :setHgt
+   { >descriptor                                                   } :setDescriptorFunction
+
+   { --> Y
+     dup np xbox --> mp --> xbox 
+
+     outliers    clear
+     faroutliers clear
+
+     xbox np --> np
+     np cnvr 1. + 2. /  --> imed
+     imed 1. + 2. /     --> ihl
+     imed ihl - imed +  --> ihr
+
+     xbox sort ! 1 fix 1. xbox --> t1 1. xbox --> dt
+          xbox min    --> Xmin
+     ihl  xbox lookup --> Hleft
+     imed xbox lookup --> Median
+     ihr  xbox lookup --> Hright
+          xbox max    --> Xmax
+          xbox mean   --> Xmean
+
+     Hright Hleft - 1.5 * --> Step
+     Hright Step + Xmax lt
+     Hleft  Step - Xmin gt or {
+        0 1 xbox np 1 - { --> i
+           xbox[ i ] --> xi
+           xi Hleft Step - lt{
+              i 1 + xbox index --> Xmin
+              xi Hleft Step 2. * - lt {xi --> faroutliers}{xi --> outliers}ifelse
+           }if
+           xi Hright Step + gt{
+              i 1 - xbox index --> Xmax
+              xi Hright Step 2. * + gt {xi --> faroutliers}{xi --> outliers}ifelse
+           }if
+        }for
+     }if
+  } :writing
+
+  {  plotset? not{
+        'You need to define the subplot first, e.g. "plot1" box,setSubplot' view
+        stop
+     }if
+
+     1.58 Hright Hleft - * xbox np cnvr sqrt / --> wnotch
+
+     Plot
+     Plot,yaxis swap ! swap -
+     Plot,xaxis swap ! swap -
+     / .fx * .fy / wnotch * .25 * --> wynotch
+
+     thinline
+     v clear Xmin   Y Xw4 - --> v
+             Xmin   Y Xw4 + --> v v --> Plot
+     v clear Xmax   Y Xw4 - --> v
+             Xmax   Y Xw4 + --> v v --> Plot
+     v clear Xmin   Y       --> v
+             Hleft  Y       --> v v --> Plot
+     v clear Hright Y       --> v
+             Xmax   Y       --> v v --> Plot
+
+     mediumline
+     v clear Hleft  Y Xw2 -                          --> v
+             Hleft  Y Xw2 +                          --> v
+             Median wnotch - Y Xw2 +                 --> v
+             Median          Y Xw2 + wynotch - Y max --> v
+             Median wnotch + Y Xw2 +                 --> v
+             Hright Y Xw2 +                          --> v
+             Hright Y Xw2 -                          --> v
+             Median wnotch + Y Xw2 -                 --> v
+             Median          Y Xw2 - wynotch + Y min --> v
+             Median wnotch - Y Xw2 -                 --> v
+             Hleft  Y Xw2 -                          --> v v --> Plot
+     v clear Median Y Xw2 - wynotch + Y min          --> v
+             Median Y Xw2 + wynotch - Y max          --> v v --> Plot
+     squares
+     v clear Xmean  Y                                --> v v --> Plot
+   
+     v clear 0 1 outliers    np 1 - { outliers    index Y --> v }for opencircles  v --> Plot
+     v clear 0 1 faroutliers np 1 - { faroutliers index Y --> v }for solidcircles v --> Plot
+
+   } :plot
+
+   { 1 -1 0 setjustify "Hr" plt
+     [
+     [ hgt Description ]
+     ] Xmax Y locate .05 Up .05 Lt plttextblock
+   } :descriptor
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  boxplots (  size id ---  ) :create
+\ --           ( signal i ---  ) :writing
+\ --------------------------------------------------------------
+  "boxplots		( id --- )" --> classes
+{ "boxplots" :classname
+          "" :Identify --> Identify
+             ^create
+           0 :size --> size
+        size :i1
+           0 :i2
+          0. :Xmin
+          0. :Xmax
+          0. :Ymin
+          0. :Ymax
+          0. :Y
+    0 signal :xdata
+         .75 :Xwidth Xwidth 2. / :Xw2
+  "Scalex" scale obj ::Scalex
+  "Scaley" scale obj ::Scaley
+ \ ---------------- Object Plot Parameters --------------------
+\ { Scalex             } setXaxis
+\ { Scaley             } setYaxis
+ [ <Scalex             ] cnvfunction setXaxis
+ [ <Scaley             ] cnvfunction setYaxis
+ { -1 -1 -10 -5        } setGrid
+ { "X"                 } setXname
+ { "Y"                 } setYname
+ { "Box Plot Analysis" } setTitle
+ { plotpixels          } setPlot
+ \ ------------------------------------------------------------
+
+ [ ] :boxList
+\ [ size 1 + { root obj }repeat ] :boxList
+
+  -.1 Scalex,setSqfactor
+
+} pltclass class :boxplots boxplots begin
+
+  0 :i
+
+  { drop "boxplots"                } :classname
+  { "<boxplots: " Identify + ">" + } :printing
+
+  {
+\   boxList clear size 1 + { "box" boxplot obj @view --> boxList }repeat
+\   [ size 1 + { "box" boxplot obj }repeat ] >boxList 
+    1.e20 dup --> Xmin --> Ymin
+   -1.e20 dup --> Xmax --> Ymax
+\   [ <Scalex ] cnvfunction setXaxis
+\   [ <Scaley ] cnvfunction setYaxis
+  } :init
+
+  { --> i --> Y >xdata
+    xdata Y i boxList --> index
+    i i1 lt { i --> i1 }if
+    i i2 gt { i --> i2 }if
+    xdata max   dup Xmax gt { --> Xmax }{drop}ifelse
+    xdata min   dup Xmin lt { --> Xmin }{drop}ifelse
+    Y Xw2 + dup Ymax gt { --> Ymax }{drop}ifelse      
+    Y Xw2 - dup Ymin lt { --> Ymin }{drop}ifelse      
+  } :writing
+
+  { --> i $setDescription i boxList --> index } :setDescriptor
+
+  { Xmin Xmax --> Scalex
+    Ymin Ymax --> Scaley
+    i1 1 i2 { $plot swap boxList --> index }for 
+  } :plot
+
+  { i1 1 i2 { $descriptor swap boxList --> index }for } :descriptors
+
+  { 0 1 size { over $setSubplot            rot boxList --> index }for  } :setSubplot 
+  { 0 1 size { over $setWidth              rot boxList --> index }for  } :setWidth 
+  { 0 1 size { over $setHgt                rot boxList --> index }for  } :setHgt 
+  { 0 1 size { over $setDescriptorFunction rot boxList --> index }for  } :setDescriptorFunctions
+  { boxList push } :enterBox
+
+end
+
+
+
+
+

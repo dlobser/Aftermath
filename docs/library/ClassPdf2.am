@@ -1,0 +1,344 @@
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassSpline_mono"   load
+"ClassDistributions" load
+
+"pdf2	(id --- )" --> classes
+{ "pdf2"  :classname
+  ""      :Identify --> Identify
+
+  ^create
+
+  "./kernel.wtp" :KernelFile
+  ""             :Runno
+  "kernel"       :Mname
+
+    0 :order
+   25 :ndist
+  500 :ncalc 
+    0 :ntrim
+
+   .0 :extrapolate
+
+  ncalc "S" Spline_mono obj :S
+
+  ncalc vector :v_cdft
+  ndist vector :kernel
+
+  0 signal :x_normal
+  0 signal :x_pdf
+  0 signal :x_cdf
+  0 signal :x_et
+  0 signal :x_cdft
+  0 vector :ve          \ empirical cdf
+  0 vector :veu         \ empirical cdf - unique x's
+  0 vector :veut        \ empirical cdf - unique and logit transformed
+  0 vector :veutn       \ empirical cdf - unique, transformed, normalized: x,y in (0,1)
+  0 signal :xin
+  0 vector :vxx
+  0 vector :vmean
+  0 vector :vsquare
+
+  0  :nbin
+  0. :rgof
+  0. :Max
+  0. :Min
+  0. :Maxe
+  0. :Mine
+  0. :valPdfMean
+  0. :valPdfSdev
+
+  false :gof?
+  false :pdf?
+  false :cdf?
+  false :empiricalt?
+  false :cdft?
+  false :normal?
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                          setXaxis  8 Scalex,setLin
+  <linyaxis                          setYaxis  8 Scaley,setLin
+  <linlingrid                        setGrid
+  { "z"                            } setXname
+  { "P(z)"                         } setYname
+  { "Probability Density Function" } setTitle
+  { plotnorm                       } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :pdf2 pdf2 begin
+
+\---------------------------------------------
+\- Class variables
+\---------------------------------------------
+
+  0  :i
+  0  :j
+  0  :k
+  0. :xo
+  0. :x1
+  0. :x2
+  0. :x3
+  0. :y1
+  0. :y2
+  0. :y3
+  0. :xd
+  0. :r
+  0. :rx
+  0. :length
+  0. :del
+
+  0 vector :distance
+
+  0. :xx0
+  0. :xx1
+  0. :yy0
+  0. :yy1
+
+\---------------------------------------------
+\- Intrinsic functions
+\---------------------------------------------
+
+  { 0.    --> rgof
+    false --> gof?
+    false --> pdf?
+    false --> cdf?
+    false --> empiricalt?
+    false --> cdft?
+    false --> normal?
+
+    xin  clear
+    ve   clear
+    veu  clear
+    veut clear
+
+    0. -->> Max -->> Min -->> Maxe --> Mine
+
+  } :Clear
+
+  {Clear} :clear
+
+  {
+    Clear
+    dup string?{ read_kernel }{
+       dup np xin  --> mp -->> xin sort 
+       xin np ve   --> mp
+       xin np veu  --> mp
+       xin np veut --> mp
+       xin np vxx  --> mp
+
+\      2 xin np 4  - xin xin truncate
+       ntrim 0 gt{ ntrim xin np ntrim 2 * - xin xin truncate }if
+
+       xin max -->> Max .0 + --> Maxe
+       xin min -->> Min .0 - --> Mine
+
+       1. xin np cnvr / dup xin --> dt 2. / xin --> t1 xin -->> ve swapxy
+       ve -->> veu cdf_unique
+       {logitinv} veu -->> veut functiony
+       build_kernel
+       kernel -->> S --> v_cdft
+
+    }ifelse
+\ "" view
+
+  } :writing
+
+\ { cdf } :reading
+
+  { "<pdf2:" Identify + ">" + } :printing
+
+\---------------------------------------------
+\- Calculate Kernel
+\---------------------------------------------
+
+  { veutn np distance --> mp veutn --> distance
+    distance accum_length= swapxy
+  } :calc_length
+
+  { veutn min -1. * veutn + veutn swapxy 
+    veutn min -1. * veutn + veutn swapxy
+    1. veutn max  / veutn * veutn swapxy
+    1. veutn max  / veutn * veutn swapxy
+  } :normalize_veutn
+    
+  { kernel clear
+    veut np veutn --> mp veut --> veutn
+    normalize_veutn calc_length
+
+    distance np 1 - distance index ! --> length
+    length ndist 1 - cnvr / --> del
+    0 1 ndist 1 - { --> i
+       i cnvr del * distance lookup nint --> j
+       j veut index --> kernel
+    }for
+    kernel cdf_unique
+  } :build_kernel
+
+\---------------------------------------------
+\- Kernel database
+\---------------------------------------------
+
+  { --> Runno KernelFile Runno Mname kernel wtape } :save_kernel
+
+  { --> Runno KernelFile Runno Mname kernel rtape
+    Clear
+    kernel xmin -->> Min .1 - --> Mine
+    kernel xmax -->> Max .1 + --> Maxe
+    kernel -->> S --> v_cdft
+  } :read_kernel
+
+  { --> KernelFile  } :setKernelFile
+  { --> extrapolate } :setExtrapolate
+
+  { dup np kernel --> mp --> kernel Clear
+    kernel xmin -->> Min extrapolate - --> Mine
+    kernel xmax -->> Max extrapolate + --> Maxe
+    kernel -->> S --> v_cdft
+  } :setKernel
+
+\---------------------------------------------
+\- Public functions
+\---------------------------------------------
+
+  { --> ntrim } :setNtrim
+
+  { --> ndist
+    ndist kernel  --> mp
+    kernel clear
+  } :setNdist
+
+  { --> ncalc
+    ncalc S,setN
+    ncalc v_cdft     --> mp
+  } :setNcalc
+
+  { ve   } :empirical
+  { veu  } :empirical_unique
+  { veut } :empiricalt
+
+  { pdf?        not{calc_pdf                  }if x_pdf    } :pdf
+  { cdf?        not{calc_cdf                  }if x_cdf    } :cdf
+  { cdft?       not{calc_cdf_transformed      }if x_cdft   } :cdft
+\ { empiricalt? not{calc_empirical_transformed}if x_et     } :empiricalt
+  { normal?     not{calc_normal               }if x_normal } :normal
+
+  { ncalc vmean --> mp
+    pdf --> vmean
+    { over * } vmean functionxy
+    vmean area --> valPdfMean
+    valPdfMean
+  } :PdfMean
+
+  { ncalc vsquare --> mp
+    pdf --> vsquare
+    { over dup * * } vsquare functionxy
+    vsquare area PdfMean dup * - sqrt --> valPdfSdev
+    valPdfSdev
+  } :PdfSdev 
+
+\---------------------------------------------
+\- Private functions
+\---------------------------------------------
+
+  { 1. swap / 1. - ln -1. *  } :logitinv
+  { -1. * exp 1. + 1. swap / } :logit
+
+  { pdf lookup } :f
+
+  { --> rx
+    rx .0001 + x_cdft lookup logit
+    rx .0001 - x_cdft lookup logit - .0002 / } ::f
+
+  { logitinv v_cdft swapxy= lookup v_cdft swapxy } :Fi
+  { v_cdft lookup logit                          } :F
+
+  { ve swapxy= lookup ve swapxy } :Fi_empirical
+  { ve         lookup           } :F_empirical
+
+  { veu swapxy= lookup veu swapxy } :Fi_empirical_unique
+  { veu         lookup            } :F_empirical_unique
+
+\---------------------------------------------
+\- Chi square goodness-of-fit
+\---------------------------------------------
+
+  0. :count
+  0. :ecount
+  0. :sum
+  0. :obs
+
+  { xin np 5 / 20 min --> nbin
+    1. xin --> t1
+    1. xin --> dt
+    xin -->> vxx swapxy
+    0. --> count
+    0. --> sum
+    xin np cnvr nbin cnvr / --> ecount
+    1 1 nbin 1 - { --> i
+
+       i cnvr nbin cnvr / Fi vxx lookup --> obs
+       obs count - 
+       ecount - dup * ecount / sum + --> sum
+       obs --> count
+
+    }for
+
+    nbin 5 - --> chi
+
+    1. sum chi,F - --> rgof
+    true --> gof?
+
+  } :calc_gof
+
+  { gof? {rgof}{calc_gof rgof}ifelse } :gof
+
+\---------------------------------------------
+\- Calculate distribution functions
+\---------------------------------------------
+
+  { ncalc x_cdf --> mp
+    Maxe Mine - ncalc 1 - cnvr /
+    Mine
+    ncalc 
+    x_cdf init
+    <F x_cdf functionx
+    true --> cdf?
+  } :calc_cdf
+
+  { cdft? not{calc_cdf_transformed }if
+    ncalc x_pdf --> mp
+    Maxe Mine - ncalc 1 - cnvr /
+    Mine
+    ncalc 
+    x_pdf init
+    <f x_pdf functionx
+    true --> pdf?
+  } :calc_pdf
+
+  { ncalc x_et --> mp
+    Max Min - ncalc 1 - cnvr /
+    Min ncalc x_et init
+    { veut lookup } x_et functionx
+    true --> empiricalt?
+  } :calc_empirical_transformed
+
+  { ncalc x_cdft --> mp
+    Maxe Mine - ncalc 1 - cnvr /
+    Mine
+    ncalc 
+    x_cdft init
+    { v_cdft lookup } x_cdft functionx
+    true --> cdft?
+  } :calc_cdf_transformed
+
+  { pdf? not{calc_pdf }if
+    ncalc x_normal --> mp
+    x_pdf --> x_normal
+    xin mean N,setMu
+    xin sdev N,setSigma
+    { N,f } x_normal functionx
+    true --> normal?
+  } :calc_normal
+
+end
+

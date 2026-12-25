@@ -1,0 +1,225 @@
+{
+  \===========
+     Private
+  \===========
+
+  "" :identity => identity
+
+  "" :SGtime
+  0. :r1
+  0. :r2
+  0. :rt
+
+  0  :year
+  0  :month
+  0  :day
+  0  :dow
+  0  :hours
+  0  :minutes
+  0  :seconds
+
+  0. :jdnref
+  0  :iJtime
+  0. :fJtime
+  0. :ryear
+  0. :rhours
+  0. :rminutes
+
+  true :neg?    \ negative is BC (before Christ)
+
+  \===========
+     Public
+  \===========
+
+  2415020.5 :RefTime [ 'Reference time. Julian time will be resolved as the'
+                       'number of days since this reference time. Set this to zero'
+                       'to get the actual Julian time.' ''
+                       'This is initially set to 20000101.0, i.e. start of 2000.'   ] Doc
+
+  0. :Gtime          [ 'Date and time in the Gregorian calendar encoded in a'
+                       'real number.
+                       ''
+                       'Example: 20151205.153000 where'
+                       '   Year    = 2015'
+                       '   Month   =   12 (December)'
+                       '   Day     =   05'
+                       '   Hours   =   15 (or three in the afternoon)'
+                       '   Minutes =   30'
+                       '   Seconds =   00 '                                    ] Doc
+  0. :Jtime          [ 'Julian time with a fractional part for time of day.'
+                       'A fractional part of 0.0 corresponds to 12 noon.' ''
+                       'Example: Gtime of 20151205.153000 corresponds to'
+                       '         a Julian date of 2457362.145833.'             ] Doc
+  "" :Date           [ 'A string representation of the Gregorian date.'
+                       'Example:  5Dec2015'                                    ] Doc
+  "" :DOW            [ 'Day of the week. Example: "Tue"'                       ] Doc
+  "" :MonthDay       [ 'Month and day. Example: "12/5"'                        ] Doc
+  "" :MonthDayYear   [ 'Month, day, and year. Example: "12/5/15"'              ] Doc
+
+} root class :Julian Julian begin
+
+\-----------------------------------------
+Private \- Class Variables
+\-----------------------------------------
+
+[ ""
+  "Jan" "Feb" "Mar" "Apr" "May" "Jun"
+  "Jul" "Aug" "Sep" "Oct" "Nov" "Dec"       ] :Months
+
+[ "Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat" ] :DOWs
+
+0  :i
+0  :a
+0  :m
+0  :y
+
+0  :iL
+0  :iN
+0  :iI
+0  :iJ
+0  :iK
+
+[ ] :Ltime
+
+\-----------------------------------------
+Private \- Intrinsic functions
+\-----------------------------------------
+
+{ "<Calendar:" identity + ">" + } :printing
+
+{
+  cnvr @ 10000000. gt{ calcJulian    }
+                     { calcGregorian }ifelse
+  Gtime calc_dow
+  calcDate
+} :writing
+
+{ Jtime } :reading
+
+\-----------------------------------------
+Public \- functions
+\-----------------------------------------
+
+{ "help" Tdummy,Help } :help
+
+ [ 'Convert times between the Gregorian and Julian calendars.'
+   'Why? Time differences can be easily calculated when the'
+   'time is represented in the Julian calendar by simply taking'
+   'differences of real numbers.' ''
+   'Example with two Julian objects T1 and T2:' ''
+   '   "ClassJulian" load'  ''
+   '   "T1" Julian obj :T1'
+   '   "T2" Julian obj :T2' ''
+   '   20171207.12   => T1 \ 12:00 Noon yesterday'
+   '   20171208.1530 => T2 \  3:30 pm today'  ''
+   '   T1 returns 2458095.000000'
+   '   T2 returns 2458096.145833'             ''
+   '   The difference T2 - T1 is 1.145833 days.'
+   '   Multiply by 86400 to get 99000 seconds. Or,'
+   '   multiply by 24 to get 27.5 hours. Or,'
+   '   multiply by 1440 to get 1650 minutes.'
+ ] Doc 
+
+{ [ time " " parse ] >Ltime
+  Ltime(4)
+  Ltime(1) Months findindex cnvs "0" 2 strjustify +
+  Ltime(2)                  cnvs "0" 2 strjustify +
+  "."              +
+  0 1 Ltime(3) cut +
+  3 4 Ltime(3) cut +
+  6 7 Ltime(3) cut + 
+  writing
+} :Now
+
+[ 'Set the Julian object to have the current time.' ] Doc
+
+{ 0. => RefTime calcJulian Jtime => RefTime } :setRefTime
+
+[ 'Set the reference time. Julian time will be resolved as the'
+  'number of days since this reference time.' ''
+  'Example:' ''
+  '     20000101.0 T,setRefTime' ''
+  '     Julian times will then be resolved as the number
+  '     of days since the start of the year 2000.'       ] Doc
+
+\-----------------------------------------
+Private \- functions
+\-----------------------------------------
+
+{
+  day cnvs month Months index + year cnvs +             => Date
+  month cnvs "/" + day cnvs +                           => MonthDay
+  month cnvs "/" + day cnvs + "/" + 2 3 year cnvs cut + => MonthDayYear
+} :calcDate
+
+{ splitSGtime
+
+  14 month - 12 /    => a
+  year a -           => y
+  month a 12 * + 2 - => m
+
+  day y +
+      y   4 / +
+      y 100 / -
+      y 400 / +
+      m 31 * 12 / +
+  7 mod     => dow
+  DOWs(dow) => DOW
+} :calc_dow
+
+{ @ real?{ =>> Gtime 6 fix cnvs "0" 15 strjustify => SGtime }if
+  SGtime cnvr 0.0 lt => neg?
+  SGtime cnvr abs 6 fix cnvs "0" 15 strjustify => SGtime
+
+   0  3 SGtime cut cnvi => year
+   4  5 SGtime cut cnvi => month
+   6  7 SGtime cut cnvi => day
+   9 10 SGtime cut cnvi => hours
+  11 12 SGtime cut cnvi => minutes
+  13 14 SGtime cut cnvi => seconds
+} :splitSGtime
+
+{ splitSGtime
+  day     32075 -
+  year     4800 + month 14 - 12 / +             1461 *  4 / +
+  month       2 - month 14 - 12 / 12 * -         367 * 12 / +
+  year     4900 + month 14 - 12 / + 100 /          3 *  4 / - cnvr
+
+  hours    3600 * 
+  minutes    60 * +
+  seconds         + cnvr 86400. / .5 - + RefTime - => Jtime
+} :calcJulian
+
+{ cnvr => Jtime
+
+  Jtime RefTime + 0.5 + @ cnvi => iJtime 1. mod => fJtime
+  iJtime 68569 +           => iL
+  iL 4 * 146097 /          => iN
+  iL 146097 iN * 3 + 4 / - => iL
+  iL 1 + 4000 * 1461001 /  => iI
+  iL 1461 iI * 4 / - 31 +  => iL
+  iL 80 * 2447 /           => iJ
+  iL iJ 2447 * 80 / -      => iK
+  iJ 11 /                  => iL
+  iJ 2 + 12 iL * -         => iJ
+  iN 49 - 100 * iI + iL +  => iI
+  iI                       => year
+  iJ                       => month
+  iK                       => day
+
+  fJtime 86400. *            3600. /         cnvi => hours
+  fJtime 86400. * hours cnvr 3600. * - 60. / cnvi => minutes
+  fJtime 86400. *              60. mod       nint => seconds
+
+  year    cnvr 1.e+4 *
+  month   cnvr 1.e+2 * +
+  day     cnvr 1.e+0 * +
+  hours   cnvr 1.e-2 * +
+  minutes cnvr 1.e-4 * +
+  seconds cnvr 1.e-6 * + => Gtime
+
+} :calcGregorian
+
+end
+
+"Tdummy" Julian obj :Tdummy

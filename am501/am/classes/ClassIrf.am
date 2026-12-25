@@ -1,0 +1,119 @@
+
+{ "" :Identify --> Identify
+
+  1. :Dt
+  1. :Df
+  0. :fc
+  0  :n
+  0  :ncut
+
+  0 signal :xirf
+
+} root class :irf irf begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0  :ic
+
+0 signal :xtf
+0 signal :y
+0 signal :z
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<irf:" Identify + ">" + } :printing
+{ xirf                     } :reading
+
+{ --> fc 15 min pow2 --> n
+
+  n --> xtf,mp
+  n --> y,mp
+  n --> z,mp
+  n --> xirf,mp
+
+  Dt 0. n 1 + z init 1. z += fft
+
+  z,dt --> Df
+
+  z -->> xtf real 0. xtf * 1. xtf +
+  z -->> y real 0. y *
+
+  fc Df / nint --> ic
+
+  .5 --> xtf[ ic ] 
+
+  ic 1 + xtf,np xtf subset 0. xtf * xtf reset
+
+  xtf y z complex
+
+  z ifft
+
+  0 z,np 2 / z y    truncate
+  z,np 2 / @ z xirf truncate
+  xirf y append
+  xirf,t1 -1. * --> xirf,t1
+  1. xirf,np cnvr / xirf *
+
+  1 xirf,np 1 - xirf @truncate
+
+  xirf,np 2 / --> ncut
+
+} :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> Dt } :setDt
+{ xtf    } :tf
+{ xirf   } :irf
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+{ '--------------------------------------------------------------------------' message
+  '- '                                                                         message
+  '- ClassIrf'                                                                 message
+  '-'                                                                          message
+  '-   Calculate the impulse response function for an FIR filter. This is the' message
+  '-   same filter that is implemented by ClassFilter. The impulse response'   message
+  '-   function is the vector of filter coefficients "b" in the following'     message
+  '-   equation:'                                                              message
+  '- '                                                                         message
+  '-       y(i) = b(0)*x(i-0) + b(1)*x(i-1) + b(2)*x(i-2) + . . .'             message
+  '- '                                                                         message
+  '-   The impulse response function can then be applied to a signal with the' message
+  '-   command "convolve". This class will also provide the corresponding'     message
+  '-   transfer function.'                                                     message
+  '--------------------------------------------------------------------------' message
+  '-'                                                                          message
+  '- Creating:  "xb" irf obj :xb'                                              message
+  '-'                                                                          message
+  '- Writing: nu fc --> xb  \ set the filter cutoff (fc) and filter'           message
+  '-                        \ size (2^nu)'                                     message
+  '-'                                                                          message
+  '- Reading:           xb  \ returns the impulse response function'           message
+  '-'                                                                          message
+  '--------------------------------------------------------------------------' message
+  '- Other functions:'                                                         message
+  '-'                                                                          message
+  '- .01 xb,setDt   \ set the delta-t (1/sampling rate)'                       message
+  '-     xb,tf      \ return the transfer function'                            message
+  '-     xb,irf     \ return the impulse response function'                    message
+  '-                \ (same as reading)'                                       message
+  '-'                                                                          message
+  '--------------------------------------------------------------------------' message
+} :help
+
+\------------------------------------------
+end
+

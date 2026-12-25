@@ -1,0 +1,72 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  autofft ( navg size ---        ) :create
+\ --          (           --- signal ) :reading
+\ --          (    signal ---        ) :writing
+\ --          (  "window" ---        ) :setWindow
+\ --          (  freq_low ---        ) :setFlow
+\ --          ( freq_high ---        ) :setFhigh
+\ --          (      navg ---        ) :setNavg
+\ --------------------------------------------------------------
+"autofft		( navg size id --- )" --> classes
+{ "autofft"   :classname
+              :Identify
+              ^create
+  0           :size   --> size
+  0           :navg   --> navg
+  windowname lower :window
+  1 signal    :x 
+  size signal :gxx 
+  0.          :f1
+  0.          :f2
+  0.          :rms
+  0           :Pad  
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                         setXaxis  4 Scalex,setLog
+  <logyaxis                         setYaxis -6 Scaley,setLog
+  <logloggrid                       setGrid
+  { "Frequency (hz)"              } setXname
+  { "g**2/hz"                     } setYname
+  { "Auto Power Spectral Density" } setTitle
+  { plotnorm                      } setPlot
+  \ ------------------------------------------------------------
+}
+pltclass class :autofft
+
+autofft begin
+
+   { "<autofft: " Identify + ">" + } :printing
+   { drop "autofft" } :classname
+
+   { lower --> window } :setWindow
+   { cnvr --> f1      } :setFlow
+   { cnvr --> f2      } :setFhigh
+   { cnvi --> navg    } :setNavg
+   { 1    --> Pad     } :setPad
+   { 0    --> Pad     } :setNopad
+   { rms              } :overall
+
+   { navg cnvs + "  " + 
+     size cnvs +        } :showparams
+
+   { gxx } :reading
+
+   { x np navg / ceiling2 
+     Pad 0 gt { 2 * } if dup
+     xbuffer --> mp
+     gxx     --> mp
+   } :buildxbuffer
+
+   { >x 
+     buildxbuffer
+     window interpret 
+     Pad navg x xbuffer gxx afft
+\    f1 f2 ne { f1 f2 rot dup          truncate } if
+     windowfactor swap * !
+\    psdrms --> rms 
+   } :writing
+
+end

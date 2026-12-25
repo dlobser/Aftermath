@@ -1,0 +1,158 @@
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ npause pause } :Pause
+
+{ 'set title "'  Title + '"' + --> gfp } :applyTitle
+{ 'set xlabel "' Xname + '"' + --> gfp } :applyXname
+{ 'set ylabel "' Yname + '"' + --> gfp } :applyYname
+
+{ "quit" --> gfp } :g_close
+
+{ Shome ".aftermath_gplot_dat/" +               } :EventFileDirectory
+{ EventFileDirectory Identify + "_events.dat" + } :EventFileName
+
+{ ry - @* swap rx - @* + sqrt } :dist
+
+{ false -->> box? --> box1? 0. -->> rx1 -->> ry1 -->> rx2 --> ry2 } :clearBox
+{ false -->> iflist --> ifvector } :clearFlags
+{ clearFlags true --> iflist     } :set_list
+{ clearFlags true --> ifvector   } :set_vector
+
+{ EventFileDirectory Identify + "_" + "gvec" + icurve cnvs + ".dat" + } :GplotName
+{ '"' GplotName + '"' +                                               } :GplotName_q
+
+{ "plot "   } :Splot
+{ "replot " } :Sreplot
+{           } :Sfunc
+
+{ "makePlot:in" 3 Bug
+     -->> icurve writeData
+     'set grid lt 1 lc rgb "#D0D0D0"' --> gfp
+     npts 1 gt{
+        applyTitle
+        applyXname
+        applyYname
+        binary?{  Sfunc GplotName_q           + 
+                  ' binary with '             +
+                  1 LineTypes[ icurve ] index +
+                  ' ls '                      +
+                  icurve 1 + cnvs             +
+                  ' title "'                  +
+                  data_names[ icurve ]        +
+                  '"'                         + --> gfp
+               }{ Sfunc GplotName_q           +
+                  '        with '             +
+                  1 LineTypes[ icurve ] index +
+                  ' ls '                      +
+                  icurve 1 + cnvs             +
+                  ' title "'                  +
+                  data_names[ icurve ]        +
+                  '"'                         + --> gfp
+               }ifelse
+        <Sreplot >Sfunc
+     }if
+  "makePlot:out" 3 Bug
+} :makePlot
+
+{ @ np @ --> vdat,mp --> vd,mp -->> vdat --> vd
+\ data_vectorst{ clear }forall
+  set_vector
+} :enterVS
+
+{ np maxpix gt{ maxpix }{ 0 }ifelse } :Maxpix
+
+{ @ np --> npts } :getn
+
+{ --> icurve
+  iflist{   data_vectorst[ icurve ] Maxpix GplotName data_vectorst[ icurve ] getn Gnuwrite }if
+  ifvector{ vd                      Maxpix GplotName vd                      getn Gnuwrite }if
+} :writeData
+
+{ >v0 --> DataName --> npix
+  binary?
+  { npix DataName v0 gnuwrite }
+  { npix 0 gt{
+       npix 2 * --> vp,mp
+       npix v0 vp pack
+       DataName file?{ "rm " DataName + system }if
+       7 sci DataName vp awrite
+    }{
+       DataName file?{ "rm " DataName + system }if
+       7 sci DataName v0 awrite
+    }ifelse
+  }ifelse
+} :Gnuwrite
+
+{ gfp read
+  { ioerror not }
+  { view gfp read }while
+} :goutput
+
+{ Pause autoupdate?{ Update }if } :AutoUpdate
+
+{ Sx,clear Sy,clear
+  0 1 ncurves 1 - { --> icurve data_vectorst[ icurve ] >v0 v0 xmin v0 xmax --> Sx v0 --> Sy }for
+  Sx --> rsxm --> rsxd --> rsxo rsxm rsxo - --> rsxr
+  Sy --> rsym --> rsyd --> rsyo rsym rsyo - --> rsyr
+  false Xaxis @real?{ --> rsxm --> rsxd --> rsxo }if !
+  false Yaxis @real?{ --> rsym --> rsyd --> rsyo }if!
+} :setDataScale
+
+{ Sx,clear Sy,clear
+  rx1 rx2 --> Sx
+  ry1 ry2 --> Sy
+  Sx --> rsxm --> rsxd --> rsxo rsxm rsxo - --> rsxr
+  Sy --> rsym --> rsyd --> rsyo rsym rsyo - --> rsyr
+} :setBoxScale
+
+{ <Splot >Sfunc
+
+  rsxd 0.0 eq{ "set logscale x" --> gfp }{
+     'set xrange [' rsxo cnvs + ":" + rsxm cnvs + "]" + --> gfp
+     'set xtics ' rsxd cnvs +                           --> gfp
+  }ifelse
+
+  rsyd 0.0 eq{ "set logscale y" --> gfp }{
+     'set yrange [' rsyo cnvs + ":" + rsym cnvs + "]" + --> gfp
+     'set ytics ' rsyd cnvs +                           --> gfp
+  }ifelse
+
+  g_writeLineTypes
+
+  box?{
+     rx1 rsxo max
+     rx2 rsxm min + 2. / --> rsx2
+     ry1 rsyo max
+     ry2 rsym min + 2. / --> rsy2
+
+     vbox clear
+     rx1  ry1  --> vbox
+     rsx2 ry1  --> vbox
+     rx2  ry1  --> vbox
+     rx2  rsy2 --> vbox
+     rx2  ry2  --> vbox
+     rsx2 ry2  --> vbox
+     rx1  ry2  --> vbox
+     rx1  rsy2 --> vbox
+     rx1  ry1  --> vbox
+     8 vbox enterVS makePlot
+  }if
+
+  0 1 ncurves 1 - { --> icurve icurve data_vectorst[ icurve ] enterVS makePlot }for
+
+} :plotVectors
+
+{ @list?{ @ length --> ncurves }{ 1 --> ncurves }ifelse } :setNcurves
+
+{ @list?{ @ length --> ncurves 0 swap { np max }forall --> nsize }{ 1 --> ncurves np --> nsize }ifelse
+  
+  0 1 ncurves 1 - { --> icurve data_vectorsi[ icurve ] nsize swap --> mp }for
+  0 1 ncurves 1 - { --> icurve data_vectorst[ icurve ] nsize swap --> mp }for
+  nsize --> vdat,mp
+  nsize --> vd,mp
+} :setSizes
+
+{ --> yorigin --> xorigin } :setOrigin
+

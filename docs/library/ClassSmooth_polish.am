@@ -1,0 +1,94 @@
+
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassDistributions" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  smooth ( nfit order id ---        ) :create
+\ --         (               --- signal ) :reading
+\ --         (        signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"smooth 	( id --- )" --> classes
+{ "smooth"  :classname
+  ""        :Identify  --> Identify
+            ^create
+
+  0  :nfit
+  0. :Window
+  0. :polish
+
+  0 signal :sss
+  0 signal :xsmooth
+  0 signal :xxx
+
+  nfit signal :xfit
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "x"                                 } setXname
+  { "y"                                 } setYname
+  { "Median Smoother"                   } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :smooth smooth begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+0 :i
+
+\---------------------------------------------------------------
+\- Intrinsic functions
+\---------------------------------------------------------------
+
+{ "<smooth:" Identify + ">" + } :printing
+
+{ >sss
+
+  sss np xsmooth --> mp xsmooth clear
+  sss np xxx     --> mp sss --> xxx
+
+  Window 0.0 gt{ Window sss dt / nint --> nfit }if
+
+  nfit xfit --> mp
+
+  0 1 xxx np nfit - { --> i
+    i nfit xxx xfit truncate
+    polish 0.0 eq{
+       .5 xfit quantile --> xsmooth
+    }{
+       xfit sort
+       nfit cnvr 1. polish - 2. / * nint
+       nfit cnvr polish * nint xfit xfit truncate= mean --> xsmooth
+    }ifelse
+  }for
+
+  sss dt xsmooth --> dt
+  sss t1 sss dt nfit 2 / cnvr * + xsmooth --> t1
+
+} :writing
+
+{ xsmooth } :reading
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ dup int?{ --> nfit 0. --> Window }
+          { --> Window 0 --> nfit  }ifelse
+} :setWindow
+
+{ --> polish } :setPolish
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ sss t1 sss dt i cnvr * + } :xcoord
+
+end

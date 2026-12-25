@@ -1,0 +1,17 @@
+
+100 signal :x
+6 5 zeroes :A
+
+{randomg +} A function => A
+
+2 A partrow => x
+5 x A copyr
+
+3 A partrow => x
+4 x A copyr
+
+\ A(4,0) .001 + => A(4,0)
+
+  A svd     :V :W :U
+\ A svdnull :V :W :U
+

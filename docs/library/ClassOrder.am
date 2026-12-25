@@ -1,0 +1,111 @@
+\-----------------------------------------------------------------------------
+\- Program Description
+\- 
+\-----------------------------------------------------------------------------
+
+"ClassNormal" load
+
+\-----------------------------------------------------------------------------
+\- Variable declaration
+\-----------------------------------------------------------------------------
+
+{ "" :identity --> identity
+  0. :alpha
+  0. :y
+  0  :J
+  0  :Jsave
+  0  :N
+  0  :i
+  0. :sum
+  0. :Fy
+  0. :yval
+  0. :lo
+  0. :hi
+  0. :av
+  0. :flo
+  0. :fhi
+  0. :fav
+
+  0. :mu
+  1. :sigma
+
+  Normal obj :Norm
+
+  0 signal :vlo
+  0 signal :vhi
+  0 vector :Lo
+  0 vector :Hi
+  0 vector :X
+
+} root class :Order Order begin
+
+  { "<Order:" identity + ">" + } :printing
+  { build_vectors              } :writing
+  { Lo Hi                      } :reading
+
+  { --> mu    rescale     } :setMu
+  { --> sigma rescale     } :setSigma
+  { --> J                 } :setJ
+  { dup np X --> mp --> X } :setX
+
+  { --> N 
+    N Lo  --> mp 
+    N Hi  --> mp 
+    N vlo --> mp 
+    N vhi --> mp } :setN
+
+  { cnvs cnvr } :round
+
+  { --> N --> J --> y 
+    0. --> sum
+    J 1 N{ --> i
+       y Norm,F --> Fy
+       N i combinations cnvr
+       Fy i cnvr ** *
+       1. Fy - N i - cnvr ** *
+       sum + --> sum
+    }for
+    sum
+  } :Fya
+
+  { J N Fya yval -        } :f
+
+  { lo hi + 2. / --> av av f --> fav
+    fav 0. lt
+    { av --> lo fav --> flo }
+    { av --> hi fav --> fhi }ifelse
+  \  flo cnvs 20 justify fhi cnvs 20 justify + view
+  } :next
+
+  { --> yval
+    5. --> hi -5. --> lo
+    lo f --> flo
+    hi f --> fhi
+    { hi lo - round 0. ne }
+    { next                }while
+    hi lo + 2. /
+  } :solve
+
+  { --> alpha
+    N 0 le{
+       "Sample size currently set to zero in class Order." view
+       'Use "setN" to change this value."                  view
+       stop
+    }if
+\   1. 1. alpha - 1. N cnvr / ** - --> alpha
+    vlo clear !
+    vhi clear !
+    J --> Jsave
+    1 1 N{ --> J
+          alpha   solve --> vlo
+       1. alpha - solve --> vhi
+    }for
+    Jsave --> J
+    rescale
+  } :build_vectors
+
+  { X --> Lo mu sigma vlo Lo copyy * + !
+    X --> Hi mu sigma vhi Hi copyy * + ! } :rescale
+
+end
+

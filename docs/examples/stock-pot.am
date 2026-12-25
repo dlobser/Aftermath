@@ -1,0 +1,56 @@
+\ title: Cooling the stock
+\ tag: Cooking
+\ blurb: Fit Newton's law of cooling to a pot of stock with a straight-line regression, then ask when it is safe to put away.
+\
+\ A pot of chicken stock comes off the stove and sits on the counter.
+\ A probe thermometer logs it once a minute for an hour.
+\ (The readings are synthetic: an exponential decay plus thermometer noise.)
+
+"ClassPlots" load
+2718 --> randomseed
+
+21. :room                    \ kitchen temperature, C
+61 signal :stock             \ one reading a minute
+61 vector :logs              \ (x,y) pairs: the regression wants a vector
+61 signal :fit
+10 omatrix :coef
+
+\ ---- the "measurements", with time counted in minutes
+1. 0. 61 stock init
+{ -55. / exp 74. * room + randomg 0.35 * + } stock functionx
+
+\ ---- Newton's law: T - room = A exp(-t/tau), so ln(T - room) is a line
+stock --> logs
+{ room - ln } logs functiony
+1 logs coef regression         \ a first-order fit: intercept and slope
+
+0 0 coef index :intercept
+1 0 coef index :slope
+-1. slope / :tau
+
+1 fix
+"Time constant:      " tau cnvs + " minutes" + view
+"Starting excess:    " intercept exp cnvs + " C above the room" + view
+
+\ ---- the fitted curve, and the answer to the cook's question
+1. 0. 61 fit init
+{ slope * intercept + exp room + } fit functionx
+
+5. :safe                      \ refrigerator-safe margin above room temperature
+safe ln intercept - slope / :twait
+"Within 5 C of the room after " twait cnvs + " minutes" + view
+
+plotL11 subplot obj :plot1
+{ "Minutes since it came off the heat" } plot1,setXname
+{ "Temperature (C)"                    } plot1,setYname
+{ "Cooling the stock"                  } plot1,setTitle
+
+61 vector :points            \ the readings as dots
+stock --> points
+
+"stock" StartPlot
+   solidcircles color_copper   points --> plot1
+   thickline    color_burgundy fit    --> plot1
+   closeplot
+FinishPlot
+FinishPlots

@@ -1,0 +1,134 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+{ dup ^create --> identify
+
+  0. :fc --> fc
+  0. :lambda
+  0. :sr
+  0  :n
+  0. :Dt
+  0. :ta
+  0. :tb
+
+  0. :Ta
+  0. :Tb
+
+  0 signal :xin
+  0 vector :vin
+  0 vector :v1
+
+  0 signal :x
+  0 signal :g
+  0 signal :result
+  0 vector :v
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  8 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time (seconds)"        } setXname
+  { "Acceleration (g's)"    } setYname
+  { "Filtered Time History" } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :sfilter sfilter begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+{ "SplineFilter class" message } :help
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<sfilter:" identify + ">" + } :printing
+
+{ fc 0. eq{ Ispline }{ Sspline }ifelse
+  Dt 0. gt{ Resample }if
+} :writing
+
+{ Dt 0. gt{ x }{ v }ifelse } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> fc } :setFc
+{ --> Dt } :setDt
+{ --> ta } :setTa
+{ --> tb } :setTb
+
+{ 0. -->> Dt -->> ta --> tb } :clear
+
+{ ta tb ne{
+    v xmin ta max --> Ta
+    v xmax tb min --> Tb
+  }{
+    v xmin --> Ta
+    v xmax --> Tb
+  }ifelse
+  Dt Ta Tb Ta - Dt / nint dup x --> mp x init
+  x np v1 --> mp
+  x --> v1
+  v1 g v ssplintxv
+  v1 --> x
+} :Resample
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ 1. xin dt / --> sr
+  sr fc 2. * pi * @* @* / --> lambda } :getLambda
+
+{ vin xmax vin xmin - vin np 1 - cnvr / 1. swap / --> sr
+  sr fc 2. * pi * @* @* / --> lambda } :getLambda_v
+
+{ dup signal?
+  { >xin
+    getLambda
+    xin np --> n
+    n v --> mp
+    n g --> mp
+    xin --> v
+    lambda g v sspline
+  }{
+    >vin
+    getLambda_v
+    vin np --> n
+    n v --> mp
+    n g --> mp
+    vin --> v
+    lambda g v sspline
+  }ifelse
+} :Sspline \ Smoothing spline
+
+{ dup signal?
+  { >xin
+    .0 --> lambda
+    xin np --> n
+    n v --> mp
+    n g --> mp
+    xin --> v
+    lambda g v sspline
+  }{
+    >vin
+    .0 --> lambda
+    vin np --> n
+    n v --> mp
+    n g --> mp
+    vin --> v
+    lambda g v sspline
+  }ifelse
+} :Ispline \ Interpolating spline
+
+\------------------------------------------
+end
+

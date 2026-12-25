@@ -1,0 +1,323 @@
+\-----------------------------------------------------------------------------
+\-  Directive Class Definition
+\-----------------------------------------------------------------------------
+
+
+{ }   :footer
+""    :LastDirective
+false :Continuation?
+
+{ ""    :Identify     --> Identify
+  true  :Leading?     --> Leading?
+  false :Bullet?      --> Bullet?
+ "\267" :BulletChar   --> BulletChar
+  ""    :font         --> font
+  0     :level        --> level
+  0.    :spacing cnvr --> spacing
+  0.    :height  cnvr --> height
+  0.    :yloc         --> yloc
+  0.    :xloc         --> xloc
+  { }   :ChangeCase    >ChangeCase
+} root class :Directive
+Directive begin
+
+  { "<Directive: " Identify + ">" + } :printing
+
+  [
+  [ { 1 eq GlobalLevel 0 eq and } { s } ]
+  [ { GlobalLevel gt } { s 2. / } ]
+  [ { GlobalLevel eq } { s 2. / } ]
+  [ { GlobalLevel lt } { s      } ]
+  ] :LevelSpacing
+
+  { height  --> h
+    spacing --> s
+    font    --> f
+    down
+    Leading? { leading } if
+    ChangeCase
+    xloc   --> x
+    yloc 0. gt { yloc --> y } if
+    Font swap + ")" + X + Y + 
+    Bullet? Continuation? not and
+    { "(" + BulletChar cnvs + ") setbullet Bullet T" + }
+    {                                           " T" + } ifelse
+    out 
+    Identify --> LastDirective
+    false    --> Continuation?
+  } :reading
+
+  { level 0 ne
+    { level LevelSpacing case
+      Continuation? { drop 0. } if
+      h + -72. / y + --> y 
+      level --> GlobalLevel
+    } if
+  } :down
+
+\ [ [ "H"  { "H"  --> font } ]
+\   [ "HB" { "HB" --> font } ]
+\   [ "C"  { "C"  --> font } ]
+\   [ "CB" { "CB" --> font } ]
+\   [ "R"  { "R"  --> font } ]
+\   [ "RB" { "RB" --> font } ]
+\   [ true {               } ] ] :FontList
+
+  [ [ "Ar" { "Ar" --> font } ]
+    [ "AR" { "AR" --> font } ]
+    [ "Ai" { "Ai" --> font } ]
+    [ "AI" { "AI" --> font } ]
+
+    [ "Br" { "Br" --> font } ]
+    [ "BR" { "BR" --> font } ]
+    [ "Bi" { "Bi" --> font } ]
+    [ "BI" { "BI" --> font } ]
+
+    [ "Cr" { "Cr" --> font } ]
+    [ "CR" { "CR" --> font } ]
+    [ "Ci" { "Ci" --> font } ]
+    [ "CI" { "CI" --> font } ]
+
+    [ "Hr" { "Hr" --> font } ]
+    [ "HR" { "HR" --> font } ]
+    [ "Hi" { "Hi" --> font } ]
+    [ "HI" { "HI" --> font } ]
+
+    [ "hr" { "hr" --> font } ]
+    [ "hR" { "hR" --> font } ]
+    [ "hi" { "hi" --> font } ]
+    [ "hI" { "hI" --> font } ]
+
+    [ "Nr" { "Nr" --> font } ]
+    [ "NR" { "NR" --> font } ]
+    [ "Ni" { "Ni" --> font } ]
+    [ "NI" { "NI" --> font } ]
+
+    [ "Pr" { "Pr" --> font } ]
+    [ "PR" { "PR" --> font } ]
+    [ "Pi" { "Pi" --> font } ]
+    [ "PI" { "PI" --> font } ]
+
+    [ "Sr" { "Sr" --> font } ]
+
+    [ "Tr" { "Tr" --> font } ]
+    [ "TR" { "TR" --> font } ]
+    [ "Ti" { "Ti" --> font } ]
+    [ "TI" { "TI" --> font } ]
+
+    [ "Zr" { "Zr" --> font } ]
+    [ "zr" { "zr" --> font } ]
+    [ true {               } ] ] :FontList
+
+  { cnvr --> height       } :setHeight
+  { FontList case         } :setFont
+  { { upper } >ChangeCase } :setUpper
+  { {       } >ChangeCase } :setLower
+
+  {      --> Leading?
+         --> Bullet?
+         --> BulletChar
+         --> font
+         --> level
+    cnvr --> spacing
+    cnvr --> height
+         --> yloc
+         --> xloc
+           >ChangeCase
+  } :setAll
+
+end
+
+\ upper   ind  y    F  S  L  F   bull  lead  
+
+{ ""    :Path
+  true  :Logo?
+  true  :Pagenumbers?
+  true  :Pagetotal?
+  0.50  :Indent
+
+  { upper } 1.25 7.10 20 20 0 "HR" "\267" false true  "T"  Directive obj :T
+  { upper } 1.25 0.0  18 18 1 "HR" "\267" false true  "A"  Directive obj :A
+  { upper } 1.75 0.0  16 14 2 "Hr" "\267" false true  "B"  Directive obj :B
+  {       } 2.25 0.0  16 10 3 "Hr" "\267" false true  "C"  Directive obj :C
+  {       } 2.75 0.0  14  6 4 "Hr" "\267" false true  "D"  Directive obj :D
+  {       } 3.25 0.0  12  2 5 "Hr" "\267" false true  "E"  Directive obj :E
+
+  { upper } 1.25 0.0  18 18 1 "HR" "\267" true  true  "AB" Directive obj :AB
+  { upper } 1.75 0.0  16 14 2 "Hr" "\267" true  true  "BB" Directive obj :BB
+  {       } 2.25 0.0  16 10 3 "Hr" "\267" true  true  "CB" Directive obj :CB
+  {       } 2.75 0.0  14  6 4 "Hr" "\267" true  true  "DB" Directive obj :DB
+  {       } 3.25 0.0  12  2 5 "Hr" "\267" true  true  "EB" Directive obj :EB
+
+  {       } 1.25 0.0  18  0 1 "Cr" "\267" false false "XA" Directive obj :XA
+  {       } 1.75 0.0  16  0 1 "Cr" "\267" false false "XB" Directive obj :XB
+  {       } 2.25 0.0  16  0 1 "Cr" "\267" false false "XC" Directive obj :XC
+  {       } 2.75 0.0  14  0 1 "Cr" "\267" false false "XD" Directive obj :XD
+  {       } 3.25 0.0  12  0 1 "Cr" "\267" false false "XE" Directive obj :XE
+
+  {       } 1.25 0.0  18  0 1 "Cr" "\267" false true  "xa" Directive obj :xa
+  {       } 1.75 0.0  16  0 1 "Cr" "\267" false true  "xb" Directive obj :xb
+  {       } 2.25 0.0  16  0 1 "Cr" "\267" false true  "xc" Directive obj :xc
+  {       } 2.75 0.0  14  0 1 "Cr" "\267" false true  "xd" Directive obj :xd
+  {       } 3.25 0.0  12  0 1 "Cr" "\267" false true  "xe" Directive obj :xe
+
+\-----------------------------------------------------------------------------
+\-  Viewgraph Class Definition
+\-----------------------------------------------------------------------------
+
+} root class :viewgraph
+viewgraph begin
+
+  { "<viewgraph object>" } :printing
+
+  ""    :MainTitle
+  ""    :Title
+  ""    :Fname
+  101   :count
+  0     :Pageno
+  0     :PageTotal
+  false :Show?
+  false :Bullet?
+  0     :GlobalLevel
+  ""    :f
+  1.25  :x
+  0.    :y
+  0.    :h
+  0.    :s
+  0.    :X1
+  0.    :Y1
+  0.    :X2
+  0.    :Y2
+  0.    :Xt
+  0.    :Yt
+
+{ " " 3 fix x cnvs +             } :X
+{ " " 3 fix y cnvs +             } :Y
+{ " " /                          } :word
+{ word swap +                    } :leading
+{ 0 fix h cnvs " h " + f + " (" +  } :Font
+{ "endvgplt endpage"  out true  --> Show? } :doClose
+{ "endvgplt" out true  --> Show? } :doClosePlt
+
+{ 0 --> GlobalLevel
+  dup word "" eq swap drop { drop Title } { dup leading --> Title } ifelse
+  Show?
+  {  doClose closeout newfile newpage T }
+  {  true --> Show?   newfile newpage T }
+  ifelse
+} :doTop
+
+{ word cnvr --> X1
+  word cnvr --> Y1
+  word cnvr --> X2
+  word cnvr --> Y2
+  word cnvr --> Xt
+  word cnvr --> Yt
+  drop
+} :doIncludebox
+
+{ 4 fix
+  swap cnvs 
+  " "       +
+  swap cnvs +
+  " moveto" + out
+} :Moveto
+
+{ 4 fix
+  swap cnvs 
+  " "       +
+  swap cnvs +
+  " lineto" + out
+} :Lineto
+
+{ --> MainTitle } :doMain
+{ leading 
+  doClosePlt 
+  "Tr" out
+  X1 X2 ne {
+     4 fix
+     X1 cnvs   " " +
+     Y1 cnvs + " " +
+     X2 cnvs + " " +
+     Y2 cnvs + " " +
+     Xt cnvs + " " +
+     Yt cnvs + " startvgplt" + out
+  } if
+  "%include " swap + out } :doInclude
+\ "endvgplt"         out } :doInclude
+
+{ 
+  "startvg" out
+  "0.05 setlinewidth 1.25 7.0 moveto 9.75 7.0 lineto stroke"   out
+  Logo? { 
+     "9.75 1.0 moveto Mlogo"  out
+     "(" 
+     MainTitle                  + 
+     "     "                    +
+     Pagenumbers? {
+        Pageno cnvs             +
+        Pagetotal? {
+           " / "                +
+           PageTotal cnvs       +
+        } if
+     } if
+     ") 9.75 1.0 moveto Mtitle" + out
+  } if
+  footer
+} :newpage
+
+{ "viewgraph." Fname + "." + count cnvs + outfile 
+  count  1 + --> count
+  Pageno 1 + --> Pageno
+} :newfile
+
+\-----------------------------------------------------------------------------
+\- The following pulls together the "tools" defined above into a complete job.
+\-----------------------------------------------------------------------------
+
+[
+[ "M"  { leading doMain } ] [ "T"  { doTop } ] 
+[ "I" { doInclude } ] [ "IB" { doIncludebox } ]
+[ "A"  { A  } ] [ "B"  { B  } ] [ "C"  { C  } ] [ "D"  { D  } ] [ "E"  { E  } ]
+[ "AB" { AB } ] [ "BB" { BB } ] [ "CB" { CB } ] [ "DB" { DB } ] [ "EB" { EB } ]
+[ "XA" { XA } ] [ "XB" { XB } ] [ "XC" { XC } ] [ "XD" { XD } ] [ "XE" { XE } ]
+[ "xa" { xa } ] [ "xb" { xb } ] [ "xc" { xc } ] [ "xd" { xd } ] [ "xe" { xe } ]
+[ true { drop } ]
+] :directives
+
+{ Pagetotal? {
+    Path Fname + infile
+    { in ioerror not }
+    { 0 0 rot cut "T" eq
+      { PageTotal 1 + --> PageTotal } if 
+    } while
+    closein
+  } if
+} :GetPageTotal
+
+[ 
+[ { ""  eq } { true --> Continuation? LastDirective directives case } ]
+[ { "+" eq } { drop
+               true --> Continuation?
+               LastDirective
+               directives case        } ]
+[ { ">" eq } { drop interpret         } ]
+[ true       { directives case        } ]
+] :DCase
+
+  { --> Fname
+    GetPageTotal
+    Path Fname + infile
+    { in ioerror not  }
+    { word dup DCase case } while
+    doClose
+  } :writing
+
+{         } :reading
+
+{ false --> Logo?        setNopagenumbers } :setNologo
+{ false --> Pagenumbers? setNopagetotal   } :setNopagenumbers
+{ false --> Pagetotal?                    } :setNopagetotal
+{       --> Path                          } :setPath
+
+end

@@ -1,0 +1,126 @@
+\-----------------------------------------------------------------------------
+\- Program Description
+\- 
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Constant declaration
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Variable declaration
+\-----------------------------------------------------------------------------
+
+"" :Win
+"" :Aout
+"" :F
+"" :R
+"" :M
+0  :i
+0  :j
+0  :imat
+0  :Nr
+0  :Nc
+0  :nm
+0  :Type
+
+[ ] :L
+
+true :notdone?
+
+100 matrix :m
+
+\-----------------------------------------------------------------------------
+\- Create objects
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Define object options
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Define title blocks
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Additional definitions
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- The following pulls together the "tools" defined above into a complete job.
+\-----------------------------------------------------------------------------
+
+16 sci
+
+{ --> Win
+  Win ".am" + --> Aout
+
+  Aout outfile
+  '"' Win + '.1" :Wout' + out
+  '"" :R'                 out
+  '"" :M'                 out
+  '0  :Nr'                out
+  '0  :Nc'                out
+  '0  :i'                 out
+  '0  :j'                 out
+  '0. :r'                 out
+  '100 matrix :m'         out
+  '{ --> j --> i i j * m --> mp 0 0. i j m init         } :Init'    out
+  '{ --> r --> j --> i r i j m --> index } :s'       out
+  '{ --> M --> R                         } :setRM'   out
+} :writeHeader
+
+{ Win imat m rtape --> M --> R
+  R ":" + M + view
+  Win R M formadimensions! --> Nc --> Nr
+  Nr m nr gt
+  Nc m nc gt or{
+    Nr Nc * m --> mp
+    Win R M m rtape
+  }if
+
+  Nr cnvs " " + Nc cnvs + " Init" + out
+  '"' R + '" "' + M + '" setRM'   + out
+
+  0 1 Nr 1 - { --> i
+    0 1 Nc 1 - { --> j
+      i cnvs " " + j cnvs + " " + i j m index cnvs + " s" + out
+    }for
+  }for
+
+  'Wout R M m wtape' out
+} :writeMatrix
+
+{ "[" out
+  { dup list?{
+      writeList
+    }{
+      dup string?{ '"' swap + '"' + }{cnvs}ifelse
+      out
+    }ifelse
+  }forall
+   "]" out
+} :writeList
+
+{ writeHeader
+
+  Win sizeltape --> nm
+
+  1 1 nm{ --> imat
+
+    imat Win stackltape --> Type !!!! --> M --> R
+
+    Type 99 eq
+    { Win R M rtape
+      writeList 
+      'Wout swap' out
+      '"' R + '" swap' + out
+      '"' M + '" swap' + out
+      'wtape'     out
+    }
+    {writeMatrix}ifelse
+
+  }for
+  closeout
+} :aforma
+

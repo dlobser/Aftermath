@@ -1,0 +1,174 @@
+"ClassSystem" load
+
+{ "" :Identify --> Identify
+
+  "" :Fin
+  "" :Type
+  "" :Mname
+  0  :msize
+  0  :ncol
+  0  :nrow
+  0  :mpos
+  0  :nitems
+  0  :MaxMname
+
+  true  :sort?
+  true  :double?
+
+false :file_found?
+  false :found?
+  true  :updated?
+
+    matrix  :mf_m
+  0 omatrix :mf_om    \#
+  0 signal  :mf_x
+  0 vector  :mf_v
+  [ ]       :mf_l
+
+  [ ]       :mf_header
+  [ ]       :mhdr
+  [ ]       :Result
+
+  {message}  :Out
+
+} root class :mfile mfile begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0 :size
+0 :item
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+[
+[ { string?  }{ readMname   } ]
+[ { int?     }{ readN       } ]
+[ { signal?  }{ write_xvm   } ]
+[ { vector?  }{ write_xvm   } ]
+[ { matrix?  }{ write_xvm   } ]
+[ { omatrix? }{ write_xvm   } ]
+[ { list?    }{ writeList   } ]
+] :Cases
+
+{ "<mfile:" Identify + ">" + } :printing
+
+{ Result length 0 gt{ Result(0) }if } :reading
+
+{ @ Cases switch not { "Unknown type" view stop }if } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ true  --> sort?   } :setSorted
+{ false --> sort?   } :setUnsorted
+{ true  --> double? } :setDouble
+{ false --> double? } :setSingle
+{ >Out              } :setOut
+
+{ Fin mheader >mf_header
+  sort?{ mf_header sort }if
+  mf_header length --> nitems
+  0 --> MaxMname
+  mf_header{ 0 swap index length MaxMname max --> MaxMname }forall
+  false --> updated?
+} :resetFile
+
+{ --> Fin
+  Fin file? --> file_found?
+  file_found?{
+     Fin mheader >mf_header
+     sort?{ mf_header sort }if
+     mf_header length --> nitems
+     0 --> MaxMname
+     mf_header{ 0 swap index length MaxMname max --> MaxMname }forall
+     false --> updated?
+  }if
+} :SetFile
+
+{ dup Fin ne{ SetFile }{ ! }ifelse
+  false --> file_found?
+  false --> updated?
+} :setFile
+
+{ --> Fin
+  Fin file?{ "rm " Fin + system }if
+  true  --> updated?
+  false --> file_found?
+} :setNewfile
+
+{ mf_header } :header
+
+{
+  updated?{ Fin SetFile }if
+  'Listing of "' Fin + '"' + Out
+  ' '                        Out
+  0 1 nitems 1 - { --> item
+    mf_header(item) aload aload --> msize --> ncol --> nrow --> Type --> mpos --> Mname
+    item  cnvs  5 justify
+    ":  "                       +
+    Mname      MaxMname 1 + tab +
+    nrow  cnvs 10       justify +
+    ncol  cnvs 10       justify +
+    Type        3       justify + Out
+  }for
+} :list
+
+{ mf_header switch{ ! true }{ false }ifelse } :find?
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ --> Mname
+  Result clear
+  updated?{ Fin SetFile }if
+  Mname mf_header switch not {
+     false --> found?
+  }{
+     >mhdr
+     mhdr aload --> msize --> ncol --> nrow --> Type --> mpos
+     nrow ncol * --> size
+     false --> found?
+     Type lower "w"  eq{ size --> mf_om,mp mf_om Fin mhdr mread       mf_om --> Result true --> found? }if
+     Type lower "m"  eq{ size --> mf_m,mp  mf_m  Fin mhdr mread       mf_m  --> Result true --> found? }if
+     Type lower "s"  eq{ size --> mf_x,mp  mf_x  Fin mhdr mread       mf_x  --> Result true --> found? }if
+     Type lower "v"  eq{ size --> mf_v,mp  mf_v  Fin mhdr mread       mf_v  --> Result true --> found? }if
+     Type lower "l"  eq{                         Fin mhdr mread >mf_l mf_l  --> Result true --> found? }if
+     true --> found?
+  }ifelse
+} :readMname
+
+{ --> item
+  Result clear
+  updated?{ Fin SetFile }if
+  item 0 lt item nitems ge or{ "Out of range!" view stop }if
+  mf_header(item) aload >mhdr --> Mname \#
+  mhdr aload --> msize --> ncol --> nrow --> Type --> mpos
+  nrow ncol * --> size
+  false --> found?
+  Type lower "w"  eq{ size --> mf_om,mp mf_om Fin mhdr mread       mf_om --> Result true --> found? }if
+  Type lower "m"  eq{ size --> mf_m,mp  mf_m  Fin mhdr mread       mf_m  --> Result true --> found? }if
+  Type lower "s"  eq{ size --> mf_x,mp  mf_x  Fin mhdr mread       mf_x  --> Result true --> found? }if
+  Type lower "v"  eq{ size --> mf_v,mp  mf_v  Fin mhdr mread       mf_v  --> Result true --> found? }if
+  Type lower "l"  eq{                         Fin mhdr mread >mf_l mf_l  --> Result true --> found? }if
+} :readN
+
+{ Fin rot rot
+  double?{ mwrited }{ mwritef }ifelse
+  true --> updated?
+} :write_xvm
+
+{ Fin rot rot mwrite
+  true --> updated?
+} :writeList
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+end

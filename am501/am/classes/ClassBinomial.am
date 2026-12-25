@@ -1,0 +1,102 @@
+{ 0  :k
+  0  :n
+  0. :p
+  0. :q
+
+  0 vector :vF
+
+} root class :binomial binomial begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0. :sum
+0  :i
+0  :j
+0  :ji
+0  :jr
+0  :jn
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<binomial>" } :printing
+
+{ @ real? { setP }{
+  @ int?  { setN 0 setK }{
+  drop
+  }ifelse
+  }ifelse
+} :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> n              vF clear } :setN
+{ --> k                       } :setK
+{ --> p 1. p - --> q vF clear } :setP
+
+{ setK
+  p   k   cnvr **
+  q n k - cnvr ** *
+  n k comb *
+} :f
+
+{ setK
+  0. --> sum
+  0 1 k { f sum + --> sum }for
+  sum
+} :F
+
+{ setK
+  0. --> sum
+  n k - 1 + 1 n { f sum + --> sum }for
+  sum
+} :G
+
+{ n cnvr p *          } :mu
+{ n cnvr p * q * sqrt } :sigma
+
+{ build_vF 
+  vF lookup cnvi n min
+} :Fi
+
+{ randomu Fi } :r
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ vF,np 0 eq{ 
+    n 1 + --> vF,mp vF clear
+    0. --> sum
+    0 1 n{ --> i
+i view
+      i f sum + --> sum
+      sum i 1 + cnvr --> vF
+    }for
+  }if
+} :build_vF
+
+{ --> jr --> jn
+  jn jr - jr min --> jr
+  jr 0 eq { 1.0 }{
+    1.
+    1 1 jr { --> ji
+      jn ji - 1 + cnvr ji cnvr / *
+    }for
+  }ifelse
+} :comb
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end
+
+
+binomial obj :binom

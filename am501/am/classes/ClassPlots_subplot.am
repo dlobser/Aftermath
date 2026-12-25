@@ -1,0 +1,350 @@
+"ClassDefaultplots" load
+
+\ -----------------------------------------------------------
+\ --
+\ -- subplot (  --- )      :create
+\ --         ( signal --- ) :writing
+\ --         ( --- xxx )    :get
+\ --         ( xxx --- )    :put
+\ --         (     --- )    :enterframe 
+\ --         ( { } --- )    :entergrid
+\ --         ( { } --- )    :enterxname 
+\ --         ( { } --- )    :enteryname 
+\ --         ( { } --- )    :entertitle 
+\ --         ( { } --- )    :enterxaxis 
+\ --         ( { } --- )    :enteryaxis 
+\ --         ( { } --- )    :enterzaxis 
+\ --         ( { } --- )    :enterplot
+\ --
+\ -----------------------------------------------------------
+
+{ { } root class obj              :ob
+  ""                              :owner
+  ""                              :Identify
+  "Scalex" scale obj              :Scalex
+  "Scaley" scale obj              :Scaley
+  "Scalez" scale obj              :Scalez
+  { 1 1 -5 -5                   } :grid
+  { ""                          } :xname
+  { ""                          } :yname
+  { ""                          } :zname
+  { ""                          } :title
+  { Scalex                      } :xaxis
+  { Scaley                      } :yaxis
+  { Scalez                      } :zaxis
+  { plotnorm                    } :doplot  
+  { false .0 0. 0. 0. 0.        } :plotmargins
+  { 1. 1. 1.                    } :plot_color
+  { .5 .5 .5                    } :grid_color
+  { 1. 1. 1.                    } :margin_color
+  .xlabels?                       :xlabels?
+  .ylabels?                       :ylabels?
+  .axes?                          :axes?
+  .frame?                         :frame? 
+  .opaque?                        :opaque?
+  .clip?                          :clip?
+  .landmode                       :landmode
+  .marLeft                        :marLeft
+  .marRight                       :marRight
+  .marTop                         :marTop
+  .marBottom                      :marBottom
+  .marFill                        :marFill
+  .marThick                       :marThick
+  false                           :margins?
+  .fx                             :fx
+  .fy                             :fy
+  .fx1                            :fx1
+  .fy1                            :fy1
+  .y3d                            :y3d
+  .yangle                         :yangle
+
+} pltclass class :subplot
+
+subplot begin
+
+{ "<subplot object:" Identify + ">" + } :printing
+
+{ grid        setgrid  } :Grid
+{ xname       setxname } :Xname
+{ yname       setyname } :Yname
+{ zname       setzname } :Zname
+{ title       settitle } :Title
+{ xaxis       setxaxis } :Xaxis
+{ yaxis       setyaxis } :Yaxis
+{ zaxis       setzaxis } :Zaxis
+
+{ plotmargins margins? setplotmargins  } :PlotMargins
+
+{ fx        fy
+  fx1       fy1
+  yangle    landmode
+} :getparams
+
+{ --> landmode  --> yangle
+  --> fy1       --> fx1
+  --> fy        --> fx 
+} :putparams
+
+{ getparams put } :setplot
+
+{ <grid
+  <xname
+  <yname
+  <zname
+  <title
+  <xaxis
+  <yaxis
+  <zaxis
+  <doplot  
+  <plotmargins
+  getparams      } :get
+
+{ putparams
+  --> clip?
+  --> opaque?
+  --> frame?
+  --> axes?
+  --> ylabels?
+  --> xlabels?
+  >plotmargins
+  >doplot
+  >zaxis
+  >yaxis
+  >xaxis
+  >title
+  >zname
+  >yname
+  >xname 
+  >grid  } :put
+
+{ >grid    } :entergrid
+{ >xname   } :enterxname
+{ >yname   } :enteryname
+{ >yitle   } :entertitle
+{ >xaxis   } :enterxaxis
+{ >yaxis   } :enteryaxis
+{ >zaxis   } :enterzaxis
+{ >doplot  } :enterplot
+
+{ .colorImage{plotColorImage}{plotGrayImage}ifelse } :plotMatrixImage
+
+{ >Mzzzzz --> .nbits
+  Scalex,clear
+  Scaley,clear
+  Scalez,clear
+  --> Scaley
+  --> Scalex
+  Mzzzzz min Mzzzzz max --> Scalez
+  .openplot not
+  { landmode --> .landmode
+    fx fy fx1 fy1 setframe
+    Xname Yname Title Xaxis Yaxis Grid PlotMargins
+    openplot pltclip
+   } if
+   "{ .75 exp } settransfer" plt
+   Scalex,Min cnvs   " " +
+   Scaley,Min cnvs + " " +
+   Scalex,Max cnvs + " " +
+   Scaley,Max cnvs + " " +
+   Mzzzzz nr  cnvs + " " +
+   Mzzzzz nc  cnvs + " " + 
+   .nbits    cnvs + " imageMatrix" + plt
+   .nbits Scalez   Mzzzzz histimage
+\  .nbits Scalez   Mzzzzz image
+} :plotGrayImage
+
+{ >Mzzzzz
+  8 --> .nbits
+  .openplot not
+  { landmode --> .landmode
+    fx fy fx1 fy1 setframe
+    Xname Yname Title Xaxis Yaxis Grid PlotMargins
+    openplot pltclip
+   } if
+   "{ .75 exp } settransfer" plt
+   "0.5 0.5 "
+   Mzzzzz nc cnvr .5 - 1 fix cnvs + " " +
+   Mzzzzz nr cnvr .5 -       cnvs + " " +
+   Mzzzzz nr cnvs                 + " " +
+   Mzzzzz nc cnvs                 + " " +
+   .nbits    cnvs + " imageMatrix" + plt
+\  .nbits Scalez   Mzzzzz histimage
+                   Mzzzzz imageMatrix
+} :plotGrayIm
+
+{ >Mzzzzz --> .nbits
+  Scalex,clear
+  Scaley,clear
+  Scalez,clear
+  --> Scaley
+  --> Scalex
+  Mzzzzz min Mzzzzz max --> Scalez
+  .openplot not
+  { landmode --> .landmode
+    fx fy fx1 fy1 setframe
+    Xname Yname Title Xaxis Yaxis Grid PlotMargins
+    openplot pltclip
+   } if
+   "{ .75 exp } settransfer" plt
+   Scalex,Min cnvs   " " +
+   Scaley,Min cnvs + " " +
+   Scalex,Max cnvs + " " +
+   Scaley,Max cnvs + " " +
+   Mzzzzz nr  cnvs + " " +
+   Mzzzzz nc  cnvs + " " + 
+   .nbits    cnvs + " colorImage" + plt
+   .nbits Scalez   
+   .xred .xgreen .xblue
+   Mzzzzz histcolorimage
+\  .nbits Scalez   Mzzzzz image
+} :plotColorImage
+
+{ >Mzzzzz >Vyyyyy >Vxxxxx
+  dup vector? { >Vrrrrr true --> RightShadow? } { drop false --> RightShadow? } ifelse
+  dup vector? { >Vbbbbb true --> BackShadow?  } { drop false --> BackShadow?  } ifelse
+  --> .lthick3d
+  yangle --> .yangle
+  y3d    --> .y3d
+  Scalex,clear
+  Scaley,clear
+  Scalez,clear
+  Vxxxxx --> Scalex
+  Vyyyyy --> Scaley
+  Mzzzzz --> Scalez
+  .openplot not
+  { landmode --> .landmode
+    fx fy fx1 fy1 setframe
+    Xname Yname Zname Title Zaxis Grid
+    newpage
+    0. .fx dpi * dup 
+    0. .fy dpi * dup setaxes pltsetaxes
+    pltsetline
+    Xaxis Yaxis
+    .lgray .6 --> .lgray
+    BackShadow RightShadow new3dplot pltclip
+    --> .lgray
+   } if
+  .lthick3d AxesParams Vxxxxx Vyyyyy Mzzzzz draw3d
+} :plotMatrix3d
+
+{ --> owner         } :setIdentify
+{ 5 { exec } repeat } :plotName
+
+{ Scalex,put } :setScalex
+{ Scaley,put } :setScaley
+{ Scalez,put } :setScalez
+
+\ { dup np OUT np gt
+\   { ;OUT dup np 1000 + vector ::OUT } if
+\ } :buildOUT
+
+{ } ::xblock
+$xblock defined? not { { } :xblock }if
+{ dup np xblock OUT --> mp } :buildOUT
+
+{
+   buildOUT OUT copy
+  .openplot not
+  { Scalex,clear
+    Scaley,clear
+    OUT --> Scaley OUT xmin OUT xmax --> Scalex
+    landmode  --> .landmode
+    fx fy fx1 fy1  setframe
+    xlabels? --> .xlabels?
+    ylabels? --> .ylabels?
+    axes?    --> .axes?
+    frame?   --> .frame?
+    opaque?  --> .opaque?
+    clip?    --> .clip?    
+    margin_color 2 fix 
+       rot cnvs " " + rot cnvs + " " + swap cnvs + " setmargincolor" + plt
+    plot_color 2 fix 
+       rot cnvs " " + rot cnvs + " " + swap cnvs + " setplotcolor" + plt
+    grid_color 2 fix 
+       rot cnvs " " + rot cnvs + " " + swap cnvs + " setgridcolor" + plt
+    Xname Yname Title Xaxis Yaxis Grid PlotMargins
+  } if
+  doplot
+} :plotVS
+
+{ >Mzzzzz
+  dup
+  [
+  [ { vector? } { Mzzzzz plotMatrix3d    } ]
+  [ true        { Mzzzzz plotMatrixImage } ]
+  ] case
+} :plotMatrix
+
+{ dup
+
+  3 fix
+  .colr cnvs   " "             +
+  .colg cnvs + " "             +
+  .colb cnvs + " setlinecolor" + plt
+
+  [
+  [ { signal? } { plotVS     } ]
+  [ { vector? } { plotVS     } ]
+  [ { matrix? } { plotMatrix } ]
+  [ { name?   } { plotName   } ]
+  [ { string? } { plotString } ]
+  [ { list?   } { { writesubplot } forall } ]
+  [ { int?    } { Lines index } ]
+  [ true        { "grabObject"   printf } ]
+  ] case
+} :writesubplot
+
+{ reading writesubplot      } :writing
+
+{ fx fy fx1 fy1  setframe
+  landmode  --> .landmode
+  xaxis     --> .xm --> .xd --> .xo
+  yaxis     --> .ym --> .yd --> .yo
+  zaxis     --> .zm --> .zd --> .zo
+  xlabels?  --> .xlabels?
+  ylabels?  --> .ylabels?
+  axes?     --> .axes?
+  frame?    --> .frame?
+  opaque?   --> .opaque?
+  clip?     --> .clip?    
+} :reading
+
+end
+
+\ -----------------------------------------------------------
+\ --
+\ -- analysis_subplot (  --- )       :create
+\ --                  ( signal --- ) :writing
+\ --                  ( --- xxx )    :get
+\ --                  ( xxx --- )    :put
+\ --                  (     --- )    :enterframe 
+\ --                  ( { } --- )    :entergrid
+\ --                  ( { } --- )    :enterxname 
+\ --                  ( { } --- )    :enteryname 
+\ --                  ( { } --- )    :entertitle 
+\ --                  ( { } --- )    :enterxaxis 
+\ --                  ( { } --- )    :enteryaxis 
+\ --                  ( { } --- )    :enterplot
+\ --
+\ -----------------------------------------------------------
+
+{ ^create } subplot class :analysis_subplot
+
+analysis_subplot begin
+
+{ "<analysis_subplot object>" } :printing
+
+{  Scalex,clear
+   Scaley,clear
+   --> ob ob   
+  buildOUT 
+  OUT copy OUT --> Scaley OUT xmin OUT xmax --> Scalex
+  .openplot not
+  { landmode  --> .landmode
+    fx fy fx1 fy1  setframe
+    Xname Yname Title Xaxis Yaxis Grid PlotMargins
+  } if
+  doplot
+} :plotVS
+
+end

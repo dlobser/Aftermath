@@ -1,0 +1,1989 @@
+/UserDict 500 dict def UserDict begin
+/bmargin       .125 2 mul       store
+/boxthick      .02              store
+/h? true  def
+/w? false def
+ /blockval {
+  1 add 2 div } def
+/clipped        0     store
+ /endpage {
+  clipped 0 ne { grestore 0 /clipped Store } if
+  grestore showpage restore
+} def
+/hgt 1 def
+/h {
+  /hgt Store
+  txtfontvar hgt 72 div scalefont setfont
+} def
+ /inches
+  { 72 72 scale } bind def
+ /land { save inches 8.5 0.0 translate 90 rotate setpage gsave } def
+ /land180 { save inches 0.0 11.0 translate -90 rotate setpage gsave } def
+ /Ld { transform round exch round exch itransform lineto } def
+ /Md { transform round exch round exch itransform moveto } def
+ /max { 1 index 1 index gt { pop } { exch pop } ifelse } def
+ /point { 72 div } def
+ /port { save inches setpage gsave } def
+ /port180 { save inches 8.5 11.0 translate 180 rotate setpage gsave } def
+/Store    { exch store   } def
+/setAngle { UserDict begin /Angle Store end } def 0 setAngle
+ /setbox {
+ dup /boxthick Store TableDict begin /Tfthick Store end
+ dup /bmargin  Store TableDict begin /Tborder Store end } def
+ /setjustify {
+  /jj Store
+  /jy Store
+  /jx Store
+  jj -1 max /jj Store
+  jj blockval
+  jx blockval sub /bx Store
+  jy neg blockval /by Store
+  jj 0 lt { /Just { L cvx exec } def } if
+  jj 0 eq { /Just { C cvx exec } def } if
+  jj 0 gt { /Just { R cvx exec } def } if
+} def
+0 0 0 setjustify
+ /setpage {
+  matrix currentmatrix /pagematrix Store
+} bind def
+ /txtfontvar /Times-Roman findfont store
+ /t1font {
+  txtfontvar 1 point scalefont setfont } def
+ /tfont {
+  txtfontvar txthgt scalefont setfont } def
+/setFont{
+  /txtfontvar Store
+  txtfontvar hgt 72 div scalefont setfont
+} def
+/ArFont /AvantGarde-Book findfont              def /Ar { ArFont setFont} def
+/AiFont /AvantGarde-BookOblique findfont       def /Ai { AiFont setFont} def
+/ARFont /AvantGarde-Demi findfont              def /AR { ARFont setFont} def
+/AIFont /AvantGarde-DemiOblique findfont       def /AI { AIFont setFont} def
+/BRFont /Bookman-Demi findfont                 def /Br { BrFont setFont} def
+/BIFont /Bookman-DemiItalic findfont           def /Bi { BiFont setFont} def
+/BrFont /Bookman-Light findfont                def /BR { BRFont setFont} def
+/BiFont /Bookman-LightItalic findfont          def /BI { BIFont setFont} def
+/CrFont /Courier findfont                      def /Cr { CrFont setFont} def
+/CiFont /Courier-Oblique findfont              def /Ci { CiFont setFont} def
+/CRFont /Courier-Bold findfont                 def /CR { CRFont setFont} def
+/CIFont /Courier-BoldOblique findfont          def /CI { CIFont setFont} def
+/HRFont /Helvetica-Bold findfont               def /Hr { HrFont setFont} def
+/HIFont /Helvetica-BoldOblique findfont        def /Hi { HiFont setFont} def
+/HiFont /Helvetica-Oblique findfont            def /HR { HRFont setFont} def
+/HrFont /Helvetica findfont                    def /HI { HIFont setFont} def
+/hRFont /Helvetica-Narrow-Bold findfont        def /hr { hrFont setFont} def
+/hIFont /Helvetica-Narrow-BoldOblique findfont def /hi { hiFont setFont} def
+/hiFont /Helvetica-Narrow-Oblique findfont     def /hR { hRFont setFont} def
+/hrFont /Helvetica-Narrow findfont             def /hI { hIFont setFont} def
+/NRFont /NewCenturySchlbk-Bold findfont        def /Nr { NrFont setFont} def
+/NIFont /NewCenturySchlbk-BoldItalic findfont  def /Ni { NiFont setFont} def
+/NiFont /NewCenturySchlbk-Italic findfont      def /NR { NRFont setFont} def
+/NrFont /NewCenturySchlbk-Roman findfont       def /NI { NIFont setFont} def
+/PRFont /Palatino-Bold findfont                def /Pr { PrFont setFont} def
+/PIFont /Palatino-BoldItalic findfont          def /Pi { PiFont setFont} def
+/PiFont /Palatino-Italic findfont              def /PR { PRFont setFont} def
+/PrFont /Palatino-Roman findfont               def /PI { PIFont setFont} def
+/SrFont /Symbol findfont                       def /Sr { SrFont setFont} def
+/TRFont /Times-Bold findfont                   def /Tr { TrFont setFont} def
+/TIFont /Times-BoldItalic findfont             def /Ti { TiFont setFont} def
+/TiFont /Times-Italic findfont                 def /TR { TRFont setFont} def
+/TrFont /Times-Roman findfont                  def /TI { TIFont setFont} def
+/ZiFont /ZapfChancery-MediumItalic findfont    def /Zi { ZiFont setFont} def
+/ZrFont /ZapfDingbats findfont                 def /Zr { ZrFont setFont} def
+/PlotDict 500 dict def PlotDict begin
+/point  { 72 div }    def
+/str    { 20 string } def
+/picstr 1 string      def
+/0hgt           0.0   store
+/adjust1        0     store
+/dottedgrids    0     store
+/colorgrids     0     store
+/colorlines     0     store
+/ifxlabels      0     store
+/ifylabels      0     store
+/symalph        0     store
+/symold         0     store
+/sizeold        0     store
+/symlold        0     store
+/symfold        0     store
+/symrad         0     store
+/symside        0     store
+/ylmax          0     store
+/zlmax          0     store
+/dbdash        11               store
+/dbgray         0               store
+/dbsize        .08              store
+/dbsym          4               store
+/dbsymf         1               store
+/dbsyml         0               store
+/dbthick        1.5 point       store
+/gridr 1 store
+/gridg 1 store
+/gridb 1 store
+/liner 1 store
+/lineg 1 store
+/lineb 1 store
+/plotr 1 store
+/plotg 1 store
+/plotb 1 store
+/marginr 1 store
+/marging 1 store
+/marginb 1 store
+/fthick         0               store
+/fx1            2.25            store
+/fx             4               store
+/fx2            2.25            store
+/fy1            4               store
+/fy             3               store
+/fy2            4               store
+/nxtics         5               store
+/nytics         5               store
+/Tab		0.50  store
+/sx1            0               store
+/sx2            1.0             store
+/sxd            0.1             store
+/sy1            0               store
+/sy2            1.0             store
+/syd            0.1             store
+/dbpolygray     0.9             store
+/ihgt           9 point         store
+/legtitle      ()               store
+/leghgt         10              store
+/nhgt           12 point        store
+/symlinethick   .01             store
+/thgt           12 point        store
+/ticthick       0.003           store
+/TIC            0.06            store
+/Tic            0.05            store
+/tic            0.04            store
+/tspace         0.15            store
+/txthgt         12 point        store
+/xispace        0.05            store
+/xnspace        0.20            store
+/yispace        0.05            store
+/ynspace        0.15            store
+/ynspace3d      0.15            store
+ /L { transform round exch round exch itransform lineto } def
+ /M { transform round exch round exch itransform moveto } def
+ /axescoord {
+  framecoord fx lx2 lx1 sub div
+  fy ly2 ly1 sub div scale
+  lx1 neg ly1 neg    translate } bind def
+ /clipframe {
+  PlotDict begin
+     clipped 0 eq {
+        1 /clipped Store
+        gsave
+           framecoord newpath
+           0  0  moveto
+           fx 0  lineto
+           fx fy lineto
+           0  fy lineto
+           closepath clip newpath
+        } if
+  end
+} bind def
+ /colorImage {
+  PlotDict begin
+     /Nbits exch store
+     /HSize exch store
+     /WSize exch store
+     syd 0 eq { ln } if /yyy2  exch store
+     sxd 0 eq { ln } if /xxx2  exch store
+     syd 0 eq { ln } if /yyy1  exch store
+     sxd 0 eq { ln } if /xxx1  exch store
+     axescoord
+     xxx1 yyy1 translate
+     xxx2 xxx1 sub yyy2 yyy1 sub scale
+     WSize HSize Nbits [ 0 HSize WSize 0 0 0 ]
+     { currentfile picstr readhexstring pop }
+     false 3
+     colorimage
+     drawframe
+     drawaxes
+  end
+} bind def
+ /colorlegbox {
+  PlotDict begin
+     jx jy -1 setjustify
+     pagecoord moveto
+     t1font
+     dup colorsizelegblock
+     leghgt point /txthgt Store tfont
+     hleg bmargin add /bysize Store
+     wleg sleg 2 mul bmargin add add /bxsize Store
+     bxsize bysize rblockmove
+     gsave
+        bxsize 0 rlineto
+        0 bysize neg rlineto
+        bxsize neg 0 rlineto
+        closepath
+        gsave
+           1 setgray fill
+        grestore
+        boxthick setlinewidth 0 setgray stroke
+     grestore
+     0 adjust1 rmoveto
+     0 bmargin 2 div neg rmoveto currentpoint
+     bxsize 2 div 0 rmoveto
+     legtitle () ne{legtitle cwrite} if
+     Leghgt point neg 1.5 mul add exch sleg 2 mul add exch moveto
+     bmargin 2 div 0  rmoveto
+     { aload pop
+       lwrite setline setlinecolor
+       currentpoint
+          dbsize 1.5 mul neg
+          (X) stringheight adjust1 sub 2 div rmoveto
+          drawsymbol
+       moveto
+       0 legspace rmoveto currentpoint
+       bxsize bmargin sub sleg 2 mul sub 0
+       dbthick 0 gt { rlineto LS } { rmoveto } ifelse
+       moveto 0 legspace rmoveto
+     } forall
+  end
+} def
+ /colorsizelegblock {
+  legtitle stringwidth pop Leghgt mul
+  (L) stringheight dup
+  neg 1 point add Leghgt mul /adjust1 Store Leghgt mul 1.5 mul
+  adjust1 sub 0
+  4 -1 roll
+  false /legsym Store
+  { aload pop
+   10 1 roll setline pop pop pop
+    stringwidth pop leghgt mul         4 -1 roll max
+    leghgt point legspace 2 mul sub    4 -1 roll add
+    dbsym 0 ne { dbsize } { 0 } ifelse 4 -1 roll max
+  }forall
+  /sleg Store
+  /hleg Store
+  /wleg Store
+}def
+ /cpolygons {
+  PlotDict begin
+    /DFexe { moveto } def
+    /Dexe  { lineto } def
+    /DLexe { lineto MFC } def
+  end
+} def
+ /cwrite {
+  write1 stringwidth pop 2 div neg 0 rmoveto show moveto } def
+ /dash {
+  [ exch split ] 0 setdash } def
+/bug { dup str cvs print (\n) print } def
+ /D {
+  ly exch lx exch Dexe } bind def
+ /Dexe {
+  lineto } def
+ /DF {
+  PlotDict begin
+     axescoord
+     ly exch lx exch DFexe
+} def
+ /DFexe {
+  moveto } def
+ /DL {
+  ly exch lx exch DLexe
+  end
+} def
+ /DLexe {
+  lineto LS } def
+ /dmod {
+  exch cvi exch cvi
+  2 copy idiv
+  3 1 roll mod } def
+ /drawaxes {
+  PlotDict begin
+     0 setlinewidth
+     ifont
+     xaxis1  xaxis2 yaxis1 yaxis2
+     drawframe
+  end
+} def
+ /drawxaxis {
+  PlotDict begin
+     0 setlinewidth
+     ifont
+     xaxis1
+  end
+} def
+ /drawBlank {
+  PlotDict begin
+     gsave
+     pagecoord newpath
+     3 index 3 index moveto
+     1 index 3 index lineto
+     1 index 1 index lineto
+     3 index 1 index lineto
+     pop pop pop pop
+     closepath
+     1 setgray fill
+     grestore
+  end
+} bind def
+ /drawframe {
+  PlotDict begin
+     framecoord
+     newpath fthick setlinewidth
+     0  0  moveto
+     fx 0  lineto
+     fx fy lineto
+     0  fy lineto
+     closepath
+     0 setgray
+     stroke
+  end
+} bind def
+ /drawFrame {
+  PlotDict begin
+     framecoord
+     newpath fthick setlinewidth
+     0  0  moveto
+     fx 0  lineto
+     fx fy lineto
+     0  fy lineto
+     closepath
+     gsave plotr plotg plotb setrgbcolor fill grestore
+     0 setgray
+     stroke
+  end
+} bind def
+ /drawPoly {
+  PlotDict begin
+     newpath pagecoord
+     1 sub 3 1 roll moveto
+     { lineto } repeat closepath
+     exch
+     { gsave marginr marging marginb setrgbcolor fill grestore } if
+     dup .0001 gt
+     { setlinewidth 0 setgray stroke } { pop newpath } ifelse
+  end
+} bind def
+ /drawptline {
+  currentpoint
+  swap2
+  lineto currentpoint swap2
+  LS
+  moveto drawsymbol
+  moveto } bind def
+ /drawSymbol {
+  moveto
+  dbsym 0 gt { symbol } if } bind def
+ /drawsymbol {
+  dbsym 0 gt { symbol } if } bind def
+ /drawX1 {
+  dup dup lx drawX1x
+  ifxlabels 0 eq {
+    axescoord lx ly1 moveto xlabel
+  }{ pop pop }ifelse
+ } bind def
+ /drawX1x {
+  drawxTic1 } def
+ /drawx1 {
+  lx drawx1x } bind def
+ /drawx1x {
+  drawxtic1 } def
+ /drawX2 {
+  lx drawX2x } bind def
+ /drawX2x {
+  drawxTic2 } def
+ /drawx2 {
+  lx drawx2x } bind def
+ /drawx2x {
+  drawxtic2 } def
+ /drawxgrid {
+  dup
+  axescoord  ly1 M
+  framecoord 0 fy  RL 0.003 setlinewidth
+  dottedgrids 1 eq { [ 1 pixel 4 pixel ] 0 setdash } if
+  colorgrids  1 eq { gridr gridg gridb setrgbcolor }if
+  stroke
+  dup drawxTIC1 drawxTIC2
+  [] 0 setdash } bind def
+ /drawxTIC1 {
+  axescoord  ly1 M
+  framecoord 0 setgray ticthick setlinewidth 0 TIC RL stroke } bind def
+ /drawxTic1 {
+  axescoord  ly1 M
+  framecoord 0 setgray ticthick setlinewidth 0 Tic RL stroke } bind def
+ /drawxtic1 {
+  axescoord  ly1 M
+  framecoord 0 tic RL stroke } bind def
+ /drawxTIC2 {
+  axescoord  ly2 M
+  framecoord 0 setgray ticthick setlinewidth 0 TIC neg RL stroke } bind def
+ /drawxTic2 {
+  axescoord  ly2 M
+  framecoord 0 setgray ticthick setlinewidth 0 Tic neg RL stroke } bind def
+ /drawxtic2 {
+  axescoord  ly2 M
+  framecoord 0 setgray ticthick setlinewidth 0 tic neg RL stroke } bind def
+ /drawY1 {
+  dup dup ly drawY1x
+  ifylabels 0 eq{
+    axescoord ly lx1 exch moveto ylabel
+  }{ pop pop} ifelse
+} bind def
+ /drawY1x {
+  drawyTic1 } def
+ /drawy1 {
+  ly drawy1x } def
+ /drawy1x {
+  drawytic1 } def
+ /drawY2 {
+  ly drawY2x } def
+ /drawY2x {
+  drawyTic2 } def
+ /drawy2 {
+  ly drawy2x } def
+ /drawy2x {
+  drawytic2 } def
+ /drawygrid {
+  dup
+  axescoord lx1 exch M
+  framecoord fx 0 RL 0.003 setlinewidth
+  dottedgrids 1 eq { [ 1 pixel 4 pixel ] 0 setdash } if
+  colorgrids  1 eq { gridr gridg gridb setrgbcolor } if
+  stroke
+  dup drawyTIC1 drawyTIC2
+  [] 0 setdash } bind def
+ /drawyTIC1 {
+  axescoord  lx1 exch M
+  framecoord 0 setgray ticthick setlinewidth TIC 0 RL stroke } bind def
+ /drawyTic1 {
+  axescoord  lx1 exch M
+  framecoord 0 setgray ticthick setlinewidth Tic 0 RL stroke } bind def
+ /drawytic1 {
+  axescoord  lx1 exch M
+  framecoord 0 setgray ticthick setlinewidth tic 0 RL stroke } bind def
+ /drawyTIC2 {
+  axescoord  lx2 exch M
+  framecoord 0 setgray ticthick setlinewidth TIC neg 0 RL stroke } bind def
+ /drawyTic2 {
+  axescoord  lx2 exch M
+  framecoord 0 setgray ticthick setlinewidth Tic neg 0 RL stroke } bind def
+ /drawytic2 {
+  axescoord  lx2 exch M
+  framecoord 0 setgray ticthick setlinewidth tic neg 0 RL stroke } bind def
+ /endplot {
+  PlotDict begin
+     /ylmax 0 store
+     /zlmax 0 store
+     clipped 0 ne { grestore 0 /clipped Store } if
+  end
+  grestore gsave
+} def
+ /framecoord {
+  pagecoord fx1 fy1 translate } bind def
+ /fstroke {
+  framecoord stroke axescoord } bind def
+ /Helvetica {
+ /txtfontvar /Helvetica store } bind def
+ /ifont  { /Helvetica   findfont ihgt scalefont setfont set0hgt } bind def
+/imageMatrix
+{ PlotDict begin
+     /Nbits exch store
+     /HSize exch store
+     /WSize exch store
+     syd 0 eq { ln } if /yyy2  exch store
+     sxd 0 eq { ln } if /xxx2  exch store
+     syd 0 eq { ln } if /yyy1  exch store
+     sxd 0 eq { ln } if /xxx1  exch store
+     axescoord
+     xxx1 yyy1 translate
+     xxx2 xxx1 sub yyy2 yyy1 sub scale
+     WSize HSize Nbits [ 0 HSize WSize 0 0 0 ]
+     { currentfile picstr readhexstring pop }
+     image
+     drawframe
+     drawaxes
+  end
+} def
+ /initsymbol {
+  dbsym /symold Store
+  dbsize /sizeold Store
+  dbsyml /symlold Store
+  dbsymf /symfold Store
+  dbsym 3 ge {
+  180 dbsym div /symalph Store
+  dbsize symalph cos 1 add div /symrad Store
+  dbsyml 0 ne { symlinethick symrad add /symrad Store } if
+  symalph sin symrad mul 2 mul /symside Store } if } bind def
+ /lastline {
+  lineto LS } bind def
+ /lastptline {
+  drawptline
+  drawsymbol } bind def
+ /legbox {
+  PlotDict begin
+     jx jy -1 setjustify
+     pagecoord moveto
+     t1font
+     dup sizelegblock
+     leghgt point /txthgt Store tfont
+     hleg bmargin add /bysize Store
+     wleg sleg 2 mul bmargin add add /bxsize Store
+     bxsize bysize rblockmove
+     gsave
+        bxsize 0 rlineto
+        0 bysize neg rlineto
+        bxsize neg 0 rlineto
+        closepath
+        gsave
+           1 setgray fill
+        grestore
+        boxthick setlinewidth 0 setgray stroke
+     grestore
+     0 adjust1 rmoveto
+     0 bmargin 2 div neg rmoveto currentpoint
+     bxsize 2 div 0 rmoveto
+     legtitle () ne{legtitle cwrite} if
+     Leghgt point neg 1.5 mul add exch sleg 2 mul add exch moveto
+     bmargin 2 div 0  rmoveto
+     { aload pop
+       lwrite setline
+       currentpoint
+          dbsize 1.5 mul neg
+          (X) stringheight adjust1 sub 2 div rmoveto
+          drawsymbol
+       moveto
+       0 legspace rmoveto currentpoint
+       bxsize bmargin sub sleg 2 mul sub 0
+       dbthick 0 gt { rlineto LS } { rmoveto } ifelse
+       moveto 0 legspace rmoveto
+     } forall
+  end
+} def
+ /Leghgt {
+  legtitle () ne {leghgt}{0}ifelse } def
+ /legspace {
+  leghgt point 4 div dbthick 2 div add neg } def
+ /lines {
+ /DFexe { moveto } def
+ /Dexe  { lineto } def
+ /DLexe { lineto LS } def } def
+ /linx {
+ /lx     {           } def
+ /logxtest 0 store
+ /xaxis1 { linxaxis1 } def
+ /xaxis2 { linxaxis2 } def } def
+ /linxaxis1 {
+  newpath axescoord
+  sx1 ly1 moveto sx2 ly1 lineto fstroke
+  sx1 sxd sx2 sxd 2 div sub { dup dup
+  drawX1
+  nxtics 0 gt
+     { nxtics 2 mod 0 eq { dup sxd 2 div add drawxTIC1 } if
+       sxd add sxd nxtics div exch { drawx1 } for
+     }
+     { pop pop }
+     ifelse
+  } for
+  sx2
+  drawX1 fstroke } bind def
+ /linxaxis2 {
+  newpath axescoord
+  sx1 ly2 moveto sx2 ly2 lineto fstroke
+  sx1 sxd sx2 sxd 2 div sub { dup dup
+  drawX2
+  nxtics 0 gt
+     { nxtics 2 mod 0 eq { dup sxd 2 div add drawxTIC2 } if
+       sxd add sxd nxtics div exch { drawx2 } for
+     }
+     { pop pop }
+     ifelse
+  } for
+  sx2
+  drawX2 fstroke } bind def
+ /liny {
+ /ly { } def
+ /logytest 0 store
+ /yaxis1 { linyaxis1 } def
+ /yaxis2 { linyaxis2 } def } def
+ /linyaxis1 {
+  axescoord
+  lx1 sy1 moveto lx1 sy2 lineto fstroke
+  sy1 syd sy2 syd 2 div sub { dup dup
+  drawY1
+  nytics 0 gt
+     { nytics 2 mod 0 eq { dup syd 2 div add drawyTIC1 } if
+       syd add syd nytics div exch { drawy1 } for
+     }
+     { pop pop }
+     ifelse
+  } for
+  sy2
+  drawY1 fstroke } bind def
+ /linyaxis2 {
+  axescoord
+  lx2 sy1 moveto lx2 sy2 lineto fstroke
+  sy1 syd sy2 syd 2 div sub { dup dup
+  drawY2
+  nytics 0 gt
+     { nytics 2 mod 0 eq { dup syd 2 div add drawyTIC2 } if
+       syd add syd nytics div exch { drawy2 } for
+     }
+     { pop pop }
+     ifelse
+  } for
+  sy2
+  drawY2 fstroke } bind def
+ /logx {
+ /logxtest 1 store
+ /lx { ln } def
+ /xaxis1 { logxaxis1 } def
+ /xaxis2 { logxaxis2 } def
+ } def
+ /logxaxis1 {
+  axescoord
+  lx1 ly1 moveto lx2 ly1 lineto fstroke
+  /i 1 store
+  sx1 { dup i mul i 1 eq {drawX1} {drawx1} ifelse
+        /i i 1 add store
+        i 10 eq { 10 mul /i 1 store } if
+        dup sx2 0.999 mul gt { pop exit } if
+  }loop
+  sx2 drawX1 fstroke
+  }bind def
+ /logxaxis2 {
+  axescoord
+  lx1 ly2 moveto lx2 ly2 lineto fstroke
+  /i 1 store
+  sx1 {
+       dup i mul i 1 eq {drawX2} {drawx2} ifelse
+       /i i 1 add store
+       i 10 eq { 10 mul /i 1 store } if
+       dup sx2 0.999 mul gt { pop exit } if
+  }loop
+  sx2 drawX2 fstroke
+  }bind def
+ /logy {
+ /logytest 1 store
+ /ly { ln } def
+ /yaxis1 { logyaxis1 } def
+ /yaxis2 { logyaxis2 } def } def
+ /logyaxis1 {
+  axescoord
+  lx1 ly1 moveto lx1 ly2 lineto fstroke
+  /i 1 store
+  sy1 {
+       dup i mul i 1 eq {drawY1} {drawy1} ifelse
+       /i i 1 add store
+       i 10 eq { 10 mul /i 1 store } if
+       dup sy2 0.999 mul gt { pop exit } if
+  }loop
+  sy2 drawY1 fstroke
+  }bind def
+ /logyaxis2 {
+  axescoord
+  lx2 ly1 moveto lx2 ly2 lineto fstroke
+  /i 1 store
+  sy1 {
+       dup i mul i 1 eq {drawY2} {drawy2} ifelse
+       /i i 1 add store
+       i 10 eq { 10 mul /i 1 store } if
+       dup sy2 0.999 mul gt { pop exit } if
+  }loop
+  sy2 drawY2 fstroke
+  }bind def
+ /LS {
+  gsave
+     dbthick  setlinewidth
+     dbdash   dash
+     colorlines 1 eq { liner lineg lineb setrgbcolor }
+                     { dbgray 0 lt{setfine}if
+                       dbgray abs        setgray     }ifelse
+     framecoord stroke axescoord
+  grestore
+  newpath} bind def
+ /lwrite {
+  write1 pop show moveto } def
+ /lx { } def
+ /lx1 {sx1 lx} def
+ /lx2 {sx2 lx} def
+ /ly { } def
+ /ly1 {sy1 ly} def
+ /ly2 {sy2 ly} def
+ /max { 1 index 1 index gt { pop } { exch pop } ifelse } def
+ /modes {
+  PlotDict begin
+    /DFexe { newpath 2 copy pop 0 moveto lineto } def
+    /Dexe  { lineto } def
+    /DLexe { 2 copy lineto pop 0 lineto MS } def
+  end
+} def
+ /shapes {
+  PlotDict begin
+    /DFexe { newpath moveto } def
+    /Dexe  { lineto         } def
+    /DLexe { lineto MS      } def
+  end
+} def
+ /MF {
+  closepath
+  gsave
+     framecoord
+     dbgray 0 lt{setfine}if
+     dbgray abs setgray fill axescoord
+     0 setgray
+  grestore newpath } bind def
+ /MFC {
+  closepath
+  gsave
+     framecoord
+       dbgray 0 lt{setfine}if
+       liner lineg lineb setrgbcolor fill
+     axescoord
+     0 setgray
+  grestore newpath } bind def
+ /MS {
+  dbthick setlinewidth
+  dbgray  setgray
+  dbdash  dash
+  closepath
+     dbpolygray 0 lt{setfine}if
+     dbpolygray abs setgray fill
+  0 setgray } bind def
+ /nfont  { /Times-Roman findfont nhgt scalefont setfont         } bind def
+ /pagecoord {
+  pagematrix setmatrix } bind def
+ /pixel {
+  300 div } bind def
+ /points {
+ /DFexe { moveto symbol } def
+ /Dexe  { moveto symbol } def
+ /DLexe { moveto symbol } def } def
+ /polygons {
+  PlotDict begin
+    /DFexe { moveto } def
+    /Dexe  { lineto } def
+    /DLexe { lineto MF } def
+  end
+} def
+ /ptlines {
+  PlotDict begin
+    /DFexe { moveto     } def
+    /Dexe  { drawptline } def
+    /DLexe { lastptline } def
+  end
+} def
+ /Q {
+  PlotDict begin
+     axescoord
+     newpath
+     moveto lineto lineto lineto closepath
+     gsave 1 setgray fill grestore stroke
+  end
+ } bind def
+/rblockmove {
+ by mul exch
+ bx mul exch
+ rmoveto } def
+/reLand {
+ restore land } def
+/reLand180 {
+ restore land180 } def
+/rePort {
+ restore port } def
+/rePort180 {
+ restore port180 } def
+ /RL { transform round exch round exch itransform rlineto } def
+ /RM { transform round exch round exch itransform rmoveto } def
+ /Roman {
+ /txtfontvar /Times-Roman store } bind def
+ /set0hgt {
+  (0) stringheight /0hgt Store } bind def
+ /setaxes {
+  PlotDict begin
+    /sy2 Store /syd Store /sy1 Store
+    /sx2 Store /sxd Store /sx1 Store
+     sxd 0 eq {logx} {linx} ifelse
+     syd 0 eq {logy} {liny} ifelse
+  end
+} def
+  /setfine {
+  PlotDict begin
+    106 45 {dup mul exch dup mul add 1.0 exch sub} setscreen
+  end
+}bind def
+ /setframe {
+  PlotDict begin
+    /fthick Store
+    /fy Store /fx Store /fy1 Store /fx1 Store
+     fx fx1 add /fx2 Store
+     fy fy1 add /fy2 Store
+  end
+} bind def
+ /setgrid {
+  PlotDict begin
+     dup abs /nytics Store
+     dup 0 gt
+          { pop {drawygrid} {pop}       } { 0 lt
+          {     {drawytic1} {drawytic2} }
+          {     {pop}       {pop}       }
+          ifelse} ifelse
+          /drawy2x exch def /drawy1x exch def
+     dup abs /nxtics Store
+     dup 0 gt
+          { pop {drawxgrid} {pop}       } { 0 lt
+          {     {drawxtic1} {drawxtic2} }
+          {     {pop}       {pop}       }
+          ifelse} ifelse
+          /drawx2x exch def /drawx1x exch def
+     dup 0 gt
+          { pop {drawygrid} {pop}       } { 0 lt
+          {     {drawyTic1} {drawyTic2} }
+          {     {pop}       {pop}       }
+          ifelse} ifelse
+          /drawY2x exch def /drawY1x exch def
+     dup 0 gt
+          { pop {drawxgrid} {pop}       } { 0 lt
+          {     {drawxTic1} {drawxTic2} }
+          {     {pop}       {pop}       }
+          ifelse} ifelse
+          /drawX2x exch def /drawX1x exch def
+  end
+}def
+ /setgridcolor {
+  PlotDict begin
+    /gridb Store
+    /gridg Store
+    /gridr Store
+    gridr 0 eq
+    gridg 0 eq and
+    gridb 0 eq and
+    { /colorgrids 0 store }
+    { /colorgrids 1 store }ifelse
+  end
+ }def
+ /setline {
+  PlotDict begin
+    cvi dup 10 mod  0 eq { 0 /dbsymf Store } { 1 /dbsymf Store } ifelse
+            10 idiv 0 eq { 0 /dbsyml Store } { 1 /dbsyml Store } ifelse
+    /dbsize   Store
+    /dbsym    Store
+    /dbgray   Store dbsymf 0 eq { dbgray /dbsymf Store } if
+                    dbsyml 0 eq { dbgray /dbsyml Store } if
+    /dbdash   Store
+    /dbthick  Store
+    lines
+    dbthick 0 eq dbsym 0 ne and { points  } if
+    dbthick 0 ne dbsym 0 ne and { ptlines } if
+  end
+ }def
+ /setlinecolor {
+  PlotDict begin
+    /lineb Store
+    /lineg Store
+    /liner Store
+    liner 0 eq
+    lineg 0 eq and
+    lineb 0 eq and
+    { /colorlines 0 store }
+    { /colorlines 1 store }ifelse
+  end
+ }def
+ /setmargincolor {
+  PlotDict begin
+    /marginb Store
+    /marging Store
+    /marginr Store
+  end
+ }def
+ /setplotcolor {
+  PlotDict begin
+    /plotb Store
+    /plotg Store
+    /plotr Store
+  end
+ }def
+ /settext {
+ /tfontvar Store /txthgt Store } def
+ /settab {
+ /Tab Store } def
+ /setxlabelsoff {
+  PlotDict begin
+    /ifxlabels 1 store
+  end } def
+ /setxlabelson {
+  PlotDict begin
+    /ifxlabels 0 store
+  end } def
+ /setylabelsoff {
+  PlotDict begin
+    /ifylabels 1 store
+  end } def
+ /setylabelson {
+  PlotDict begin
+    /ifylabels 0 store
+  end } def
+ /sizelegblock {
+     legtitle stringwidth pop Leghgt mul
+     (L) stringheight dup
+     neg 1 point add Leghgt mul /adjust1 Store Leghgt mul 1.5 mul
+  adjust1 sub 0
+  4 -1 roll
+  false /legsym Store
+  { aload pop
+    7 1 roll setline
+    stringwidth pop leghgt mul         4 -1 roll max
+    leghgt point legspace 2 mul sub    4 -1 roll add
+    dbsym 0 ne { dbsize } { 0 } ifelse 4 -1 roll max
+  }forall
+  /sleg Store
+  /hleg Store
+  /wleg Store
+}def
+ /split {
+  dup 0 ne
+     { { 10 dmod dbthick mul exch
+       dup 0 eq { pop exit } if }loop }
+     { pop }
+  ifelse
+  }def
+ /sticks {
+ PlotDict begin
+   /DFexe { 2 copy Dexe pop /xold Store } def
+   /Dexe  { 1 index 0 M 2 copy L LS drawSymbol } def
+   /DLexe { 2 copy Dexe pop 0 M xold 0 L LS } def
+   /DLexe {        Dexe                     } def
+ end
+ }def
+ /Store {
+  exch store } bind def
+ /stringheight {
+  gsave
+  newpath 0 0 moveto false charpath
+pathbbox
+  exch pop exch sub exch pop grestore } bind def
+ /StringWidth {
+  /TAB 0 store
+  0 exch
+  { (|) search not { exit } if
+    exch pop
+    stringwidth pop 3 index mul TAB max
+    3 -1 roll add
+    TAB 0 eq { dup Tab1 max /Tab1 Store } if
+    exch
+    /TAB Tab store
+  } loop
+  stringwidth pop 2 index mul Tab max
+add 1 index div 0 } bind def
+ /swap2 {
+  4 2 roll } bind def
+ /symbol {
+  gsave
+     liner lineg lineb setrgbcolor
+     [] 0 setdash
+     dbsym  symold  ne
+     dbsize sizeold ne or
+     dbsyml symlold ne or
+     dbsymf symfold ne or { initsymbol } if
+     framecoord
+     symlinethick setlinewidth
+     dbsym 3 ge
+        { symalph 90 sub dup rotate
+          symrad 0 rmoveto
+          neg rotate
+          2 1 dbsym { pop
+             symalph 2 mul rotate
+             symside 0 rlineto } for }
+        { currentpoint newpath
+          dbsize 2 div
+          dbsyml 0 ne { dbthick add } if
+          0 360 arc }  ifelse
+     closepath
+     gsave
+     colorlines 1 eq { dbsymf 1 eq{ dbsymf setgray                }
+                                  { liner lineg lineb setrgbcolor }ifelse }
+                     { dbsymf setgray                                     }ifelse
+     fill grestore
+     colorlines 1 ne{ dbsyml setgray }if
+     stroke
+  grestore } bind def
+ /tlfont { /Times-Roman findfont thgt scalefont setfont         } bind def
+ /title {
+  PlotDict begin
+  gsave
+     framecoord tlfont
+     dup stringwidth pop
+     2 div neg fx 2 div add
+     tspace fy add moveto show
+  grestore
+  end
+} bind def
+ /title3d {
+  PlotDict begin
+  axescoord tlfont
+     exch 0 moveto
+  gsave
+     framecoord
+     dup stringwidth pop
+     2 div neg tspace fy add rmoveto show
+  grestore
+  end
+} bind def
+ /unclip {
+  PlotDict begin
+     clipped 0 ne
+     { 0 /clipped Store grestore } if
+  end
+} def
+ /write1 { 0 txthgt neg rmoveto currentpoint 3 -1 roll dup } def
+ /xaxis1 {
+  linxaxis1 } def
+ /xaxis2 {
+  linxaxis2 } def
+ /XL {
+  PlotDict begin
+     axescoord ifont
+     exch 0 moveto
+     framecoord
+     str cvs dup stringwidth pop
+     2 div neg ihgt neg xispace sub rmoveto show
+  end
+  } bind def
+ /xlabel {
+    framecoord
+       logxtest 0 eq {
+          dup abs 0.00001 lt { pop 0 } if
+       } if
+       str cvs dup stringwidth pop
+       2 div neg ihgt neg xispace sub rmoveto
+       ifxlabels 0 eq{ show }{ pop }ifelse
+    axescoord
+ } bind def
+ /xlabels {
+  axescoord
+  sx1 sxd sx2 sxd 2 div add { dup sy1 moveto xlabel } for } bind def
+ /xname {
+  PlotDict begin
+     framecoord nfont
+     dup stringwidth pop
+     2 div neg fx 2 div add xnspace neg
+     ifxlabels 0 eq{ nhgt sub }if
+     moveto show
+  end
+} bind def
+ /xname3d {
+  PlotDict begin
+     axescoord nfont
+     exch 0 moveto
+     framecoord
+     dup stringwidth pop
+     2 div neg xnspace neg nhgt sub rmoveto show
+  end
+} bind def
+ /yaxis1 {
+  linyaxis1 } def
+ /yaxis2 {
+  linyaxis2 } def
+ /YL {
+  PlotDict begin
+     axescoord ifont
+     3 1 roll moveto
+     framecoord
+     str cvs dup stringwidth pop
+     dup ylmax gt { dup /ylmax Store } if
+     neg yispace sub 0hgt 2 div neg rmoveto show
+  end
+  } bind def
+ /ylabel {
+    framecoord
+       logytest 0 eq {
+          dup abs 0.00001 lt { pop 0 } if
+       } if
+       str cvs dup stringwidth pop
+       dup ylmax gt { dup /ylmax Store } if
+       neg yispace sub 0hgt 2 div neg rmoveto
+       ifylabels 0 eq{ show }{ pop }ifelse
+    axescoord
+ } bind def
+ /ylabels {
+  axescoord
+  sy1 syd sy2 syd 2 div add { dup sx1 exch moveto ylabel } for } bind def
+ /yname {
+  PlotDict begin
+     framecoord nfont 90 rotate
+     dup stringwidth pop
+     2 div neg fy 2 div add
+     ynspace ylmax add moveto show
+  end
+} bind def
+ /yname3d {
+  PlotDict begin
+     axescoord nfont
+     4 2 roll moveto
+     framecoord exch neg rotate
+     dup stringwidth pop
+     0hgt ylmax add ynspace3d add neg exch
+     2 div neg exch rmoveto show
+  end
+} bind def
+ /ZL {
+  PlotDict begin
+     axescoord ifont
+     exch 0 exch moveto
+     framecoord
+     str cvs dup stringwidth pop
+     dup zlmax gt { dup /zlmax Store } if
+     neg yispace sub 0hgt 2 div neg rmoveto show
+  end
+  } bind def
+ /zname3d {
+  PlotDict begin
+     axescoord nfont
+     exch 0 exch moveto
+     framecoord 90 rotate
+     dup stringwidth pop
+     2 div neg zlmax ynspace add rmoveto show
+  end
+} bind def
+end
+1 setlinejoin
+/endpage        PlotDict begin /endpage        load end def
+/clipframe      PlotDict begin /clipframe      load end def
+/colorImage     PlotDict begin /colorImage     load end def
+/colorlegbox    PlotDict begin /colorlegbox    load end def
+/cpolygons      PlotDict begin /cpolygons      load end def
+/D              PlotDict begin /D              load end def
+/DF             PlotDict begin /DF             load end def
+/DL             PlotDict begin /DL             load end def
+/drawaxes       PlotDict begin /drawaxes       load end def
+/drawBlank      PlotDict begin /drawBlank      load end def
+/drawframe      PlotDict begin /drawframe      load end def
+/drawFrame      PlotDict begin /drawFrame      load end def
+/drawPoly       PlotDict begin /drawPoly       load end def
+/drawxaxis      PlotDict begin /drawxaxis      load end def
+/endplot        PlotDict begin /endplot        load end def
+/imageMatrix    PlotDict begin /imageMatrix    load end def
+/ld             PlotDict begin /L              load end def
+/legbox         PlotDict begin /legbox         load end def
+/md             PlotDict begin /M              load end def
+/modes          PlotDict begin /modes          load end def
+/pagecoord      PlotDict begin /pagecoord      load end def
+/polygons       PlotDict begin /polygons       load end def
+/ptlines        PlotDict begin /ptlines        load end def
+/Q              PlotDict begin /Q              load end def
+/reLand         PlotDict begin /reLand         load end def
+/reLand180      PlotDict begin /reLand180      load end def
+/rePort         PlotDict begin /rePort         load end def
+/rePort180      PlotDict begin /rePort180      load end def
+/setaxes        PlotDict begin /setaxes        load end def
+/setframe       PlotDict begin /setframe       load end def
+/setgrid        PlotDict begin /setgrid        load end def
+/setgridcolor   PlotDict begin /setgridcolor   load end def
+/setline        PlotDict begin /setline        load end def
+/setlinecolor   PlotDict begin /setlinecolor   load end def
+/setmargincolor PlotDict begin /setmargincolor load end def
+/setplotcolor   PlotDict begin /setplotcolor   load end def
+/setxlabelsoff  PlotDict begin /setxlabelsoff  load end def
+/setxlabelson   PlotDict begin /setxlabelson   load end def
+/setylabelsoff  PlotDict begin /setylabelsoff  load end def
+/setylabelson   PlotDict begin /setylabelson   load end def
+/shapes         PlotDict begin /shapes         load end def
+/sticks         PlotDict begin /sticks         load end def
+/title          PlotDict begin /title          load end def
+/title3d        PlotDict begin /title3d        load end def
+/unclip         PlotDict begin /unclip         load end def
+/xname          PlotDict begin /xname          load end def
+/xname3d        PlotDict begin /xname3d        load end def
+/yname          PlotDict begin /yname          load end def
+/yname3d        PlotDict begin /yname3d        load end def
+/zname3d        PlotDict begin /zname3d        load end def
+/XL             PlotDict begin /XL             load end def
+/YL             PlotDict begin /YL             load end def
+/ZL             PlotDict begin /ZL             load end def
+/TableDict 400 dict def TableDict begin
+/Txo 0 def
+/Tyo 0 def
+/Txm 0 def
+/Tym 0 def
+/Store { exch store } def
+/setTframe? {
+ TableDict begin
+    /Tframe?    Store
+ end
+} def
+/setTdefaults? {
+ TableDict begin
+    /Tdefaults? Store
+ end
+} def
+/setTdefaults {
+ TableDict begin
+    /Tdefaults  Store true setTdefaults?
+ end
+} def
+/setTfthick {
+ TableDict begin
+    /Tfthick    Store Tfthick       /boxthick Store
+ end
+} def
+/setTborder {
+ TableDict begin
+    /Tborder    Store Tborder 2 mul /bmargin  Store
+ end
+} def
+/setTmargin {
+ TableDict begin
+    /Tmargin    Store
+ end
+} def
+/setTable {
+ TableDict begin
+    setTframe? setTfthick setTborder setTmargin
+ end
+} def
+.25 .1 .02 true setTable
+false setTframe?
+false setTdefaults?
+/Margin2  { Tmargin 2 div } def
+/PM { currentpoint
+      transform round exch round exch itransform moveto  } bind def
+/RM { rmoveto PM } bind def
+/RL { rlineto PM } bind def
+/LeadingFactor .25 def
+/Leading 0 def
+/setLeading       { TableDict begin 72 div /Leading       Store end } def
+/setLeadingFactor { TableDict begin        /LeadingFactor Store end } def
+/name?    { dup type (nametype)    eq     } def
+/array?   { dup type (arraytype)   eq     } def
+/string?  { dup type (stringtype)  eq     } def
+/integer? { dup type (integertype) eq     } def
+/real?    { dup type (realtype)    eq     } def
+/number?  { integer? 1 index real? exch pop or } def
+/Tfthick  .05 def
+/Ul { TableDict begin Txo               Tym                end } def
+/Uc { TableDict begin Txo Txm add 2 div Tym                end } def
+/Ur { TableDict begin Txm               Tym                end } def
+/Cl { TableDict begin Txo               Tyo Tym add 2 div  end } def
+/Cc { TableDict begin Txo Txm add 2 div Tyo Tym add 2 div  end } def
+/Cr { TableDict begin Txm               Tyo Tym add 2 div  end } def
+/Ll { TableDict begin Txo               Tyo                end } def
+/Lc { TableDict begin Txo Txm add 2 div Tyo                end } def
+/Lr { TableDict begin Txm               Tyo                end } def
+/Dn { TableDict begin sub end } def
+/Up { TableDict begin add end } def
+/Lt { TableDict begin 3 -1 roll exch sub exch end } def
+/Rt { TableDict begin 3 -1 roll exch add exch end } def
+/Tframe {
+ currentpoint /Tym Store /Txo Store
+ Txo bxsize add /Txm Store
+ Tym bysize sub /Tyo Store
+ Tframe? {
+    bxsize Tfthick sub /Tfxsize Store
+    bysize Tfthick sub /Tfysize Store
+    Tfthick setlinewidth
+    0 setlinejoin
+    currentpoint
+    Tfthick 2 div dup neg   rmoveto
+    Tfxsize     0           rlineto
+    currentpoint Tfthick 2 div add /Tym Store Tfthick 2 div add /Txm Store
+    0           Tfysize neg rlineto
+    Tfxsize neg 0           rlineto
+    currentpoint Tfthick 2 div sub /Tyo Store Tfthick 2 div sub /Txo Store
+    closepath
+    PlotDict begin gsave marginr marging marginb setrgbcolor fill grestore end
+    Tfthick setlinewidth 0 setgray stroke
+    2 setlinejoin
+    moveto Tfthick Tborder add dup neg rmoveto
+ } if
+} def
+/TableLeft 2. def
+/MaxWidthList [ 0 ]  def
+/Offsets [ 1 ] def
+/i 0 def
+/zeroarray {
+ 0 1 MaxWidthList length 1 sub { MaxWidthList exch 0 put } for } def
+/zeroarray {
+ Tdefaults?
+ { Tdefaults length /tdl Store
+   0 1 MaxWidthList length 1 sub
+   { MaxWidthList exch
+        dup tdl lt 1 index Tmaxcol lt and
+        { dup Tdefaults exch get Tmargin sub 0 max }
+        { 0 } ifelse
+     put
+   } for
+ }{ 0 1 MaxWidthList length 1 sub
+    { MaxWidthList exch 0 put } for
+ } ifelse
+} def
+/Down { { neg Leading sub 0 exch rmoveto }
+        { neg             0 exch rmoveto } ifelse
+      } def
+/UpdateMaxWidth {
+ stringwidth pop dup MaxWidthList i get gt
+ { MaxWidthList i 3 -1 roll put }
+ { pop                          } ifelse
+} def
+/Position { currentpoint exch pop
+             Offsets i get TableLeft add exch moveto } def
+/Position1 { currentpoint exch pop
+             Offsets i 1 add get
+             MaxWidthList i get Tmargin add 2 div sub
+             TableLeft add exch moveto } def
+/PositionN { currentpoint exch pop
+             MaxWidthList i get
+             i 1 add 1 ncol i add 1 sub {
+                MaxWidthList exch get add
+                Tmargin add
+             } for 2 div
+             Offsets i get add
+             MaxWidthList i get 2 div sub
+             TableLeft add exch moveto } def
+/SetPath  {
+   /CC  {             exch point /txthgt Store tfont Cpath  } def
+   /LL  {             exch point /txthgt Store tfont Lpath  } def
+   /RR  {             exch point /txthgt Store tfont Rpath  } def
+   /CCN { /ncol Store exch point /txthgt Store tfont C0path } def
+   /CC0 {             exch point /txthgt Store tfont C0path } def
+   /LL0 {             exch point /txthgt Store tfont L0path } def
+   /RR0 {             exch point /txthgt Store tfont R0path } def
+   /HH  {                                Hpath  } def
+   /VV  {                                Vpath  } def
+} def
+/SetWrite  {
+   /CC  {             exch point /txthgt Store tfont Cwrite } def
+   /LL  {             exch point /txthgt Store tfont Lwrite } def
+   /RR  {             exch point /txthgt Store tfont Rwrite } def
+   /CCN { /ncol Store exch point /txthgt Store tfont CNwrite } def
+   /CC0 {             exch point /txthgt Store tfont Cwrite } def
+   /LL0 {             exch point /txthgt Store tfont Lwrite } def
+   /RR0 {             exch point /txthgt Store tfont Rwrite } def
+   /HH  {                                Hwrite } def
+   /VV  {                                Vwrite } def
+} def
+/UpdateMaxHgt { txthgt maxhgt gt { txthgt /maxhgt Store } if } def
+/Cpath  { UpdateMaxHgt
+          dup stringwidth pop 2 div neg 0 rmoveto
+          UpdateMaxWidth } def
+/Lpath  { UpdateMaxHgt
+          MaxWidthList i get 2 div neg 0 rmoveto
+          UpdateMaxWidth } def
+/Rpath  { UpdateMaxHgt
+          dup stringwidth pop neg
+          MaxWidthList i get  2 div add 0 rmoveto
+          UpdateMaxWidth } def
+/C0path { UpdateMaxHgt
+          dup stringwidth pop 2 div neg 0 rmoveto
+          pop } def
+/L0path { UpdateMaxHgt
+          MaxWidthList i get 2 div neg 0 rmoveto
+          pop } def
+/R0path { UpdateMaxHgt
+          dup stringwidth pop neg
+          MaxWidthList i get  2 div add 0 rmoveto
+          pop } def
+/Hpath  { true /hlines? Store
+          pop j 0 gt
+          { maxhgts j 1 sub get LeadingFactor mul /maxhgt Store } if
+        } def
+/Vpath  { pop } def
+/CNwrite { PositionN
+          dup stringwidth pop 2 div neg 0 rmoveto
+          show } def
+/C1write { Position1
+          dup stringwidth pop 2 div neg 0 rmoveto
+          show } def
+/Cwrite { Position
+          dup stringwidth pop 2 div neg 0 rmoveto
+          show } def
+/Lwrite { Position
+          MaxWidthList i get 2 div neg 0 rmoveto
+          show } def
+/Rwrite { Position
+          dup stringwidth pop neg
+          MaxWidthList i get  2 div add 0 rmoveto
+          show } def
+/Hwrite { dup 0 ge {
+             0 setlinecap
+             setlinewidth Position
+             MaxWidthList i get dup 2 div neg
+             Margin2 sub 0 RM
+             Tmargin  add 0 RL
+             currentpoint stroke moveto
+          }
+          { pop } ifelse
+        } def
+/Vwrite { setlinewidth
+          0 setlinecap
+          Position currentpoint
+          MaxWidthList i get 2 div neg Margin2 sub     0 RM
+          0 maxhgts      j get j 0 gt { Leading add } if RL stroke
+          moveto
+        } def
+/C  { /CC  } def
+/L  { /LL  } def
+/R  { /RR  } def
+/H  { /HH  } def
+/CN { /CCN } def
+/C0 { /CC0 } def
+/L0 { /LL0 } def
+/R0 { /RR0 } def
+/V1 { .00  VV  } def
+/V2 { .01  VV  } def
+/V3 { .02  VV  } def
+/H1 .00 def
+/H2 .01 def
+/H3 .02 def
+/|   { /V1  } def
+/||  { /V2  } def
+/||| { /V3  } def
+/-   { TableDict begin H1 end} def
+/--  { TableDict begin H2 end} def
+/--- { TableDict begin H3 end} def
+ /Aload { aload pop } def
+ /tableleft .0 def
+/starti { 0 /i Store       } def
+/startj { 0 /j Store       } def
+/inci   { i 1 add /i Store } def
+/incj   { j 1 add /j Store } def
+/sety  { currentpoint /y Store pop } def
+/Exec {
+ {   name?   { cvx exec }
+   { number? { HH       }
+   { string? { Just     }
+             { exit     } ifelse } ifelse } ifelse
+ } loop
+} def
+/Line
+{ dup 0 get array? 1 index name? exch pop or
+  { starti sety pop
+    { array?
+      { dup length 0 gt { Aload } { pop 0 () L } ifelse Exec inci }
+      { Exec                                                  } ifelse
+    }forall
+  }
+  { starti pop Aload Exec } ifelse
+} def
+/setadjust1 {
+ currentpoint
+ gsave
+   newpath 0 0 moveto
+   maxhgts 0 get /txthgt Store
+   txthgt 0 gt {
+      tfont (X) false charpath pathbbox
+      txthgt exch sub /adjust1 Store
+      pop pop pop
+   }
+   { 0 /adjust1 Store } ifelse
+ grestore
+ moveto
+} def
+ /sizetable {
+    false /hlines? Store
+    SetPath
+    dup length array /maxhgts Store
+    gsave
+       t1font
+       startj 0 /maxhgt Store
+       { 0 /maxhgt Store Line maxhgts j maxhgt put incj } forall
+    grestore
+    SetWrite
+    setadjust1
+    0 MaxWidthList { dup 0 gt
+                     { add Tmargin add } { pop } ifelse
+                   } forall
+    hlines? not { Tmargin sub } if
+    0 maxhgts   { add Leading add } forall Leading sub
+    hlines? not { adjust1 sub } if
+    Tframe? {
+       exch Tfthick Tborder add dup add add
+       exch Tfthick Tborder add dup add add
+    } if
+  } def
+/MaxColumns?
+ { dup 0 /Tmaxcol Store
+   { length dup Tmaxcol gt { /Tmaxcol Store } { pop } ifelse } forall
+   Tmaxcol
+ } def
+/SetOffsets {
+ starti
+ hlines? { Margin2 } { 0 } ifelse /accum Store
+ MaxWidthList length array /Offsets Store
+ MaxWidthList {
+    dup 0 gt {
+       dup 2 div accum add Offsets i 3 -1 roll put
+       accum add Tmargin add /accum Store inci
+    }
+    {  dup 2 div accum add Offsets i 3 -1 roll put
+       accum add /accum Store inci
+    } ifelse
+ } forall
+} def
+ /tableblock {
+  TableDict begin
+  gsave
+    pagecoord
+    moveto
+    Angle rotate
+    t1font
+    dup MaxColumns? array /MaxWidthList Store zeroarray
+    sizetable /bysize Store /bxsize Store
+    SetOffsets
+    jx 2 div .5 add neg bxsize mul
+    jy 2 div neg .5 add bysize mul
+    rmoveto startj
+    Tframe
+    currentpoint pop /TableLeft Store
+    hlines? not { 0 adjust1 rmoveto } if
+    { maxhgts j get
+      j 0 gt Down
+      Line incj
+    } forall
+    0 setAngle
+    false setTdefaults?
+  grestore
+  end
+} def
+/textblock { false setTframe? tableblock } def
+/textbox   { true  setTframe? tableblock } def
+end
+/setTframe?       TableDict begin /setTframe?       load end def
+/setTdefaults?    TableDict begin /setTdefaults?    load end def
+/setTdefaults     TableDict begin /setTdefaults     load end def
+/setTfthick       TableDict begin /setTfthick       load end def
+/setTborder       TableDict begin /setTborder       load end def
+/setTmargin       TableDict begin /setTmargin       load end def
+/setTable         TableDict begin /setTable         load end def
+/setLeading       TableDict begin /setLeading       load end def
+/setLeadingFactor TableDict begin /setLeadingFactor load end def
+/Ul               TableDict begin /Ul               load end def
+/Uc               TableDict begin /Uc               load end def
+/Ur               TableDict begin /Ur               load end def
+/Cl               TableDict begin /Cl               load end def
+/Cc               TableDict begin /Cc               load end def
+/Cr               TableDict begin /Cr               load end def
+/Ll               TableDict begin /Ll               load end def
+/Lc               TableDict begin /Lc               load end def
+/Lr               TableDict begin /Lr               load end def
+/Dn               TableDict begin /Dn               load end def
+/Up               TableDict begin /Up               load end def
+/Lt               TableDict begin /Lt               load end def
+/Rt               TableDict begin /Rt               load end def
+/C                TableDict begin /C                load end def
+/L                TableDict begin /L                load end def
+/R                TableDict begin /R                load end def
+/CN               TableDict begin /CN               load end def
+/C0               TableDict begin /C0               load end def
+/L0               TableDict begin /L0               load end def
+/R0               TableDict begin /R0               load end def
+/|                TableDict begin /|                load end def
+/||               TableDict begin /||               load end def
+/|||              TableDict begin /|||              load end def
+/-                TableDict begin /-                load end def
+/--               TableDict begin /--               load end def
+/---              TableDict begin /---              load end def
+/tableblock       TableDict begin /tableblock       load end def
+/textblock        TableDict begin /textblock        load end def
+/textbox          TableDict begin /textbox          load end def
+/ViewgraphDict 100 dict def ViewgraphDict begin
+/vtab           0.25  store
+/AddWidth       4     store
+/BullChar     (\267)  store
+/T {
+ ViewgraphDict begin
+    moveto AddWidth 72 div 0 32 4 -1 roll widthshow
+ end
+} def
+/Bullet {
+ ViewgraphDict begin
+    2 copy moveto vtab neg 0 rmoveto BullChar show
+ end
+} def
+/Mlogo {
+ gsave 1 72 div dup scale
+ -180   0 rmoveto
+  180   0 rlineto 0  21 rlineto
+ -180   0 rlineto 0 -21 rlineto
+  gsave fill grestore 5 7 rmoveto 1 setgray
+ /Helvetica-BoldOblique findfont
+ [ 18 0 0 9 0 0 ] makefont setfont
+ (MARTIN MARIETTA) show grestore
+} def
+/Mtitle {
+ gsave
+   1 72 div dup scale
+   -180 -14 rmoveto
+   /Helvetica findfont 10 scalefont setfont show
+ grestore
+} def
+/startvgplt {
+   /endpage {
+     PlotDict begin
+        clipped 0 ne { grestore 0 /clipped Store } if
+     end
+     grestore restore
+   } def
+   gsave 72 72 scale 8.5 0.0 translate 90 rotate newpath
+   translate
+   3 index 3 index moveto
+   3 index 1 index lineto
+   1 index 1 index lineto
+   1 index 3 index lineto
+   pop pop pop pop
+   closepath clip newpath
+   -90 rotate -8.5 0.0 translate 1 72 div dup scale
+} def
+/endvgplt {
+ grestore
+ /endpage {
+   PlotDict begin
+      clipped 0 ne { grestore 0 /clipped Store } if
+   end
+   grestore showpage
+   restore
+ } def
+} def
+/setbullet {
+ ViewgraphDict begin
+   /BullChar Store
+ end
+} def
+/startvg {
+ ViewgraphDict begin
+    save gsave 72 72 scale 8.5 0.0 translate 90 rotate setpage
+    0.  0. 11. 8.5 0.      setframe
+    0. 11. 11. 0.  8.5 8.5 setaxes
+    0 0 0 0 0 0            setline
+ end
+} def
+end
+/setbullet   ViewgraphDict begin /setbullet   load end def
+/startvg     ViewgraphDict begin /startvg     load end def
+/startvgplt  ViewgraphDict begin /startvgplt  load end def
+/endvgplt    ViewgraphDict begin /endvgplt    load end def
+/T           ViewgraphDict begin /T           load end def
+/Bullet      ViewgraphDict begin /Bullet      load end def
+/Mlogo       ViewgraphDict begin /Mlogo       load end def
+/Mtitle      ViewgraphDict begin /Mtitle      load end def
+/ArtDict 1000 dict def ArtDict begin
+/artcontext 10 array def
+/Art {
+  ArtDict begin
+     iart 0 eq { ArtDict begin } if
+      pushart
+     /ym Store /xm Store
+     /yo Store /xo Store
+     moveto
+     /hw Store /ar Store /hw? Store
+     currentpoint translate Angle rotate 0 setAngle
+     hw? {
+        hw ym yo sub div dup scale
+        ar 1 scale
+     }{ hw xm xo sub div dup scale
+        1 ar scale
+     } ifelse
+     xo neg yo neg translate
+     jx 2 div .5 add neg xm xo sub mul
+     jy 2 div .5 add neg ym yo sub mul translate
+  end
+} def
+/cmeasure {
+    /ch Store
+    gsave
+       pushart
+          0 0 moveto
+          matrix currentmatrix dup 1 get exch 0 get atan rotate
+          currentfont /FontName get /Courier eq
+          ch exch charpath
+          /next_ch currentpoint pop     def
+                   flattenpath pathbbox
+          /ury     exch def /urx exch   def
+          /lly     exch def /llx exch   def
+          /ht_ch   ury lly sub          def
+          /wd_ch   urx llx sub          def
+          /ltrspc  next_ch urx sub      def
+          /xch     wd_ch -2 div llx sub def
+          /ych     ht_ch -2 div lly sub def
+       popart
+    grestore
+} def
+/decart { iart 1 sub /iart Store } def
+/EndArt {
+ ArtDict begin
+    popart iart 0 eq { end } if
+ end
+} def
+/iart 0 def
+/incart { iart 1 add /iart Store } def
+/pushart {
+ ArtDict begin
+    artcontext iart matrix currentmatrix put
+    incart
+ end
+} def
+/popart {
+ ArtDict begin
+    decart
+    artcontext iart get setmatrix
+ end
+} def
+end
+/circtextdict 50 dict def circtextdict begin
+/count 0 def
+/Square { dup mul } def
+/insidecircletext {
+  circtextdict begin
+    /radius      exch def
+    /Arc         exch def
+    /Start       exch def
+    /ptsize      exch def
+    /Str         exch def
+    /xradius radius ptsize point add def
+    (X) cmeasure ht_ch /Ptsize Store
+    Arc 2 div /HA2 Store
+    Start HA2 sub /HA1 Store
+    gsave
+      translate
+      Str findhalfangle /HA3 Store
+      HA1 rotate
+      Str { ( ) dup 0 4 -1 roll put insideplacechar } forall
+    grestore
+  end
+} def
+/outsidecircletext {
+  circtextdict begin
+    /radius      exch def
+    /Arc         exch def
+    /Start       exch def
+    /ptsize      exch def
+    /Str         exch def
+    /xradius radius def
+    (X) cmeasure ht_ch /Ptsize Store
+    Arc 2 div /HA2 Store
+    Start HA2 add /HA1 Store
+    gsave
+      translate
+      Str findhalfangle /HA3 Store
+      HA1 rotate
+      Str { ( ) dup 0 4 -1 roll put outsideplacechar } forall
+    grestore
+  end
+} def
+/CharWidth {cmeasure ch ( ) eq {next_ch}{wd_ch}ifelse} def
+/Mkern {
+ 16 sub dup 0 gt
+ {      16 div Ptsize mul xradius atan     }
+ {  abs 16 div Ptsize mul xradius atan neg } ifelse
+} def
+/CharAngles {
+ gsave
+    0 exch {
+        dup 32 ge
+        { ( ) dup 0 4 -1 roll put CharWidth 2 div
+          xradius atan 2 mul add
+        }
+        { Mkern add } ifelse
+    } forall
+ grestore
+} def
+/findhalfangle {
+ CharAngles 2 div
+} def
+/insideplacechar {
+ /char Store
+ char 0 get 32 ge {
+    /halfangle char findhalfangle def
+     halfangle HA3 div HA2 HA3 sub mul /AA Store
+     gsave
+       halfangle AA add rotate
+       radius Ptsize add 0 translate
+       90 rotate
+       char CharWidth
+       2 div neg 0 moveto
+       char show
+     grestore
+     halfangle AA add 2 mul rotate
+  }
+  { char 0 get Mkern rotate } ifelse
+} def
+/outsideplacechar {
+ /char Store
+ char 0 get 32 ge {
+    /halfangle char findhalfangle def
+     halfangle HA3 div HA2 HA3 sub mul /AA Store
+     gsave
+       halfangle AA add neg rotate
+       radius 0 translate
+       270 rotate
+       char CharWidth
+       2 div neg 0 moveto
+       char show
+     grestore
+     halfangle AA add 2 mul neg rotate
+  }
+  { char 0 get Mkern neg rotate } ifelse
+} def
+/pi 3.1415923 def
+end
+/PerspecDict 100 dict def PerspecDict begin
+/Xt1 0 def /Yt1 0 def /Zt1 0 def
+/Xt2 0 def /Yt2 0 def /Zt2 0 def
+/Xt3 0 def /Yt3 0 def /Zt3 0 def
+/Tilt 45 def
+/Z     8 def
+/Y {
+  Tilt cos Yt mul Z mul
+  Tilt sin Yt mul Z add div
+} def
+/X {
+  Z Tilt sin Yt mul Z add div Xt mul
+} def
+/First? true def
+/Lineto {
+  /Yt Store /Xt Store
+  X Y lineto
+} def
+/Moveto {
+  First? { newpath false /First? Store } if
+  /Yt Store /Xt Store
+  X Y moveto
+} def
+/Curveto {
+  /Yt3 Store /Xt3 Store
+  /Yt2 Store /Xt2 Store
+  /Yt1 Store /Xt1 Store
+  Xt1 Yt1 SetXY X Y
+  Xt2 Yt2 SetXY X Y
+  Xt3 Yt3 SetXY X Y
+  curveto
+} def
+/ClosePath { closepath } def
+/PerspecPath {
+  PerspecDict begin
+     true /First? Store
+     /Moveto    load
+     /Lineto    load
+     /Curveto   load
+     /ClosePath load pathforall
+  end
+} def
+end
+/CircDict 100 dict def CircDict begin
+/Yc 1 def
+/alpha { Ym Yc sub atan } def
+/XC { Xt alpha sin Yt Yc sub mul        } def
+/YC { Xt alpha cos Yt Yc sub mul Yc add } def
+/Lineto {
+  SetXY
+  Xlast Ylast /Yt0 Store /Xt0 Store
+  Xt Xt0 sub .375 mul Xt0 add /Xt1 Store
+  Yt Yt0 sub .375 mul Yt0 add /Yt1 Store
+  Xt Xt0 sub .625 mul Xt0 add /Xt2 Store
+  Yt Yt0 sub .625 mul Yt0 add /Yt2 Store
+  Xt1 Yt1 Xt2 Yt2 Xt Yt Curveto
+} def
+/Moveto {
+  First? { newpath false /First? Store } if
+  /Ylast Store /Xlast Store
+   Xlast Ylast SetXY
+   XC YC moveto
+} def
+/Curveto {
+  /Ylast Store /Xlast Store
+   Xlast Ylast
+  /Yt3 Store /Xt3 Store
+  /Yt2 Store /Xt2 Store
+  /Yt1 Store /Xt1 Store
+   Xt1 Yt1 SetXY XC YC
+   Xt2 Yt2 SetXY XC YC
+   Xt3 Yt3 SetXY XC YC
+  curveto
+} def
+/ClosePath { closepath } def
+/CircPath {
+  CircDict begin
+     /Moveto     load
+     /Lineto     load
+     /Curveto    load
+     /ClosePath  load pathforall
+  end
+} def
+end
+/PerDrawDict 100 dict def PerDrawDict begin
+/Xt1 0 def /Yt1 0 def /Zt1 0 def
+/Xt2 0 def /Yt2 0 def /Zt2 0 def
+/Xt3 0 def /Yt3 0 def /Zt3 0 def
+/Z3 1 def
+/Tilt3 0 def
+/Ang3  0 def
+/cs    1 def
+/ss    0 def
+/Yadj { Zt Tilt3 sin mul sub } def
+/Zadj { Zt Tilt3 cos mul add } def
+/Y3 {
+  Tilt3 cos Yt mul Yadj Z3 mul
+  Tilt3 sin Yt mul Zadj Z3 add div
+} def
+/X3 {
+  Z3 Zadj Tilt3 sin Yt mul Z3 Zadj add div Xt mul
+} def
+/L3 { PerDrawDict begin setXYZ X3 Y3 lineto end } def
+/M3 { PerDrawDict begin setXYZ X3 Y3 moveto end } def
+/C3 {
+  PerDrawDict begin
+     /Zt3 Store /Yt3 Store /Xt3 Store
+     /Zt2 Store /Yt2 Store /Xt2 Store
+     /Zt1 Store /Yt1 Store /Xt1 Store
+     Xt1 Yt1 Zt1 setXYZ X3 Y3
+     Xt2 Yt2 Zt2 setXYZ X3 Y3
+     Xt3 Yt3 Zt3 setXYZ X3 Y3
+     curveto
+  end
+} def
+end
+/Art               ArtDict      begin /Art               load end def
+/cmeasure          ArtDict      begin /cmeasure          load end def
+/EndArt            ArtDict      begin /EndArt            load end def
+/pushart           ArtDict      begin /pushart           load end def
+/popart            ArtDict      begin /popart            load end def
+/insidecircletext  circtextdict begin /insidecircletext  load end def
+/outsidecircletext circtextdict begin /outsidecircletext load end def
+/M3                PerDrawDict  begin /M3                load end def
+/L3                PerDrawDict  begin /L3                load end def
+/C3                PerDrawDict  begin /C3                load end def
+/CircPath    CircDict    begin /CircPath    load end def
+/PerspecPath PerspecDict begin /PerspecPath load end def
+/setTilt    { PerspecDict begin /Tilt Store end } def
+/setZ       { PerspecDict begin /Z    Store end } def
+/setCradius {    CircDict begin /Yc   Store end } def
+/SetXY {
+  systemdict begin /Yt Store /Xt Store end
+} def
+/setXYZ {
+  PerDrawDict begin
+     /Zt Store /Yt Store /Xt Store
+     Xt cs mul     Yt ss mul add
+     Xt ss neg mul Yt cs mul add /Yt Store /Xt Store
+  end
+} def
+/setZ3    { PerDrawDict begin /Z3    Store end } bind def
+/setTilt3 { PerDrawDict begin /Tilt3 Store end } bind def
+/setAng3  {
+  PerDrawDict begin
+    /Ang3 Store
+    Ang3 cos /cs Store
+    Ang3 sin /ss Store
+  end
+} def
+PlotDict begin
+/ihgt           8 point         store
+/legtitle      ()               store
+/leghgt         10              store
+/nhgt           10 point        store
+/thgt           10 point        store
+/TIC            0.05            store
+/Tic            0.07            store
+/tic            0.03            store
+/tspace         0.10            store
+/txthgt         10 point        store
+/xispace        0.03            store
+/xnspace        0.15            store
+/yispace        0.03            store
+/ynspace        0.15            store
+/ynspace3d      0.15            store
+end

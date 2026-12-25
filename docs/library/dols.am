@@ -1,0 +1,22 @@
+[ ]    :_ls_data
+""     :_ls_S
+"-CF1" :_ls_options
+
+file :_fp_ls
+
+{ --> _ls_options
+  [ ] >_ls_data
+  "ls " _ls_options + " > _ls_data.txt" + system
+  "_ls_data.txt" _fp_ls,openr
+  _fp_ls,nlines{ _fp_ls,read -->> _ls_S "_ls_data.txt" ne{ _ls_S --> _ls_data }if }repeat
+  _fp_ls,close
+  "rm _ls_data.txt" system
+  _ls_data
+} :lso
+
+{ "-1"  lso } :ls
+{ "-F1" lso } :lsc
+
+{ {view}forall } :Show
+
+

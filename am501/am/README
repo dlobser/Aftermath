@@ -1,0 +1,107 @@
+
+If you're reading this, then you have most likely successully
+extracted all files from the tar file, and they should all be found in
+a "am304" directory.  The tar file provides the Aftermath source code
+and so it must be compiled to have a working system.
+
+The code has been successfully compiled and run on 1) Unix, 2) PC
+(with cygwin providing a Unix environment), and 3) Mac OSX. Compiling
+the system and setting up your environment should be accomplished, if
+everything is working well, with the following command:
+
+	source Build.src
+
+This is a C-shell script, but it should be run with the "source"
+command. The "source" command runs the script in your current shell
+rather than opening up a new shell.
+
+If the Build.src script runs into problems, or if you need to run in
+something other than a C-shell (csh or tcsh), then Build.src is a
+readable file, and it outlines the various steps that need to be
+followed to produce a working system.
+
+----------------------------------------------------------------------
+
+The Build.src script will build several executables, and they should
+be found in the "am304/bin" directory:
+
+   am      - the Aftermath executable
+   ahead   - displays the header of a must file
+   dumph   - displays a hexadecimal dumph of any file
+   epsam   - epsam packages multiple aftermath encapsulated postscript
+             plot files together with a prolog into a postscript file.
+   psam    - psam packages multiple aftermath postscript plot files 
+             together with a prolog into a postscript file.
+   nscript - produces a postscript listing of an ascii file and sends
+             it to standard output.
+
+----------------------------------------------------------------------
+
+After the files are built a user will need to do a couple of things
+to prepare the environment:
+
+   1) The am304/bin directory needs to be in the user's path
+   2) An environmental variable AMPATH needs to be set to the location
+      of the "am304/classes" subdirectory which contains the class
+      library.
+
+The "am304.src" file in the am304/bin directory is an example of how
+this may be done. This file will likely need to be edited, however, to
+accurately refer to the location of the aftermath software. Typically,
+an alias is defined in the user's .cshrc file that "sources" the
+am304.src file.
+
+----------------------------------------------------------------------
+
+When your environment is ready to go, simply entering the following
+command from any location (e.g. your home directory)
+
+     am <return>
+
+should give a pretty good indication that you're good to go. Three
+possible results are:
+
+   "Command not found."  - The aftermath executable is not in your path.
+
+   "Warning" ...         - The AMPATH variable is not defined or does
+                           not point to the class library
+
+   "Welcome to the Aftermath" - Good sign! The system is working.
+
+----------------------------------------------------------------------
+
+A number of benchmark programs are provided in the am304/benchmarks
+subdirectory that check that Aftermath is running correctly. All of
+these programs can be run by cd-ing into the benchmarks directory
+and entering
+
+    ./Jobs
+
+This is a C shell script that will run all of the benchmarks, and
+combine all of the resulting plots into a single file - benchmarks.pdf.
+These can be compared with the previously saved plots that can be
+found in the file - benchmarks_save.pdf.
+
+The file "Notes" provides a description of each of the benchmark
+programs.
+
+----------------------------------------------------------------------
+
+A few Aftermath examples are provided under the am304/examples
+subdirectory. If Aftermath is set up correctly, then an example
+program can be run by doing the following:
+
+1. Move into the directory with the Aftermath program (.am extension).
+
+2. For the example 01_srs.am, run the command:
+
+	am -i 01_srs
+
+The argument "-i" is optional. It leaves you at an interactive command
+line when the job is finished. Either way, the program will produce a
+file "01_srs.pdf with a plot. This can be compared to the
+01save_srs.pdf provided in the tar file. The two files should be an
+exact match, except for the date. Where the examples run a Monte Carlo
+simulation, the plots will match except for some random variability.
+
+

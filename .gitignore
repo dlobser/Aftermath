@@ -1,0 +1,8 @@
+.test-out/
+.wasm-build/
+.claude/
+node_modules/
+*.o
+.DS_Store
+aftermath-web/
+am501_src/

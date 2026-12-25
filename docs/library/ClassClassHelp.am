@@ -1,0 +1,68 @@
+{ \========================================
+     Private
+  \========================================
+
+  "" :Identify --> Identify
+  ""  :Cmd
+  0   :ntext
+  1   :nstretch
+  [ ] :HelpSwitch
+  [ ] :HelpText
+
+} root class :classhelp classhelp begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+"" :LastDef
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<classhelp:" Identify + ">" + } :printing
+
+  { " "        message
+    DDashes    message
+    Cmd Center message
+    DDashes    message
+    HelpText{  Stretch message }forall
+    Dashes     message
+    " "        message
+  } :reading
+
+  { --> Cmd
+    HelpText clear
+    Cmd HelpSwitch switch{ { --> HelpText }forall }if
+    0 --> ntext
+    HelpText{ length ntext max --> ntext }forall
+    Cmd       length ntext max --> ntext
+    nstretch 2 * +> ntext
+ } :writing
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+  { --> LastDef
+    LastDef HelpSwitch switch not{
+       @ string? { [ swap ] }if
+       [ LastDef rot ] --> HelpSwitch
+    }{ !! }ifelse
+  } :add
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+  { "" ntext{ "=" + }repeat } :DDashes
+  { "" ntext{ "-" + }repeat } :Dashes
+  { "" swap { " " + }repeat } :Spaces
+
+  { dup length ntext swap - 2 / Spaces swap + } :Center
+  { nstretch Spaces swap + nstretch Spaces +  } :Stretch
+
+\------------------------------------------
+end
+

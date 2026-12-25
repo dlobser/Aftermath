@@ -1,0 +1,44 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  resample ( n size ---        ) :create
+\ --           (        --- vector ) :reading
+\ --           ( signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"resample	( n size id --- )" --> classes
+{ "resample"     :classname
+                 :Identify
+                 ^create
+  1              :size --> size
+  1              :n    --> n
+  size signal    :x
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                    setXaxis  8 Scalex,setLin
+  <linyaxis                    setYaxis  8 Scaley,setLin
+  <linlingrid                  setGrid
+  { "Time (seconds)"         } setXname
+  { "Acceleration (g's)"     } setYname
+  { "Resampled Time History" } setTitle
+  { plotnorm                 } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :resample
+
+resample begin
+
+   { "<resample: " Identify + ">" + } :printing
+
+   { drop "resample" } :classname
+
+   { n    cnvs   "  " + 
+     size cnvs +        } :showparams
+
+   { --> n } :setRate
+
+   { x copy n swap decimate drop } :writing
+
+   { x } :reading
+
+end

@@ -1,0 +1,135 @@
+#!/bin/bash
+
+amhere=`pwd`
+
+################################################
+# Run this script with the command:  ./Build.src
+# Commented out jobs will be skipped:
+################################################
+
+  do_bin=x
+  do_zlib=x
+  do_am=x
+  do_ps=x
+  do_help=x
+  do_nscript=x
+  do_ahead=x
+  do_dumph=x
+
+##################################
+# Delete the existing executables.
+##################################
+
+if [ $do_bin ]
+then
+     cd $amhere
+     rm -rf ~/ambin
+     mkdir  ~/ambin
+     mkdir  ~/ambin/delete
+fi
+
+#====================================================================
+#= Build the Z-lib compression library for Matlab compatibility.
+#====================================================================
+
+if [ $do_zlib ]
+then
+     cd $amhere
+     cd zlib
+     rm *.o
+     rm libz.a
+     ./configure
+     make libz.a
+     rm *.o
+fi
+
+#====================================================================
+#= Compile the Aftermath executable.
+#====================================================================
+
+if [ $do_am ]
+then
+     cd $amhere
+     cd source/am
+     make clean
+     make am
+     make install
+     make clean
+
+     AMPATH=$amhere/classes
+   # ~/ambin/am build_src
+fi
+
+#====================================================================
+#= Compile the Postscript bundlers.
+#====================================================================
+
+if [ $do_ps ]
+then
+     cd $amhere
+     cd source/ps
+     make all
+     make install
+     make clean
+fi     
+
+#====================================================================
+#= Compile the software for online help and install the help library.
+#====================================================================
+
+if [ $do_help ]
+then
+     cd $amhere
+     cd source/help
+     make new
+     make install
+     make clean
+fi
+
+#====================================================================
+#= Compile the nscript program for producing listings.
+#====================================================================
+
+if [ $do_nscript ]
+then
+     cd $amhere
+     cd source/nscript
+     make
+     make install
+     make clean
+fi
+
+#====================================================================
+#= Compile the ahead program for displaying must file headers.
+#====================================================================
+
+if [ $do_ahead ]
+then
+     cd $amhere
+     cd source/ahead
+     make
+     make install
+     make clean
+fi
+
+#====================================================================
+#= Compile the dumph program for producing Hex dumps.
+#====================================================================
+
+if [ $do_dumph ]
+then
+     cd $amhere
+     cd source/dumph
+     make
+     make install
+     make clean
+fi
+
+#====================================================================
+#= Set up the environment
+#====================================================================
+
+if [ $do_bin ]
+then
+     rm -rf ~/ambin/delete
+fi

@@ -1,0 +1,198 @@
+"ClassMustInput"    load
+"ClassSystem"       load
+"ClassDefaultplots" load
+\ "Namesdb"           load
+
+$AC_VERSION defined?{ "AC/acevents" load }if
+
+\ --------------------------------------------------------------
+\ --
+\ --  input  ( { read } tr size ---        ) :create
+\ --         (                  --- signal ) :reading
+\ --         (      t1 t2 fname ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"input		( {read} tr size id --- )" --> classes
+{ "input"      :classname
+               ^create
+  ""           :Identify --> Identify
+               :size
+  size signal  :x_input
+  false        :xtr
+  0.           :tr
+  0.           :trefOffset
+  ""           :atr   setTr
+               :read 
+  ""           :fname
+  ""           :Fname
+  ""           :Units
+  10000 vector :rejects
+  true         :editson?
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Acceleration (g's)" } setYname
+  { "Raw Time History"   } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :input 
+
+input begin
+
+   { "<input: " Identify + ">" + } :printing
+
+   [
+   [ "eu"     { eu     } ]
+   [ "eun"    { eun    } ]
+   [ "volts"  { volts  } ]
+   [ "counts" { counts } ]
+   [ ""       {        } ]
+   [ true     { "Unknown units" view stop } ]
+   ] :CaseUnits
+
+   { Units CaseUnits case } :DoUnits
+
+   { ""                 --> Units    } :clearUnits
+   { dup CaseUnits case --> Units    } :setUnits
+   { x_input            --> mp       } :setSize
+   { true               --> editson? } :setEditsOn
+   { false              --> editson? } :setEditsOff
+
+   { drop "input" } :classname
+
+   [ 
+   [ { string? } {           --> atr } ]
+   [ { real?   } {           --> tr  } ]
+   [ true        { drop true --> xtr } ]
+   ] :CaseTr
+
+   { dup CaseTr case } :setTr
+   { --> trefOffset  } :setTrefOffset
+
+   { "{read}  " tr cnvs + "  " + size cnvs + } :showparams
+
+   { xtr not {
+        atr "" ne
+        { pathdb_FlightName "" ne
+          { pathdb_FlightName "." + atr + Event hms tr + trefOffset +
+            pathdb_MeasurementSystem lower "ddas"    ne
+            pathdb_MeasurementSystem lower "rmis"    ne and
+            pathdb_MeasurementSystem lower "centaur" ne and
+            pathdb_MeasurementSystem lower "dtp"     ne and
+            pathdb_MeasurementSystem lower "wis0"    ne and
+            { pathdb_FlightName ".t0" + Event hms - } if
+          }
+          { tr trefOffset +                                   
+          } ifelse
+        }
+        { tr trefOffset +                   } ifelse
+        swap
+     } if
+   } :getTr
+
+   { x_input } :reading
+
+   { "" --> pathdb_FlightName
+     rejects clear
+     version cnvr 2.01 ge {
+        editson?
+        { editson  rejects 3 { 3 roll } repeat } 
+        { editsoff                             } ifelse
+     } if
+     DoUnits
+     dup string? 
+     { --> fname 
+       fname "[" find
+       { fname Expandpath --> Fname Fname getTr x_input read }
+       { fname            --> Fname Fname getTr x_input read }  ifelse
+     }
+     {drop}ifelse 
+   } :writing
+
+end
+
+{ ^create
+  [ ] :Paths >Paths
+} input class :minput minput begin
+
+   0 :i
+   0. :Ta
+   0. :Tb
+   0. :ta
+   0. :tb
+   "" :Path
+   "" :Gage
+
+   { "<minput: " Identify + ">" + } :printing
+
+   { >Paths } :setPaths
+
+   { --> Gage --> Tb --> Ta
+     Paths
+     {
+       aload --> tb --> ta --> Path
+       Ta tb le Ta ta ge and
+       {
+         Ta Tb tb min tr Path Gage + x_input read drop
+         x_input np 0 x_input subset drop
+         Tb tb min --> Ta
+       } if
+     } forall
+     x_input reset drop
+   } :writing
+
+   { x_input } :reading
+
+end
+       
+\ --------------------------------------------------------------
+\ --
+\ -- vinput  ( { read } size ---        ) :create
+\ --         (               --- signal ) :reading
+\ --         (   t1 t2 fname ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"vinput		( {read} size id --- )" --> classes
+{ "vinput"    :classname
+              :Identify
+              ^create
+              :size
+  size vector :x
+              :read 
+  ""          :fname
+  0.          :ta
+  0.          :tb 
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Acceleration (g's)" } setYname
+  { "Raw Time History"   } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :vinput
+
+vinput begin
+
+   { "<vinput: " Identify + ">" + } :printing
+   { drop "vinput" } :classname
+
+   { "{read}  " size cnvs + } :showparams
+
+   { x } :reading
+
+   { dup string?
+     { --> fname
+       fname "[" find
+       { fname expandpath }
+       { fname            } ifelse
+       x read
+     } 
+     { drop } ifelse
+  } :writing
+
+end
+

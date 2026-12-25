@@ -1,0 +1,161 @@
+"ClassSystem" load
+"ClassPlots"  load
+
+\ --------------------------------------------------------------
+\ --
+\ --  tableentry (           ---        ) :create
+\ --             (           ---        ) :reading
+\ --             (           ---        ) :writing
+\ --------------------------------------------------------------
+{ [ ] :Values
+  { } :Ex
+  0   :ncol
+} root class :tableentry tableentry begin
+
+  0 :icol
+  0 :i
+  0 :j
+
+  { "<tableentry object>" } :printing
+
+  { Values[ icol ]
+    icol 1 + --> icol } :WriteProc <WriteProc :S
+  { ncol 1 + --> ncol } :CountProc
+  { 0 --> ncol
+    <CountProc >S     } :setCounter
+  { <WriteProc >S     } :setWrite
+
+  { >Ex
+    setCounter Ex drop
+    setWrite
+    [ ncol { "" } repeat ] >Values
+  } :writing
+
+  { 0 --> icol
+    dup list? {
+       dup length ncol min --> j
+       aload ncol j - { "" } repeat
+    } if
+    0 1 ncol 1 -
+    { --> i
+      ncol i - 1 - --> j
+      cnvs --> Values[ j ]
+    } for
+    Ex
+  } :reading
+
+end
+    
+\ --------------------------------------------------------------
+\ --
+\ --  table   (           ---        ) :create
+\ --          (           ---        ) :reading
+\ --          (           ---        ) :writing
+\ --------------------------------------------------------------
+{
+  [ ]       :Header
+  [ ]       :Footer
+  [ ]       :Minwidths
+  [ ]       :tablebody
+  0.1       :Margin
+  false     :Frame?
+  false     :Minwidths?
+  .01       :Framethickness
+  .0        :Framemargin
+ -1         :JX
+ -1         :JY
+  0         :JJ
+  999       :Maxlines
+  0.        :Leading
+  1.        :Posx
+  1.        :Posy  
+  { }       :Exec1
+  { }       :Exec2
+  { }       :Relative
+  false     :Relative?
+
+  0         :iline
+  0         :nlines
+  false     :started?
+} root class :table
+table begin
+
+   { "<table object>" } :printing
+
+   { "Ll" plt } :LL
+   { "Lc" plt } :LC
+   { "Lr" plt } :LR
+   { "Cl" plt } :CL
+   { "Cc" plt } :CC
+   { "Cr" plt } :CR
+   { "Ul" plt } :UL
+   { "Uc" plt } :UC
+   { "Ur" plt } :UR
+
+   { cnvs " Up" + plt } :Up
+   { cnvs " Dn" + plt } :Dn
+   { cnvs " Rt" + plt } :Rt
+   { cnvs " Lt" + plt } :Lt
+
+   {         >Header                        } :setHeader
+   {         >Footer                        } :setFooter
+   {         >Minwidths true --> Minwidths? } :setMinwidths
+   { cnvr --> Margin                        } :setMargin
+   {      --> Frame?                        } :setFrame?
+   { cnvr --> Framethickness                } :setFramethickness
+   { cnvr --> Framemargin                   } :setFramemargin
+   { cnvi --> JJ
+     cnvi --> JY
+     cnvi --> JX                            } :setJustify
+   { cnvi --> Maxlines                      } :setMaxlines
+   { cnvr --> Leading                       } :setLeading
+   {         >Exec1                         } :setExec1
+   {         >Exec2                         } :setExec2
+   { cnvr --> Posy
+     cnvr --> Posx false --> Relative?      } :setPosition
+   { >Relative     true  --> Relative?      } :setRelative
+
+   { Framemargin    --> .Tborder
+     Margin         --> .Tmargin
+     Framethickness --> .Tfthick
+     Frame?         --> .Tframe?
+     JX JY JJ  setjustify
+     Minwidths? { Minwidths setTdefaults } { false setTdefaults? } ifelse
+     Leading cnvs " setLeading" + plt
+   } :PreparePage
+
+   { endpage
+     false --> .openplot
+     false --> .openpage } :ClosePage
+
+   { 
+     Footer { --> tablebody } forall
+     Exec1
+     newpage
+     PreparePage
+     tablebody 
+     Posx Posy 
+     plttable 
+\    Relative? { Relative } { Posx cnvs " " + Posy cnvs + plt } ifelse
+\    " tableblock" plt
+     false --> started?
+     0 --> iline
+     Exec2
+   } :reading
+
+   { reading .openplot { ClosePage } if
+\    0 --> iline
+   } :Page
+
+   {
+     started? not {
+        tablebody clear
+        Header { --> tablebody } forall
+        true --> started?
+     } if
+     --> tablebody
+     iline 1 + --> iline 
+     iline Maxlines ge { Page } if
+   } :writing
+
+end

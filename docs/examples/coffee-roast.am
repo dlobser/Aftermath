@@ -1,0 +1,73 @@
+\ title: If wishes were horses
+\ tag: Coffee roasting
+\ blurb: A roast log against the curve you meant to follow: smooth the bean temperature, take its derivative for rate of rise, and find the turning point.
+\
+\ Synthetic data: a bean-probe temperature logged once a second for eleven
+\ minutes. The "wish" is the smooth model curve. The "roast" is the same
+\ curve with thermocouple noise and a stall around nine minutes.
+
+"ClassPlots"    load
+"ClassMaFilter" load
+1773 --> randomseed
+
+661 signal :wish               \ the curve you meant to roast
+661 signal :roast              \ the curve you got
+661 signal :smooth
+661 signal :ror                \ rate of rise
+
+\ ---- bean temperature: the probe starts hot, falls to the turning point
+\      as the cold beans soak up heat, then climbs
+0. :t
+{ --> t
+  215. t -260. / exp 190. * -      \ the beans
+  t -25. / exp 165. * +            \ the probe forgetting the empty drum
+} :beantemp
+
+1. 0. 661 wish init
+<beantemp wish functionx
+
+wish --> roast
+{ randomg 0.4 * + } roast functiony
+{ swap 545. - 40. / dup * -1. * exp 3.5 * - } roast functionxy   \ the stall
+
+\ ---- a 31 second moving average, then the derivative
+31 "roast" mafilter obj :MA
+roast --> MA
+MA --> smooth
+
+smooth --> ror
+ror derive
+60. ror *                      \ degrees a second to degrees a minute
+
+1 fix
+smooth tmin :tpTemp :tpTime
+"Turning point:   " tpTemp cnvs + " C at " + tpTime cnvs + " s" + view
+"Rate of rise at  5 min: " 300. ror lookup cnvs + " C/min" + view
+"Rate of rise at  9 min: " 540. ror lookup cnvs + " C/min" + view
+"Dropped at:      " 660. smooth lookup cnvs + " C" + view
+
+\ ---- rate of rise only means something after the turning point
+521 signal :ror2
+120. 630. ror ror2 truncate
+521 signal :wishror
+wish --> smooth
+smooth derive
+60. smooth *
+120. 630. smooth wishror truncate
+
+plotL12 subplot obj :top
+plotL22 subplot obj :bottom
+{ "Bean temperature (C)"  } top,setYname
+{ "If wishes were horses" } top,setTitle
+{ "Time (seconds)"        } bottom,setXname
+{ "Rate of rise (C/min)"  } bottom,setYname
+
+"roast" StartPlot
+   dashedline color_black    wish  --> top
+   thickline  color_burgundy roast --> top
+   closeplot
+   dashedline color_black    wishror --> bottom
+   thickline  color_copper   ror2    --> bottom
+   closeplot
+FinishPlot
+FinishPlots

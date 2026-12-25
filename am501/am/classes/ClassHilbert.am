@@ -1,0 +1,60 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  hilbert ( size id --- ) :create
+\ --
+\ --------------------------------------------------------------
+
+"hilbert		( dt t1 size id --- )" --> classes
+{ "hilbert" :classname
+  ""        :Identify --> Identify
+            ^create
+  0           :Np  --> Np
+  Np ceiling2 :Np2
+
+  Np2 csignal :xc
+  Np2 signal  :xr
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Magnitude"          } setYname
+  { "Hilbert Transform"  } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :hilbert
+hilbert begin
+
+0. :T1
+0  :NP
+
+{ "<hilbert: " Identify + ">" + } :printing
+
+{
+  dup t1 --> T1
+  dup np --> NP
+  NP ceiling2 xc --> mp
+  NP          xr --> mp
+  NP ceiling2 swap --> xc xc pad
+  2. xc *= fft
+  0 xc np 2 / 1 + xc xc truncate
+  xc np ceiling2 xc pad= ifft= polar
+  0 NP xc xc truncate
+  xc xr realcopy
+  T1 xr --> t1
+  T1 xc --> t1
+} :writing
+
+{ xr } :reading
+
+end
+
+
+
+
+
+

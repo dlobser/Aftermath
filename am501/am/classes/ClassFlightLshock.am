@@ -1,0 +1,182 @@
+        "ClassInput" load
+       "ClassFilter" load
+       "ClassLshock" load
+"Flight/ClassFlight" load
+
+40000 :Lshk_Size
+
+\------------------------- Start of FlightTh class ---------------------------
+
+{ ^create
+
+ {rread} "t0" Lshk_Size "xr"     input  obj :xr
+0. 50. 9 10   Lshk_Size "xf"     filter obj :xf
+   20. .5 70.       140 "xrshk"  Lshock obj :xrshk
+   20. .5 70.       140 "xfrshk" Lshock obj :xfrshk
+   20. .5 70.       140 "xashk"  Lshock obj :xashk
+   20. .5 70.       140 "xfashk" Lshock obj :xfashk
+
+ xrshk,setRelative
+ xfrshk,setRelative
+ xashk,setAbsolute
+ xfashk,setAbsolute
+
+ "" :EvName
+
+} Flight class :FlightLshock FlightLshock begin
+
+\-----------------------------------------------------------------------------
+\- Public functions
+\-----------------------------------------------------------------------------
+
+  { "<FlightLshock object>" } :printing
+
+  0 vector :v
+  [ ]      :L
+  0        :i
+  0        :nv
+  0.       :timea
+  0.       :timeb
+
+  { ^writing
+    EventName --> EvName
+  } :writing
+
+  [
+\ [ { wis  find } { EvName "liftoff" eq {"wis.c.lf"}{"wis.t.lf"}ifelse } ]
+  [ { wis  find } { EvName "liftoff" eq {"wis.t.lf"}{"wis.t.lf"}ifelse } ]
+  [ { rmis find } { "rmis"     } ]
+  [ { lois find } { "lois"     } ]
+  [ { cl   find } { "wis.t.lf" } ]
+  [ default       { ""         } ]
+  ] :RawNameSwitch
+
+  { "[" FlightName + "." +
+    Gage RawNameSwitch switch! +
+    FlightName "tii05" eq { ".trs1" + } if
+    "]" + Gage + } :RawName
+
+  { RawPath Gage + } ::RawName
+
+  { --> Gage
+    EvName LshkParams switch{
+       aload --> timeb --> timea
+       dup length --> nv
+
+       dup xrshk,setParameters
+       dup xfrshk,setParameters
+       dup xashk,setParameters
+           xfashk,setParameters
+
+       qr  xrshk,setQ   qf  xfrshk,setQ
+       far xrshk,setF1  faf xfrshk,setF1
+       fbr xrshk,setF2  fbf xfrshk,setF2
+       nfr xrshk,setNf  nff xfrshk,setNf
+
+       qr  xashk,setQ   qf  xfashk,setQ
+       far xashk,setF1  faf xfashk,setF1
+       fbr xashk,setF2  fbf xfashk,setF2
+       nfr xashk,setNf  nff xfashk,setNf
+
+\      FlightName "." + EvName + ".shk." + Gage + view
+
+       timea timeb RawName -->> xr --> xf
+
+       xr --> xrshk  
+       0 1 nv 1 - { --> i
+          0 i xrshk,Parameters index index --> ta
+          1 i xrshk,Parameters index index --> tb
+          i xrshk index BuildXrshkTags
+       }for
+
+       xf --> xfrshk
+       0 1 nv 1 - { --> i
+          0 i xfrshk,Parameters index index --> ta
+          1 i xfrshk,Parameters index index --> tb
+          i xfrshk index BuildXfshkTags
+       }for
+
+
+       xr --> xashk  
+       0 1 nv 1 - { --> i
+          0 i xashk,Parameters index index --> ta
+          1 i xashk,Parameters index index --> tb
+          i xashk index BuildXrshkTags
+       }for
+
+       xf --> xfashk
+       0 1 nv 1 - { --> i
+          0 i xfashk,Parameters index index --> ta
+          1 i xfashk,Parameters index index --> tb
+          i xfashk index BuildXfshkTags
+       }for
+
+       0 1 nv 1 - { --> i
+          3 i xrshk,Parameters index index --> EventName
+          i xrshk index "rshk" DBname @view install
+       }for
+
+       0 1 nv 1 - { --> i
+          3 i xfrshk,Parameters index index --> EventName
+          i xfrshk index "frshk" DBname @view install
+       }for
+
+       0 1 nv 1 - { --> i
+          3 i xashk,Parameters index index --> EventName
+          i xashk index "ashk" DBname @view install
+       }for
+
+       0 1 nv 1 - { --> i
+          3 i xfashk,Parameters index index --> EventName
+          i xfashk index "fashk" DBname @view install
+       }for
+
+    }if
+  } :BuildLshock
+    
+\-----------------------------------------------------------------------------
+\- Class constants and variables
+\-----------------------------------------------------------------------------
+
+\-----------------------------------------------------------------------------
+\- Supporting functions building raw and filtered time histories
+\-----------------------------------------------------------------------------
+
+  { "[" EventName + "." + swap + "]" + Gage + } :DBname
+
+  { >v v cleartag 4 fix
+    "Input="      RthName                   + v --> tag
+    "Created="    date                      + v --> tag
+    "Event="      EventName                 + v --> tag
+    "Q="          1 fix qr             cnvs + v --> tag
+    "Ta="         5 fix ta             cnvs + v --> tag
+    "Tb="         5 fix tb             cnvs + v --> tag
+    "Tref="       xr,tr          4 fix cnvs + v --> tag
+    "Aref="       xr,atr                    + v --> tag
+    "SR="         1. xr dt /     2 fix cnvs + v --> tag
+    "SRO="        1. xr dt /     2 fix cnvs + v --> tag
+    "Nrejects="   xr,rejects np        cnvs + v --> tag
+  } :BuildXrshkTags
+
+
+  { >v v cleartag 4 fix
+    "Input="      RthName                        + v --> tag
+    "Created="    date                           + v --> tag
+    "Event="      EventName                      + v --> tag
+    "Q="          1 fix qf                  cnvs + v --> tag
+    "Ta="         5 fix ta                  cnvs + v --> tag
+    "Tb="         5 fix tb                  cnvs + v --> tag
+    "Tref="       xr,tr               4 fix cnvs + v --> tag
+    "Aref="       xr,atr                         + v --> tag
+    "SR="         1. xr dt /          2 fix cnvs + v --> tag
+    "SRO="        1. xr dt /          2 fix cnvs + v --> tag
+    "Nrejects="   xr,rejects np             cnvs + v --> tag
+    "Transition=" xr dt xf,transition 3 fix cnvs + v --> tag
+    "Tloss="      xr dt xf,tloss      3 fix cnvs + v --> tag
+    "Fc="         xf,f2               1 fix cnvs + v --> tag
+    "Nu="         xf,nu1                    cnvs + v --> tag
+  } :BuildXfshkTags
+
+end
+
+

@@ -1,0 +1,101 @@
+"ClassSpline" load
+
+{ 
+  "" :Identify --> Identify
+
+  0 :ac --> ac
+  0 :ar --> ar
+
+  0 matrix :m
+  0 matrix :mt
+  0 signal :x
+  0 signal :y
+  0 signal :z
+  0 vector :v
+  0 vector :vr
+  0 vector :vx
+  0 matrix :matin
+  0 signal :xin
+  0 signal :yin
+
+  1.e19 :BIG
+
+} root class :Expand Expand begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+  1000 "S"  Spline obj :S
+
+  0 :Nr
+  0 :Nc
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+  { "<Expand:" Identify + ">" + } :printing
+
+  { x y m } :reading
+
+  { >matin >yin >xin
+
+    matin nr 1 - ar 1 + * 1 + --> Nr
+    matin nc 1 - ac 1 + * 1 + --> Nc
+    Nr       Nc *   m  --> mp
+    matin nr Nc *   mt --> mp
+    Nr              y  --> mp
+    Nc              x  --> mp
+    Nr       Nc max z  --> mp
+    Nr       Nc max v  --> mp
+    Nr       Nc max vr --> mp
+    Nr       Nc max vx --> mp
+
+    0  0. Nr       Nc     m  init m  zero
+    0  0. matin nr Nc     mt init mt zero
+    1. 0. Nc              x  init
+    1. 0. Nr              y  init
+    1. 0. Nr       Nc max z  init
+
+    Nc S,setN
+    0 1 matin nr 1 - { --> i
+       i matin z copyr= --> v 
+       Remove
+       v --> S
+       i S mt copyry
+    }for
+    xin -->> v -->> S --> x
+
+    Nr S,setN
+    0 1 Nc 1 - { --> i
+       i mt z copyc= -->> v --> S
+       i S m copycy
+    }for
+    yin -->> v -->> S --> y
+
+  } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+  { --> Nc --> Nr } :setDimensions
+  { --> ac --> ar } :setResolution
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+  { v --> vr
+    v clear
+    { dup BIG lt {over over --> v}if } vr functionxy
+  } :Remove
+
+end
+
+

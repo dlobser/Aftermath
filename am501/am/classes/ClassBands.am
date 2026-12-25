@@ -1,0 +1,277 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load
+
+\ --------------------------------------------------------------
+\ -- overall {                 } :create
+\ --         {        --- real } :reading
+\ --         { vector ---      } :writing
+\ --------------------------------------------------------------
+
+  "overall" --> classes
+{ "overall" :classname
+            :Identify
+            ^create
+
+  0 vector :spec
+
+  0. :sum
+  0. :alpha
+  0. :x1
+  0. :y1
+  0. :x2
+  0. :y2
+  0. :grms
+  0  :i
+} pltclass class :overall overall begin
+
+  { "<overall:" Identify + ">" + } :printing
+  { grms                         } :reading
+
+  { dup np spec --> mp --> spec
+    0. --> sum
+    1 1 spec np 1 - {
+      @ 1 - spec index --> y1 --> x1
+            spec index --> y2 --> x2
+      y2 y1 / ln
+      x2 x1 / ln /
+      1. + --> alpha
+      x1 y1 * alpha /
+      x2 x1 / alpha ** 1. - * sum + --> sum
+    }for
+    sum sqrt --> grms
+  } :writing
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  splbands ( b1 b2 size  ---        ) :create
+\ --           (             --- vector ) :reading
+\ --           (      signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"splbands	( b1 b2 size id --- )" --> classes
+{ "splbands"                                :classname
+                                            :Identify
+                                            ^create
+                                            :size
+                                            :b2
+                                            :b1
+  3                                         :Bpo
+  1                                         :navg
+  1 signal                                  :x
+  0 vector                                  :vout
+    navg size Identify ".gxx" + autopsd obj :gxx 
+  0.                                        :oaspl 
+  \ ---------------- Object Plot Parameters --------------------
+-5  Scaley,setLin
+
+  <logxaxis                                      setXaxis -3  Scalex,setLog
+  <linyaxis                                      setYaxis 10. Scaley,setMajor
+  { 1 1 -1 -10                                 } setGrid
+  { "Frequency (hz)"                           } setXname
+  { "Sound Pressure Level (dB re: 2.9e-9 psi)" } setYname
+  { "One Third Octave Band Spectrum"           } setTitle
+  { plotnorm                                   } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :splbands
+
+splbands begin
+
+{ drop "splbands" } :classname
+{ "<splbands: " Identify + ">" + } :printing
+
+{ b1   cnvs   "  " + 
+  b2   cnvs + "  " + 
+  size cnvs +        } :showparams
+
+{ 20. / exp10 2.9e-9 * } :dbi 
+ 
+{ --> Bpo Bpo --> bpo       } :setBpo
+{ --> navg navg gxx,setNavg } :setNavg
+{ gxx,setWindow             } :setWindow
+{ oaspl                     } :overall
+
+0 vector :vdummy
+{ >vdummy 0. 
+  0 1 vdummy np 1 - {
+    1 vdummy fetch swap drop dbi dup * +
+  } for sqrt spl
+} :VectorOaspl
+
+{ >vdummy 0. 
+  0 1 vdummy np 1 - {
+    vdummy index swap drop dbi dup * +
+  } for sqrt spl
+} ::VectorOaspl
+
+{ b1 b2 rot vout bands= VectorOaspl --> oaspl } :setGxx
+
+{ Bpo --> bpo
+  b2 b1 - 1 + vout --> mp
+  dup
+  [
+  [ { signal? } { >x x --> gxx 
+                  b1 b2 gxx  vout bands= 
+                  VectorOaspl --> oaspl               } ]
+  [ { vector? } { --> vout vout VectorOaspl --> oaspl } ]
+  ] case
+} :writing
+
+{ vout } :reading
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  psdbands ( b1 b2 size  ---        ) :create
+\ --           (             --- vector ) :reading
+\ --           (      signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"psdbands		( b1 b2 size id ---)" --> classes
+{ "psdbands"                                :classname
+                                            :Identify
+                                            ^create
+                                            :size
+                                            :b2
+                                            :b1
+  3                                         :Bpo
+  0                                         :b
+  0.                                        :oagrms
+  1                                         :navg
+  1 signal                                  :x
+  0 vector                                  :vout
+    navg size Identify ".gxx" + autopsd obj :gxx 
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                       setXaxis 4 Scalex,setLog
+  <logyaxis                       setYaxis 4 Scaley,setLog
+  <logloggrid                     setGrid
+  { "Frequency (hz)"            } setXname
+  { "g**2/hz"                   } setYname
+  { "One Third Octave Band PSD" } setTitle
+  { plotnorm                    } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :psdbands
+
+psdbands begin
+
+{ drop "psdbands" } :classname
+{ "<psdbands: " Identify + ">" + } :printing
+
+{ b1   cnvs   "  " + 
+  b2   cnvs + "  " + 
+  size cnvs +        } :showparams
+
+{ -->> size gxx,setSize     } :setSize
+{ --> Bpo Bpo --> bpo       } :setBpo
+{ --> navg navg gxx,setNavg } :setNavg
+{ gxx,setWindow             } :setWindow
+{ oagrms                    } :overall
+
+0 vector :vdummy
+{ >vdummy
+
+  b2 b1 - 1 + vdummy np gt{
+     "You appear to be requesting bands beyond the Nyquist" message
+     "frequency in an object of psdbands."                  message
+     stop
+  }if
+
+  0. 
+  b1 1 b2 { --> b
+    b b1 - 1 vdummy fetch swap drop
+    b bandfu b bandfl - * +
+  } for sqrt
+} :VectorOagrms
+
+{ Bpo --> bpo
+  b2 b1 - 1 + vout --> mp
+  dup 
+  [
+  [ { signal? } { >x 
+                  x --> gxx
+                  b1 b2 gxx vout pbands=
+                  VectorOagrms --> oagrms               } ]
+  [ { vector? } { --> vout vout VectorOagrms --> oagrms } ]
+  ] case
+} :writing
+
+{ vout } :reading
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  cwpsdbands ( fa fb df size  ---        ) :create
+\ --             (                --- vector ) :reading
+\ --             (         signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"cwpsdbands        ( fa fb df size id ---)" --> classes
+{ "cwpsdbands"                              :classname
+                                            :Identify
+                                            ^create
+                                            :size
+                                            :fdel
+                                            :fb
+                                            :fa
+  0                                         :b2
+  0                                         :b1
+  0                                         :b
+  0.                                        :oagrms
+  1                                         :navg
+  1 signal                                  :x
+  0 vector                                  :vout
+    navg size Identify ".gxx" + autopsd obj :gxx 
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                       setXaxis 4 Scalex,setLog
+  <logyaxis                       setYaxis 4 Scaley,setLog
+  <logloggrid                     setGrid
+  { "Frequency (hz)"            } setXname
+  { "g**2/hz"                   } setYname
+  { "One Third Octave Band PSD" } setTitle
+  { plotnorm                    } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :cwpsdbands
+
+cwpsdbands begin
+
+{ drop "cwpsdbands" } :classname
+{ "<cwpsdbands: " Identify + ">" + } :printing
+
+{ fa   cnvs   "  " + 
+  fb   cnvs + "  " + 
+  fdel cnvs + "  " +
+  size cnvs +        } :showparams
+
+{ -->> size gxx,setSize     } :setSize
+{ --> navg navg gxx,setNavg } :setNavg
+{ gxx,setWindow             } :setWindow
+{ oagrms                    } :overall
+
+\0 vector :vdummy
+\{ >vdummy 0. 
+\  b1 1 b2 { --> b
+\    b b1 - 1 vdummy fetch swap drop
+\    b bandfu b bandfl - * +
+\  } for sqrt
+\} :VectorOagrms
+
+{ fb fa - fdel / cnvi 2 + vout --> mp
+  dup
+  [
+  [ { signal? } { >x 
+                  x --> gxx
+                  fa fb fdel gxx vout cwpbands=
+!
+\                 VectorOagrms --> oagrms               
+                                                        } ]
+  [ { vector? } { --> vout vout VectorOagrms --> oagrms } ]
+  ] case
+} :writing
+
+{ vout } :reading
+
+end

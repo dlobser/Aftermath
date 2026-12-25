@@ -1,0 +1,78 @@
+"analysis1" load
+
+{ "psdgray" :classname
+            :Identify
+  ^create
+  4 swap "im"  Image   obj :im
+  1 swap "gxx" autopsd obj :gxx
+
+  0 signal    :x
+    1         :navg
+    0.        :Fa
+  100.        :Fb
+    5.        :size
+     .2       :step
+"rectangular" :window
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  6 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Frequency (hz)"        } setXname
+  { "g**2/hz"               } setYname
+  { "Time Varying Auto PSD" } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :psdgray
+psdgray begin
+
+  { "<psdgray: " Identify + ">" + } :printing
+
+  0. :Ta
+  0. :Tb
+  0. :ta
+  0. :tb
+  0. :size2
+
+  10000 signal :y
+  10000 vector :vv
+
+  { --> Fa     } :setFlow
+  { --> Fb     } :setFhigh
+  { --> navg   } :setNavg
+  { --> window } :setWindow
+  { --> size   } :setSize
+  { --> step   } :setStep
+
+  { >x
+    x xmin --> Ta
+    x xmax --> Tb
+
+    Fa     gxx,setFlow
+    Fb     gxx,setFhigh
+    navg   gxx,setNavg
+    window gxx,setWindow
+
+    size 2. / --> size2
+
+    im,clear
+
+    Ta size2 + Tb size2 - Fa Fb im,setRange
+
+    Ta        --> ta
+    ta size + --> tb
+    { tb Tb le }
+    {
+      ta size2 + cnvs view
+      ta tb x y truncate --> gxx 
+      gxx --> vv
+      vv --> im
+      ta step + --> ta
+      tb step + --> tb
+    } while
+
+  } :writing
+
+  { im } :reading
+
+end
+

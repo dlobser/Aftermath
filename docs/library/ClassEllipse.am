@@ -1,0 +1,213 @@
+"ClassDistributions" load
+
+{ "" :Identify --> Identify
+
+  0. :rx
+  0. :ry
+  0. :rq
+  0. :rp
+  1. :rexpand
+
+  0. :mx
+  0. :my
+  0. :sx
+  0. :sy
+  0. :rxy
+
+  0. :c11
+  0. :c12
+  0. :c22
+  0. :ci11
+  0. :ci12
+  0. :ci22
+
+  1000 :nellipse nellipse 2 / :nellipse2
+
+  0  vector :v0
+  0  vector :vxy
+
+  0  matrix :C
+  4  matrix :CI
+
+      7 signal :xparams
+  10000 signal :x1
+  10000 signal :x2
+  10000 vector :v1
+  10000 vector :v2
+  10000 vector :vellipse
+
+} root class :ellipse ellipse begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0. :rx1
+0. :rx2
+0. :rxx
+0. :ryp
+0. :ryn
+0. :rd
+
+chisq obj :Chi 2 --> Chi
+
+0 signal :xdata
+0 signal :ydata
+0 matrix :A
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<ellipse:" Identify + ">" + } :printing
+
+{ @ vector? { buildC }{ buildEllipse }ifelse } :writing
+
+{ vellipse } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ -->> nellipse 2 / --> nellipse2 } :setNellipse
+{ --> rexpand                     } :setExpand
+
+{ dup np 7 ne{ "Expecting 7 parameters: mx, my, sx, sy, c11, c22, c12" view
+               "in ClassEllipse. Stopping."                            view
+               stop }if
+
+  --> xparams
+  xparams[ 0 ] --> mx
+  xparams[ 1 ] --> my
+  xparams[ 2 ] --> sx
+  xparams[ 3 ] --> sy
+  xparams[ 4 ] --> c11
+  xparams[ 5 ] --> c22
+  xparams[ 6 ] --> c12
+
+  4 --> C,mp
+  4 --> CI,mp
+
+  0 c11 c12 c12 c22 2 2 C init
+  C -->> CI inv
+
+  0 0 CI index --> ci11
+  0 1 CI index --> ci12
+  1 1 CI index --> ci22
+
+} :setParams
+
+{ xparams } :params
+
+{ my - --> ry mx - --> rx
+  rx ci11 *
+  ry ci12 * + rx *
+  rx ci12 *
+  ry ci22 * + ry * +
+  -->> rq
+} :calcq
+
+{ -->> rq Chi,F -->> rp } :calcp
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ >v0
+  v0,np @@ --> xdata,mp --> ydata,mp --> vxy,mp
+  v0 swapxy= -->> xdata @ mean --> mx sdev --> sx
+  v0 swapxy= -->> ydata @ mean --> my sdev --> sy
+  0 xdata ydata cor --> rxy
+
+  mx -1. * xdata +
+  my -1. * ydata +
+
+  ydata --> vxy xdata vxy copyx
+
+  vxy,np 2 * @ --> A,mp --> C,mp
+  vxy -->> A --> C
+  A transpose
+  A C * 1. vxy,np 1 - cnvr / C *
+  0 0 C index --> c11
+  0 1 C index --> c12
+  1 1 C index --> c22
+
+  C -->> CI inv
+  0 0 CI index --> ci11
+  0 1 CI index --> ci12
+  1 1 CI index --> ci22
+
+  xparams clear
+  mx  --> xparams
+  my  --> xparams
+  sx  --> xparams
+  sy  --> xparams
+  c11 --> xparams
+  c22 --> xparams
+  c12 --> xparams
+
+} :buildC
+
+{ mx - --> rxx
+  4. ci12 sq * rxx sq *
+  4. ci22 * ci11 rxx sq * rq rexpand * - * - 0. max sqrt --> rd
+  -2. ci12 * rxx * rd + 2. ci22 * / my + -->> ryp
+} :calcyp
+
+{ mx - --> rxx
+  4. ci12 sq * rxx sq *
+  4. ci22 * ci11 rxx sq * rq rexpand * - * - 0. max sqrt --> rd
+  -2. ci12 * rxx * rd - 2. ci22 * / my + -->> ryn
+} :calcyn
+
+{ @* } :sq
+
+{ --> rp
+  rp Chi,Fi --> rq
+  nellipse2 --> x1,mp nellipse2 --> v1,mp
+  nellipse2 --> x2,mp nellipse2 --> v2,mp nellipse --> vellipse,mp
+
+  ci22 rq * rexpand * ci11 ci22 * ci12 sq - / sqrt mx over - --> rx1 mx + --> rx2
+
+  rx2 rx1 - nellipse2 1 - cnvr / rx1 nellipse2 x1 init= --> x2
+
+  { calcyn } x1 functionx
+  { calcyp } x2 functionx
+  x1 -->  v1
+  x2 -->> v2 reverse 1 v2,np 1 - v2 @truncate
+  v1 -->> vellipse v2 append
+} :buildEllipse
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+{ '--------------------------------------------------------------------------' message
+  '- '                                                                         message
+  '- ClassEllipse'                                                             message
+  '-'                                                                          message
+  '-   For a given probability (p), a vector of x,y points, and assuming a'    message
+  '-   bivariate normal distribution, calculate the ellipse that contains the' message
+  '-   (1-p) of the points.'                                                   message
+  '- '                                                                         message
+  '--------------------------------------------------------------------------' message
+  '-'                                                                          message
+  '- Creating:  "E" ellipse obj :E'                                            message
+  '-'                                                                          message
+  '- Writing:   v  --> E   \ input the vector of data'                         message
+  '-            .9 --> E   \ calculate the ellipse containing 90% of data'     message
+  '-'                                                                          message
+  '- Reading:          E   \ returns the ellipse in a vector'                  message
+  '-'                                                                          message
+  '--------------------------------------------------------------------------' message
+  '- Other functions:'                                                         message
+  '-'                                                                          message
+  '- 1000  E,setNellipse  \ set the number of points in the returned ellipse'  message
+  '- .1 .2 E,calcq        \ calculate q (distance) for point (0.1,0.2)'        message
+  '- 3.44  E,calcp        \ calculate probability p for a given q (distance)'  message
+  '-'                                                                          message
+  '--------------------------------------------------------------------------' message
+} :help
+
+\------------------------------------------
+end

@@ -1,0 +1,122 @@
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassDistributions" load
+"ClassTestNormality" load
+"ClassPdf2"          load
+"ClassPsd"           load
+
+\ --------------------------------------------------------------
+\ --
+\ --  stationarity (     id ---      ) :create
+\ --               (        --- real ) :reading
+\ --               ( signal ---      ) :writing
+\ --
+\ --------------------------------------------------------------
+"stationarity 	( {..} size id --- )" --> classes
+{ "stationarity" :classname
+  ""       :Identify --> Identify
+           ^create
+  0        :totalDOF
+  0        :ndof
+  100      :Nseg
+  100      :nseg
+  0        :nt
+  0 signal :xdat
+  0 signal :y
+  0 signal :stats
+  0 vector :vqq
+
+  0. :pvalue
+  0. :rho
+  0. :fa
+  0. :fb
+
+  { sdev @* } :operation
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "Expected"                          } setXname
+  { "Observed"                          } setYname
+  { "Q-Q Plot"                          } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :stationarity stationarity begin
+
+\-------------------------------------------------------------------
+\- Class Variables
+\-------------------------------------------------------------------
+
+  100 vector :PccKernel
+
+          "Pcc" pdf2          obj :Pcc
+          "tn"  testnormality obj :tn
+  1 0     "gxx" autopsd       obj :gxx
+
+  0 :i
+
+\-------------------------------------------------------------------
+\- Intrinsic functions
+\-------------------------------------------------------------------
+
+  { "<stationarity>" } :printing
+
+  {pvalue} :reading
+
+  { dup np xdat --> mp --> xdat
+
+    fa fb lt{ fb fa - xdat dt * 2. * 1. min xdat np cnvr * nint --> totalDOF }
+            { xdat np                                           --> totalDOF }ifelse
+
+    totalDOF cnvr 2. / sqrt nint tn,calcNdof --> nseg
+    nseg Nseg min --> nseg
+    xdat np nseg / -->> nt --> ndof
+    fa fb lt{ fb fa - xdat dt * 2. * nt cnvr * nint --> ndof }if
+
+  } :calcndof
+
+  { calcndof
+
+    nt   y --> mp
+    nseg stats --> mp
+    fa fb lt{ nt ceiling2 gxx,setSize }if
+
+    stats clear
+    0 --> i
+    nseg{ i nt xdat y truncate= operation --> stats
+          i nt + --> i
+        }repeat
+
+    stats -->> tn --> pvalue tn,tn_rho --> rho
+    tn,tn_qq @ vqq --> mp --> vqq
+
+    xdat dt nt cnvr *       stats --> dt
+    stats dt .5 * xdat t1 + stats --> t1
+
+  } :writing
+
+\-------------------------------------------------------------------
+\- Public functions
+\-------------------------------------------------------------------
+
+{ >operation } :setOperation
+
+{ 2 max --> Nseg                             } :setNsegments
+{ { mean    } setOperation 0. -->> fa --> fb } :setMean
+{ { sdev @* } setOperation 0. -->> fa --> fb } :setVariance
+{ { @ dot   } setOperation 0. -->> fa --> fb } :setSumSquares
+
+{ --> fa fa fb ne{ <PsdVariance setOperation }{ setVariance }ifelse } :setF1
+{ --> fb fa fb ne{ <PsdVariance setOperation }{ setVariance }ifelse } :setF2
+
+{ vqq } :qq
+
+\-------------------------------------------------------------------
+\- Private functions
+\-------------------------------------------------------------------
+
+{ --> gxx fa fb gxx psdband fb fa - * } :PsdVariance
+
+end

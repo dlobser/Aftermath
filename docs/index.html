@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-version="2026.12.25">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftermath: a living manual</title>
+<meta name="description" content="Aftermath, a stack language for signal analysis by Greg Lobser, running in the browser with its manual.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d1c1a'/%3E%3Cpath d='M4 20 Q8 4 12 16 T20 16 T28 12' fill='none' stroke='%23f6f3ec' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2026.12.25">
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="#/">
+    <svg viewBox="0 0 64 28" aria-hidden="true"><path d="M2 20 C8 20 8 4 14 4 S20 24 26 24 S32 9 38 9 S43 19 48 19 S53 14 62 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>Aftermath</span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/tour" data-tab="tour">Tour</a>
+    <a href="#/examples" data-tab="examples">Examples</a>
+    <a href="#/play" data-tab="play">Workbench</a>
+    <a href="#/ref" data-tab="ref">Reference</a>
+    <a href="#/library" data-tab="library">Library</a>
+    <a href="#/about" data-tab="about">About</a>
+  </nav>
+  <span class="engine" id="engine" title="Interpreter status">starting…</span>
+</header>
+<main id="view" tabindex="-1"></main>
+<noscript><p style="padding:2rem">This manual runs the Aftermath interpreter in your browser, which needs JavaScript.</p></noscript>
+<script src="tour.js?v=2026.12.25"></script>
+<script src="app.js?v=2026.12.25"></script>
+</body>
+</html>

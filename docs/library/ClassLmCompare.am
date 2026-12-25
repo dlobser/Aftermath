@@ -1,0 +1,147 @@
+"ClassDataframe"     load
+"ClassLm"            load
+"ClassMatrix"        load
+"ClassDistributions" load
+
+{ "" :Identify --> Identify
+
+  "" :Smodel
+  "" :Smodel_small
+  "" :Smodel_large
+  "" :Salt
+
+  0. :rss_small
+  0. :rss_large
+  0. :fstat
+  0. :pval
+ -1. :na
+  0  :df_small
+  0  :df_large
+  6  :maxFormat
+
+  0  :n
+  0  :p
+  0  :q
+
+  [ ] :Formats
+
+  "dfx"      dataframe   obj :dfx
+  "lm_small" linearmodel obj :lm_small
+  "lm_large" linearmodel obj :lm_large
+
+  Fdist obj :FF
+
+} root class :lmcompare lmcompare begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<lmcompare:" Identify + ">" + } :printing
+
+{ fstat } :reading
+
+{ ::valuein
+  valuein @ classname TypeSwitch switch ! } :writing
+
+[
+[ "string" { --> Smodel buildModels } ]
+[ "int"    { enter                  } ]
+[  default { "not found" view       } ]
+] :TypeSwitch
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> na
+  na dfx,setNA
+} :setNA
+
+{       --> maxFormat
+  maxFormat dfa,setMaxFormat
+  maxFormat dfb,setMaxFormat  } :setMaxFormat
+
+{ Formats clear { --> Formats }forall } :setFormats
+
+
+{ --> lm_small lm_small,data --> lm_large } :enter
+
+{
+  Smodel ":" parse= 2 ne{
+     'Stopping.'                              view
+     'Build a model in the following format:' view
+     '"y ~ x1 x2 x3 : x4" --> lmc'            view
+     stop
+  }if
+
+  strip --> Salt
+  strip --> Smodel_small
+  Smodel_small " + " + Salt + --> Smodel_large
+
+  Smodel_small --> lm_small
+  Smodel_large --> lm_large
+
+  lm_small,RSS --> rss_small
+  lm_large,RSS --> rss_large
+
+  lm_small,nden --> df_small
+  lm_large,nden --> df_large
+
+  lm_small,n    --> n
+  lm_large,p    --> p
+  lm_small,p    --> q
+
+  rss_small rss_large - p q - cnvr /
+  rss_large             n p - cnvr /    / 0.0 max --> fstat
+
+  p q - n p -     --> FF
+  1. fstat FF,F - --> pval
+
+} :buildModels
+
+{ maxFormat                                       dflmc,setMaxFormat
+  Formats                                         dflmc,setFormats
+                                                  dflmc,clearall
+  ""                                              dflmc,Out
+  "Small Model: " Smodel_small +                  dflmc,Out
+  "Large Model: " Smodel_large +                  dflmc,Out
+  ""                                              dflmc,setTitle
+  [ "Model" "Df" "Sum Sq" "MS" "F-stat" "p-val" ] dflmc,enterColNames
+  [ "Small" df_small rss_small                  ] dflmc,addRecord
+  [ "Large" df_large rss_large                  ] dflmc,addRecord
+  [                                             ] dflmc,addRecord
+  [ "Difference"
+    df_small  df_large  -
+    rss_small rss_large -
+    rss_small rss_large - df_small df_large - cnvr /
+    fstat
+    pval                                             ] dflmc,addRecord
+
+  dflmc,build
+  dflmc,showTable
+
+} :anova
+
+{ lm_small,summary
+  lm_small,CoefTable
+  lm_large,CoefTable
+  anova
+} :summary
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end
+
+"dflmc" dataframe obj :dflmc

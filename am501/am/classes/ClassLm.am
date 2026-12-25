@@ -1,0 +1,452 @@
+"ClassDataframe"     load
+"ClassMatrix"        load
+"ClassDistributions" load
+
+{ ""  :Identify --> Identify
+  ""  :Smodel
+  ""  :Sresponse
+  [ ] :Lfactors
+  [ ] :Lfactorsi
+  [ ] :Formats
+
+  0.  :RSS
+  0.  :TSS
+  0.  :R2
+  0.  :R2a
+  0.  :se
+  0.  :var_model
+  0.  :var_null
+  0.  :fstat
+  0.  :pval
+  0   :n
+  0   :p
+  0   :nnum
+  0   :nden
+  0   :nfactors
+  0   :neq
+  0   :ieq
+  0   :ndata
+
+  true :weighted?
+
+ 10000 :size
+100000 :msize
+     6 :maxFormat
+
+ "dfi"  dataframe obj :dfi
+ "dfis" dataframe obj :dfis
+        Fdist     obj :FF
+
+  msize "X"    Matrix obj :X
+  msize "Y"    Matrix obj :Y
+  msize "B"    Matrix obj :B
+  msize "C"    Matrix obj :C
+   size signal :xwrk
+   size signal :ywrk
+   size signal :xresiduals
+   size signal :xse
+   size signal :xcoef
+   size signal :xt
+   size signal :xp
+   size signal :xmean
+   size signal :xsdev
+      0 signal :xlevels
+      0 signal :xeffects
+
+   student obj :tt
+
+} root class :linearmodel linearmodel begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+"" :S
+0  :ii
+0  :jj
+0  :i
+0  :j
+0  :k
+0  :i1
+0  :n1
+0  :n2
+0  :n3
+
+[ ] :Lrecord
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<lm:" Identify + ">" + } :printing
+
+{ ::valuein
+  valuein @ classname TypeSwitch switch ! } :writing
+
+[
+[ "string" { buildFactors buildModel solveModel } ]
+[ "list"   { enterFactors buildModel solveModel } ]
+[ "int"    { enter                              } ]
+[  default { "not found" view                   } ]
+] :TypeSwitch
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ maxFormat dfis,setMaxFormat dfis,summary   } :summary
+{ maxFormat dfis,setMaxFormat dfis,showTable } :showTable
+
+{ dfi,factor                  } :factor
+{ dfi,factors                 } :factors
+{ dfi,showfactors             } :showfactors
+{ xresiduals                  } :residuals
+{ dfi,data                    } :data
+{ dfi,enter dfi,data --> dfis } :enter
+{ Lfactors{ view}forall       } :showFactors
+{ Lfactorsi{view}forall       } :showFactorsi
+
+{ true  --> weighted?         } :setWeighted
+{ false --> weighted?         } :setUnweighted
+{       --> maxFormat
+  maxFormat dfa,setMaxFormat
+  maxFormat dfb,setMaxFormat  } :setMaxFormat
+
+{ Formats clear { --> Formats }forall } :setFormats
+
+{ --> Smodel
+  Smodel "~" parse swap strip --> Sresponse
+  Lfactorsi clear " + " parse= { --> Lfactorsi }repeat Lfactorsi reverse
+
+} :buildFactors
+
+{ --> Sresponse Lfactorsi clear { --> Lfactorsi }forall
+} :enterFactors
+
+{ k 1 + --> k } :inck
+
+{
+  Lfactorsi length --> xlevels,mp  xlevels  clear
+  Lfactorsi length --> xeffects,mp xeffects clear
+  Lfactorsi{ dfi,levels 1 max cnvr --> xlevels }forall
+  0 1 xlevels,np 1 - { xlevels index 1.5 gt{ 1. }{ 0. }ifelse --> xeffects }for
+
+  0                 --> ieq
+  xeffects sum nint --> neq
+  dfi,nrows2        --> ndata
+
+  0 0. dfi,nrows2 neq + xlevels sum nint X,init
+  0 0. dfi,nrows2 neq + 1                Y,init
+
+  0 --> k
+  Lfactors clear
+  0 1 Lfactorsi length 1 - { --> i
+     Lfactorsi[ i ] dfi,factor{
+        @ np --> xwrk,mp --> xwrk
+        Lfactorsi[ i ]   --> Lfactors
+        xlevels[ i ] 1.0 le{
+           k xwrk X,m copyc inck
+        }{
+           xwrk,np --> ywrk,mp xwrk --> ywrk
+           0 1 xlevels[ i ] nint 1 - { --> ii
+              ywrk clear
+              0 1 xwrk,np 1 - { --> jj
+                 xwrk[ jj ] nint ii eq{ 1. }{ 0. }ifelse --> ywrk
+              }for
+              k ywrk X,m copyc
+              weighted?{ ywrk sum }{ 1.0 }ifelse ndata ieq + k X,m --> index
+              inck
+           }for
+           ieq 1 + --> ieq
+        }ifelse
+     }{
+        "intercept" --> Lfactorsi[ i ]
+        dfi,nrows2 @ --> xwrk,mp --> xwrk,np
+        0. xwrk * 1. xwrk +
+        k xwrk X,m copyc inck
+     }ifelse
+  }for
+  Sresponse --> Lfactors
+
+  Sresponse dfi,factor{ --> xwrk }{
+     "Response name " Sresponse + " not found. Stopping." + view
+     stop
+  }ifelse
+  0 xwrk Y,m copyc
+
+  Lfactors dfis,buildTable
+
+  buildModelName
+
+  xeffects max 0.0 gt{
+     Lrecord clear
+     0 1 Lfactorsi length 1 - { --> ii
+        xlevels[ ii ] 1. le{
+           Lfactorsi[ ii ] --> Lrecord
+        }{
+           0 1 xlevels[ ii ] nint 1 - { --> jj
+              Lfactorsi[ ii ] "." + jj ii 1 - dfis,Ltable2 index index + --> Lrecord
+           }for
+        }ifelse
+     }for
+     Lfactorsi clear Lrecord{ --> Lfactorsi }forall
+     Lrecord clear
+  }if
+
+} :buildModel
+
+{ \=========================================
+  \= Coefficient Estimates
+  \=========================================
+
+  X transpose= X *=
+  X transpose= Y *= solve=
+  @ matrix?{ -->> B --> xcoef                                    }
+           { "Singular matrix. No solution. Stopping." view stop }ifelse
+
+  \=========================================
+  \= Basic statistics
+  \=========================================
+
+  Y @ nr --> xwrk,mp --> xwrk xwrk mean -1. * xwrk + xwrk xwrk dot --> TSS
+
+  Y X B *= -=               --> xresiduals
+  xresiduals @ dot          --> RSS
+  dfi,nrows2                --> n
+  B,m,nr                    --> p
+  RSS n p - cnvr / sqrt     --> se
+  1. RSS TSS / -            --> R2
+  RSS n p - cnvr /          --> var_model
+  TSS n 1 - cnvr /          --> var_null
+  1. var_model var_null / - --> R2a
+  p 1 -                     --> nnum
+  n p -                     --> nden
+
+  nnum 0 eq{ 0. --> fstat 1. --> pval }{
+     TSS RSS - nnum cnvr /
+     RSS       nden cnvr / /   --> fstat
+
+     nnum nden --> FF
+     1. fstat 0. max FF,F -    --> pval
+  }ifelse
+
+
+  \=========================================
+  \= Correlation Matrix
+  \=========================================
+
+  Lfactorsi[ 0 ] "intercept" eq{
+     X,m nr @ --> xwrk,mp --> ywrk,mp
+     0 0. X,m nc X,m nc C,init
+     0 1 C,m nr 1 - { --> i
+       i C,m nr 1 - eq{ 0     Y,m xwrk copyc }
+                      { i 1 + X,m xwrk copyc }ifelse
+       i 1 C,m nc 1 - { --> j
+         j C,m nr 1 - eq{ 0     Y,m ywrk copyc }
+                        { j 1 + X,m ywrk copyc }ifelse
+         0 xwrk ywrk cor @
+            i j C,m --> index
+            j i C,m --> index
+       }for
+     }for
+  }{
+     X,m nr @ --> xwrk,mp --> ywrk,mp
+     0 0. X,m nc 1 + X,m nc 1 + C,init
+     0 1 C,m nr 1 - { --> i
+       i C,m nr 1 - eq{ 0 Y,m xwrk copyc }
+                      { i X,m xwrk copyc }ifelse
+       i 1 C,m nc 1 - { --> j
+         j C,m nr 1 - eq{ 0 Y,m ywrk copyc }
+                        { j X,m ywrk copyc }ifelse  \#####
+         0 xwrk ywrk cor @
+            i j C,m --> index
+            j i C,m --> index
+       }for
+     }for
+  }ifelse
+
+  xmean clear
+  xsdev clear
+  0 1 X,m nc 1 - { --> i
+     i X,m xwrk copyc
+     xwrk mean --> xmean
+     xwrk sdev --> xsdev
+  }for
+  0 Y,m xwrk copyc
+  xwrk mean --> xmean
+  xwrk sdev --> xsdev
+
+  \=========================================
+  \= Coefficient standard errors
+  \=========================================
+
+  X transpose= X *= inv= X diagonal= --> xse
+  { sqrt } xse functiony
+  se xse *
+
+  \=========================================
+  \= Student t-values
+  \=========================================
+
+  xcoef xse -->> xt /
+
+  \=========================================
+  \= P-values
+  \=========================================
+
+  n p - --> tt
+  xp  clear
+  0 1 xt,np 1 - { --> i
+    1. xt[ i ] abs tt,F - 2. * --> xp
+  }for
+
+} :solveModel
+
+{ dflm,clearall
+  maxFormat dflm,setMaxFormat
+  ""                                                dflm,Out
+  "" Smodel length 7 + { "-" + }repeat              dflm,Out
+  "Model: "       Smodel +                          dflm,Out
+  "" Smodel length 7 + { "-" + }repeat              dflm,Out
+  "Coefficients:"                                   dflm,setTitle
+  [ "Factor" "Estimate" "Std Err" "t-val" "p-val" ] dflm,enterColNames
+
+  0 1 p 1 - { --> i
+     [ ] >Lrecord
+       Lfactorsi[ i ] --> Lrecord
+       xcoef[     i ] --> Lrecord
+       xse[       i ] --> Lrecord
+       xt[        i ] --> Lrecord
+       xp[        i ] --> Lrecord
+     Lrecord dflm,addRecord
+  }for
+  dflm,build
+  dflm,showTable
+
+  maxFormat -->> n1 6 + -->> n2 4 + --> n3
+
+  dflm,espaces "(Null)   standard error = " + var_null sqrt n1 fix cnvs n2 justify + " on " + n 1 - cnvs + " dofs." + Out
+  dflm,espaces "Residual standard error = " + se            n1 fix cnvs n2 justify + " on " + n p - cnvs + " dofs." + Out
+  dflm,espaces "Multiple R-Squared: R2  = " + R2            n1 fix cnvs n2 justify +                                  Out
+  dflm,espaces "Adjusted R-Squared: R2a = " + R2a           n1 fix cnvs n2 justify +                                  Out
+  dflm,espaces "F statistic             = " + fstat         n1 fix cnvs n2 justify + " on " + nnum cnvs + "/" + nden cnvs + " dofs." + Out
+  dflm,espaces "p-value                 = " + pval          n1 fix cnvs n2 justify +                                  Out
+
+} :CoefTable
+
+{                                                   dfanova,clearall
+  ""                                                dfanova,Out
+  "" Smodel length 7 + { "-" + }repeat              dfanova,Out
+  "Model: "       Smodel +                          dfanova,Out
+  "" Smodel length 7 + { "-" + }repeat              dfanova,Out
+  "Overall Analysis of Variance:"                   dfanova,setTitle
+  [ "" "Df" "Sum Sq" "Mean Sq" "F-val" "Pr(>F)" ]   dfanova,enterColNames
+
+  nnum 0 eq{ 0. --> fstat 1. --> pval }{
+     TSS RSS - nnum cnvr /
+     RSS       nden cnvr / /   --> fstat
+
+     nnum nden --> FF
+     1. fstat 0. max FF,F -    --> pval
+  }ifelse
+
+  [ ] >Lrecord
+      "Regression"          --> Lrecord
+      nnum                  --> Lrecord
+      TSS RSS -             --> Lrecord
+      TSS RSS - nnum cnvr / --> Lrecord
+      fstat                 --> Lrecord
+      pval                  --> Lrecord
+                                Lrecord dfanova,addRecord
+
+  [ ] >Lrecord
+      "Residuals"           --> Lrecord
+      nden                  --> Lrecord
+      RSS                   --> Lrecord
+      RSS nden cnvr /       --> Lrecord
+                                Lrecord dfanova,addRecord
+
+  [ ] >Lrecord                  Lrecord dfanova,addRecord
+
+  [ ] >Lrecord
+      "Total"               --> Lrecord
+      nnum nden +           --> Lrecord
+      TSS                   --> Lrecord
+                                Lrecord dfanova,addRecord
+
+  maxFormat dfanova,setMaxFormat
+  Formats   dfanova,setFormats
+            dfanova,build
+            dfanova,showTable
+
+} :AnovaTable
+
+{                                      dfcor,clearall
+  ""                                   dfcor,Out
+  "" Smodel length 7 + { "-" + }repeat dfcor,Out
+  "Model: "       Smodel +             dfcor,Out
+  "" Smodel length 7 + { "-" + }repeat dfcor,Out
+  "Correlations:"                      dfcor,setTitle
+
+  Lfactors length --> nfactors
+
+  [ "(Factor)" 0 1 nfactors 2 - { Lfactors index }for ] dfcor,enterColNames
+
+  1 1 nfactors 1 - { --> i
+     Lrecord clear
+     Lfactors[ i ] --> Lrecord
+     0     1 i nfactors 2 - min { --> j i j C,m index --> Lrecord }for
+     i 1 + 1   nfactors 2 -     { --> j dfcor,na      --> Lrecord }for
+     Lrecord dfcor,addRecord
+  }for
+  maxFormat dfcor,setMaxFormat
+            dfcor,build
+            dfcor,showTable
+} :showCorrelation
+
+{                                      dfcov,clearall
+  ""                                   dfcov,Out
+  "" Smodel length 7 + { "-" + }repeat dfcov,Out
+  "Model: "       Smodel +             dfcov,Out
+  "" Smodel length 7 + { "-" + }repeat dfcov,Out
+  "Covariances:"                       dfcov,setTitle
+
+  Lfactors length --> nfactors
+
+  [ "(Factor)" 0 1 nfactors 1 - { Lfactors index }for ] dfcov,enterColNames
+
+  0 1 nfactors 1 - { --> i
+     Lrecord clear
+     Lfactors[ i ] --> Lrecord
+     0     1 i nfactors 1 - min { --> j i j C,m index i 1 + xsdev index * j 1 + xsdev index * --> Lrecord }for
+     i 1 + 1   nfactors 1 -     { --> j dfcov,na      --> Lrecord }for
+     Lrecord dfcov,addRecord
+  }for
+  maxFormat dfcov,setMaxFormat
+            dfcov,build
+            dfcov,showTable
+} :showCovariance
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ view } :Out
+
+{ Sresponse " ~ " + Lfactorsi[ 0 ] +
+  1 1 Lfactorsi length 1 - { " + " swap Lfactorsi index + + }for --> Smodel
+} :buildModelName
+
+{ @ 0 gt{ maxFormat min }{ abs maxFormat min -1 * }ifelse } :applyMax
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end
+
+"dflm"    dataframe obj :dflm
+"dfcor"   dataframe obj :dfcor
+"dfcov"   dataframe obj :dfcov
+"dfanova" dataframe obj :dfanova

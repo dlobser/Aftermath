@@ -1,0 +1,81 @@
+
+{ "    Style       Color   Width" view
+  "    --------   ------   -----" view
+  0 1 8{ --> iline
+    LineTypes[ iline ] aload --> LineStyle --> LineWidth LineTypesColor[ iline ] --> LineColor
+    iline 1 + cnvs              ":  " + 
+    LineStyle      12 tab     +
+    LineColor      10 tab     +
+    LineWidth cnvs  3 justify + view
+  }for
+} :g_showLines
+
+\--------------------------------------------
+\- Private functions for the writing function
+\--------------------------------------------
+
+{ rsxo --> Rsxo     rsxd --> Rsxd     rsxm --> Rsxm
+  rsyo --> Rsyo     rsyd --> Rsyd     rsym --> Rsym
+  rsxo --> ta                         rsxm --> tb
+  clearBox
+  AutoUpdate
+} :finishPlot
+
+{ "enter_int:in" 2 Bug
+     1 - --> ic --> S S --> data_names[ ic ]
+  "enter_int:out" 2 Bug
+} :enter_int
+
+{  1.e20 --> Ta
+  -1.e20 --> Tb
+  0 1 ncurves 1 - { --> icurve
+     data_vectorsi[ icurve ] xmin Ta min --> Ta
+     data_vectorsi[ icurve ] xmax Tb max --> Tb
+  }for
+  Tb Ta - --> Trange
+} :gettimeyi
+
+{ "enter_list:in" 2 Bug
+     >gplt_Lin
+     gplt_Lin setSizes
+     0 1 ncurves 1 - { --> icurve
+        gplt_Lin[ icurve ] Process @ --> data_vectorsi[ icurve ] --> data_vectorst[ icurve ]
+     }for
+     gettimeyi
+     setDataScale
+     plotVectors
+     finishPlot
+  "enter_list:out" 2 Bug
+} :enter_list
+
+{ "enter_string:in"  11 Bug
+     --> gfp
+  "enter_string:out" 11 Bug
+ } :enter_string
+
+{ "enter_signal:in" 2 Bug
+     @ np 0 gt{
+        Process @ setSizes --> vdat
+        vdat --> data_vectorsi[ 0 ]
+        vdat --> data_vectorst[ 0 ]
+        gettimeyi
+        setDataScale
+        plotVectors
+        finishPlot
+     }{!}ifelse
+  "enter_signal:out" 2 Bug
+} @ :enter_signal :enter_vector
+
+[
+[ { int?    } { enter_int    } ]
+[ { list?   } { enter_list   } ]
+[ { string? } { enter_string } ]
+[ { signal? } { enter_signal } ]
+[ { vector? } { enter_vector } ]
+] :enterSwitch
+
+{ "do_enter:in"  11 Bug
+     @ enterSwitch switch !
+  "do_enter:out" 11 Bug
+} :do_enter
+

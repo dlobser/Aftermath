@@ -1,0 +1,132 @@
+"installs.dat" infile
+
+"" :Wfile1
+"" :File
+"" :Command
+"" :Function
+"" :Class
+"" :S
+0  :Max
+0  :count
+
+[
+[ "dictboolean"    "boolean"  ]
+[ "dictclass"      "class"    ]
+[ "dictcmatrix"    "cmatrix"  ]
+[ "dictcomplex"    "complex"  ]
+[ "dictcsignal"    "csignal"  ]
+[ "dictexec"       "any"      ]
+[ "dictfileio"     "fileio"   ]
+[ "dictgif"        "gif"      ]
+[ "dictint"        "int"      ]
+[ "dictmark"       "mark"     ]
+[ "dictmatrix"     "matrix"   ]
+[ "dictomatrix"    "omatrix"  ]
+[ "dictmdialog"    "mdialog"  ]
+[ "dictmgc"        "mgc"      ]
+[ "dictmplot"      "mplot"    ]
+[ "dictname"       "name"     ]
+[ "dictoary"       "list"     ]
+[ "dictomatrix"    "omatrix"  ]
+[ "dictreal"       "real"     ]
+[ "dictsignal"     "signal"   ]
+[ "dictstr"        "string"   ]
+[ "dicttable"      "table"    ]
+[ "dictvector"     "vector"   ]
+[ "dictxary"       "xlist"    ]
+[ "dictxplot"      "xplot"    ]
+[ "dictxprop"      "xprop"    ]
+] :Classes
+
+{ -->> S Classes switch not{ "Missing class (" S + ") on line " + count cnvs + view stop }if } :Classname
+
+[ ] :byCommand
+[ ] :byFunction
+[ ] :byClass
+
+{ ' ' / swap! } :White
+
+{ ":" /       White           --> File
+  '"' / !
+  '"' /       White           --> Command
+  ',' / !
+  ',' / !
+  ',' /       White           --> Function
+  ',' / ')' / White Classname --> Class    
+  clr
+} :ParseLine
+
+{
+  in ioerror not count 1 + --> count
+  { dup '/*' find not over 'HELP' find or{
+  @view
+       ParseLine [ Command  [ Function Class   File ] ] --> byCommand
+                 [ Function [ Command Class    File ] ] --> byFunction
+                 [ Class    [ Command Function File ] ] --> byClass
+       Command  length @ Max gt { --> Max }{!} ifelse
+       Function length @ Max gt { --> Max }{!} ifelse
+       Class    length @ Max gt { --> Max }{!} ifelse
+       File     length @ Max gt { --> Max }{!} ifelse
+    }{!}ifelse
+    true
+  }{ false }ifelse 
+} :Line
+
+{
+  {Line}{}while 
+  byCommand  sort !
+  byFunction sort !
+  byClass    sort !
+  Max 2 + --> Max
+} :Lines
+
+{{}forall} ::aload
+{ out    } ::Out
+
+{ "commands.dat" outfile
+  byCommand{
+     aload aload --> File --> Class --> Function --> Command
+     Command  Max tab
+     Function Max tab +
+     Class    Max tab +
+     File     Max tab + Out
+  }forall
+  closeout
+} :WriteCommands
+
+{ "functions.dat" outfile
+  byFunction{
+     aload aload --> File --> Class --> Command --> Function
+     Function Max tab
+     Command  Max tab +
+     Class    Max tab +
+     File     Max tab + Out
+  }forall
+  closeout
+} :WriteFunctions
+
+{ "classes.dat" outfile
+  byClass{
+     aload aload --> File --> Function --> Command --> Class
+     Class    Max tab
+     Command  Max tab +
+     Function Max tab +
+     File     Max tab + Out
+  }forall
+  closeout
+} :WriteClasses
+
+{ Wfile1 file?{ "rm " Wfile1 + system }if
+  Wfile1 "cmd.dat"   byCommand  mwrite
+  Wfile1 "func.dat"  byFunction mwrite
+  Wfile1 "class.dat" byClass    mwrite
+  Wfile1 "cmd.dat"   byCommand  mwrite
+} :wtapes
+
+"commands.mtp" --> Wfile1
+
+"Building"          view Lines
+"Writing commands"  view WriteCommands
+"Writing functions" view WriteFunctions
+"Writing classes"   view WriteClasses
+"Wtapes"            view wtapes

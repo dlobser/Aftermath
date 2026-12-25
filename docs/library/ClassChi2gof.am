@@ -1,0 +1,54 @@
+"ClassDistributions" load
+
+{ "" :identify --> identify
+  20 :nbin
+  0. :Dt
+  0. :T1
+  0. :rgof
+  0 vector :vxx
+  0 signal :xin
+} root class :chi2gof chi2gof begin
+
+  { "<chi2gof:" identify + ">" + } :printing
+
+
+  0  :i
+  0. :count
+  0. :ecount
+  0. :sum
+  0. :obs
+
+  { dup np xin --> mp --> xin
+    xin np 5 / 20 min --> nbin
+
+    xin mean N,setMu
+    xin sdev N,setSigma
+
+    1. xin --> t1
+    1. xin --> dt
+    xin sort
+    xin np vxx --> mp 
+    xin -->> vxx swapxy
+    0. --> count
+    0. --> sum
+    xin np cnvr nbin cnvr / --> ecount
+    1 1 nbin 1 - { --> i
+
+       i cnvr nbin cnvr / N,Fi vxx lookup --> obs
+       obs count - 
+       ecount - dup * ecount / sum + --> sum
+       obs --> count
+
+    }for
+
+    nbin 5 - --> chi
+
+    1. sum chi,F - --> rgof
+	
+  } :writing
+
+  { rgof } :reading
+
+end
+
+

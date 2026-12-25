@@ -1,0 +1,153 @@
+
+invisible
+
+0 vector :OUT
+
+$.addy         0.0      def \
+$.bdiv         5.0      def \
+$.bmargin      0.05     def \ box margin
+$.boxthick     0.0      def \ box frame thickness
+$.box?         true     def \ box around plot tags?
+$.colr         0.       def \ color: red
+$.colg         0.       def \ color: green
+$.colb         0.       def \ color: blue
+$.colorImage   true     def \ color -vs- gray scale image (cloud plots)
+$.dottedgrids  false    def \ t: dotted grid lines f: solid grid lines
+$.fname        ""       def \ Input file
+$.fname1       ""       def \ Input file
+$.fname2       ""       def \ Input file
+$.fout         ""       def \ OUTput file
+$.fthick       1        def \ Thickness of subplot frame
+$.fx           5.0      def \ Horizontal dimension of subplot frame
+$.fx1          2.3      def \ Horizontal position of LL frame corner
+$.fy           3.5      def \ Vertical dimension of subplot frame
+$.fy1          1.0      def \ Vertical position of LL frame corner
+$.jj           0        def \ Justification of text within text block
+$.jx           0        def \ Horizontal positioning of text block
+$.jy           0        def \ Vertical positioning of text block
+$.landmode     true     def \ true for landscape, false for portrait
+$.ldash        0        def \ dash pattern for line type
+$.lgray        0.0      def \ gray for line type
+$.lthick3d     0.0      def \ line thickness for 3d plots
+$.lthick       0.0      def \ line thickness
+$.marLeft      0.0      def \ left margin of subplot
+$.marRight     0.0      def \ right margin of subplot
+$.marTop       0.0      def \ top margin of subplot
+$.marBottom    0.0      def \ bottom margin of subplot
+$.marFill      false    def \ true: white out the filled margin area
+$.marThick     0.01     def \ Line thickness of margin frame
+$.margins?     false    def \ true: margins false: no margins
+$.navg         1        def \ number of averages for psd's etc.
+$.nbits        4        def \ bits/pixel (image)
+$.ndiv         5.0      def \
+$.nxdiv        5        def \ # minor divisions x-axis
+$.nydiv        5        def \ # minor divisions y-axis
+$.openpage     false    def \ true: "port" or "land" already written
+$.openplot     false    def \ true: axes, grids, etc. already written
+$.plottitle    ""       def \ Subplot title
+$.plotxname    ""       def \ X-axis name 
+$.plotyname    ""       def \ Y-axis name
+$.plotzname    ""       def \ Z-axis name
+$.savefix      4        def \ Current value of nfix (number format)
+$.sizex        0.0      def \
+$.sizey        0.0      def \
+$.symbol       0        def \ Symbol id for line type
+$.symfill      0        def \ Symbol fill pattern
+$.symsize      0.0      def \ Symbol size (diameter)
+$.Tborder      0.05     def \ Table border - space from perimeter to frame
+$.Tdefaults?   false    def \ Table - default column widths (on or off)
+$.Tdefaults 
+  [ 0. 0. 0. 0. 0. 
+    0. 0. 0. 0. 0. ]    def \ Table - default column widths   
+$.Tfthick      0.005    def \ Table thickness - thickness of frame line
+$.Tframe?      false    def \ 1: Draw box 0: No box
+$.Tmargin      0.05     def \ Table margin - space between columns
+$.xyadjust     0.0      def \ x-adjustment for plot tags
+$.xd           0.1      def \ Major division size (x-axis)
+$.xm           1.0      def \ Upper limit (x-axis)
+$.xmajor       1        def \ Major division grid lines 
+$.xminor      -5        def \ Minor division grid lines
+$.xo           0.0      def \ Lower limit (x-axis)
+$.xtext        1.0      def \
+$.xred       257 signal def \
+$.xgreen     257 signal def \
+$.xblue      257 signal def \
+$.yangle      60.0      def \ angle of yaxis on a 3d plot
+$.y3d          0.25     def \ size of yaxis on a 3d plot
+$.yd           0.1      def \ Major division size (y-axis)
+$.ym           1.0      def \ Upper limit (y-axis)
+$.ymajor       1        def \ Major division grid lines
+$.yminor      -5        def \ Minor division grid lines
+$.yo           0.0      def \ Lower limit (y-axis)
+$.ytext        1.0      def \
+$.zo           0.0      def
+$.zd           0.1      def
+$.zm           1.0      def
+
+\----------------------------------------------------------
+\- Define colors for color cloud plots
+\----------------------------------------------------------
+
+0 1 256{ cnvr --> .xred   }for
+0 1 256{ cnvr --> .xgreen }for
+0 1 256{ cnvr --> .xblue  }for
+
+257 vector :v_clouds_red
+257 vector :v_clouds_green
+257 vector :v_clouds_blue
+
+0. :clouds_x
+0. :clouds_red
+0. :clouds_green
+0. :clouds_blue
+
+{ cnvr --> clouds_blue
+  cnvr --> clouds_green
+  cnvr --> clouds_red
+  cnvr --> clouds_x
+  clouds_x clouds_red   --> v_clouds_red
+  clouds_x clouds_green --> v_clouds_green
+  clouds_x clouds_blue  --> v_clouds_blue
+} :setc
+
+{ v_clouds_red   clear
+  v_clouds_green clear
+  v_clouds_blue  clear } :clearc
+
+                clearc
+  0   0   0   0 setc \ black
+ 60   0   0 128 setc \ blue
+ 80   0 100 100 setc
+100   0 100   0 setc \ green
+140   0 165 165 setc \ cyan
+180 190 190 190 setc \ white
+220 255 255   0 setc \ yellow
+253 255   0   0 setc \ red
+256 255   0 255 setc \ black
+
+{ .xred   zero
+  .xgreen zero
+  .xblue  zero
+  v_clouds_red   .xred   interpxy
+  v_clouds_green .xgreen interpxy
+  v_clouds_blue  .xblue  interpxy
+} :initializeColors
+
+initializeColors
+
+\----------------------------------------------------------
+
+0 omatrix :Mzzzzz
+0  vector :Vxxxxx
+0  vector :Vyyyyy
+
+0. :save.xo
+0. :save.xd
+0. :save.xm
+0. :save.yo
+0. :save.yd
+0. :save.ym
+0. :save.fx
+0. :save.fy
+
+visible

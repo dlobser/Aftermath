@@ -1,0 +1,340 @@
+0. :W   0. :H
+0. :is1 0. :js1
+0. :is2 0. :js2
+0. :x1  0. :y1
+0. :x2  0. :y2
+0. :xa  0. :ya
+0. :xb  0. :yb
+
+"ClassScale" load
+"ClassTS"    load
+
+"T" TS obj :T 3 T,setNc
+
+{ "" :Identify --> Identify
+  "" :pfile
+
+  0 vector :v
+  0 signal :xtk
+  0 vector :vtk
+  [ ]      :xtks
+  32       :Depth
+  "AMTKDEPTH" getenv cnvi setDepth
+
+  false :open?
+  false :drawn?
+
+  file  :ftk
+
+  0. :i1 0. :i2
+  0. :j1 0. :j2
+
+  0. :xo
+  0. :xd
+  0. :xm
+  0. :yo
+  0. :yd
+  0. :ym
+
+  "Sx" scale obj :Sx  5 Sx,setLin
+  "Sy" scale obj :Sy  5 Sy,setLin
+
+  0 :plotType
+
+} root class :tkplot tkplot begin
+
+\--------------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------------
+
+-1 :stringType
+ 0 :signalType
+ 1 :listType
+ 2 :vectorType
+
+0    :i
+0    :icurve
+0.   :za
+0.   :zb
+0.   :zd
+0.   :zmin
+0.   :zmax
+0    :depth
+true :ifnew
+
+\--------------------------------------------------------------------
+\- Implicit functions
+\--------------------------------------------------------------------
+
+[
+[ { signal? }{ "drawframe" --> ftk drawsig  signalType --> plotType } ]
+[ { vector? }{ "drawframe" --> ftk drawvec  vectorType --> plotType } ]
+[ { string? }{             --> ftk          stringType --> plotType } ]
+[ { list?   }{ "drawframe" --> ftk drawlist listType   --> plotType } ]
+] :plotmenu
+
+{ "<tkplot:" Identify + ">" + } :printing
+
+{ open? not{ open }if
+  @ plotmenu switch!
+} :writing
+
+\--------------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------------
+
+{ open? not{
+    "tkam" ftk openp
+    '/tmp/tkam.' getlogin + '.' + getpid cnvs + '.' + Identify + --> pfile
+    'setdraw'                       @view --> ftk
+    'setpfile ' pfile +             @view --> ftk
+    'setdepth ' Depth cnvs +        @view --> ftk
+    'set wtitle {' Identify + '}' + @view --> ftk
+    'wm title . $wtitle'            @view --> ftk
+    "tclplot.tk" file?
+    { "source tclplot.tk" --> ftk }
+    { "source " "AMPATH" getenv + "/tclplot.tk" + --> ftk }ifelse
+  }if
+  true --> open?
+} :open
+
+{ open?{ ftk close }if false --> open? } :close
+
+{ xa xb T,setRange
+  ya yb T,setTrigger
+  xtk   T,Trigger
+  xtk   T,calcACF
+  xtk   T,Edit -->> xtk writing
+} :doedit
+
+{ --> depth
+  depth  8 eq{  8 --> Depth }if
+  depth 16 eq{ 16 --> Depth }if
+  depth 24 eq{ 24 --> Depth }if
+  depth 32 eq{ 32 --> Depth }if
+} :setDepth
+
+\--------------------------------------------------------------------
+\- Definitions of colors
+\--------------------------------------------------------------------
+
+{   0   0   0 }  :Color1  \ black
+{ 240 230 140 } ::Color2  \ Khaki
+{ 135 206 235 }  :Color3  \ SkyBlue
+{  50 205  50 }  :Color4  \ LimeGreen
+{ 255 127  80 }  :Color5  \ coral
+{ 221 160 221 }  :Color6  \ plum
+{ 255 255 240 }  :Color7  \ Ivory
+
+[ <Color1 <Color2 <Color3 <Color4
+  <Color5 <Color6 <Color7         ] :Colors
+
+{ >Color1  } :setColor1
+{ >Color2  } :setColor2
+{ >Color3  } :setColor3
+{ >Color4  } :setColor4
+{ >Color5  } :setColor5
+{ >Color6  } :setColor6
+{ >Color7  } :setColor7
+
+\--------------------------------------------------------------------
+\- Functions for drawing
+\--------------------------------------------------------------------
+
+{ >xtk
+  Sx,clear Sy,clear
+  xtk xmin xtk xmax --> Sx xtk --> Sy
+ 
+  Sx --> xm --> xd --> xo
+  Sy --> ym --> yd --> yo
+  Identify true Color2 Sx Sy xtk ftk twrites
+} :drawsig
+
+{ >vtk
+  Sx,clear Sy,clear
+  vtk xmin vtk xmax --> Sx vtk --> Sy
+ 
+  Sx --> xm --> xd --> xo
+  Sy --> ym --> yd --> yo
+  Identify true Color2 Sx Sy vtk ftk twritev
+} :drawvec
+
+{ >xtks
+  Sx,clear Sy,clear
+  xtks{ >xtk
+     xtk xmin xtk xmax --> Sx xtk --> Sy
+  }forall
+  Sx --> xm --> xd --> xo
+  Sy --> ym --> yd --> yo
+  true --> ifnew
+  0 1 xtks length 1 - { --> i
+     Identify ifnew Colors[ i ] Sx Sy xtks[ i ] ftk twrites
+     false --> ifnew
+  }for
+} :drawlist
+
+\--------------------------------------------------------------------
+\- Goright menu and functions
+\--------------------------------------------------------------------
+
+[
+[ { signalType eq }{ gorightSignal } ]
+[ { listType   eq }{ gorightList   } ]
+[ { vectorType eq }{ gorightVector } ]
+[   default        {               } ]
+] :gorightMenu
+
+{ Sx --> zb ! --> za zb za - --> zd
+  xtk reset= xmax zb zd + min -->> zb zd - --> za
+  za zb xtk subset
+  xtk np 2 gt{xtk writing}{xtk reset}ifelse
+} :gorightSignal
+
+{ } :gorightVector
+
+{ Sx --> zb ! --> za zb za - --> zd
+  xtks[ 0 ] xmax --> zmax
+  xtks{ reset= xmax zmax max --> zmax   }forall
+  zb zd + zmax min --> zb
+  zb zd - --> za
+  xtks{ >xtk za zb xtk subset }forall
+  xtks writing
+} :gorightList
+
+{ plotType gorightMenu switch! } :goright
+
+\--------------------------------------------------------------------
+\- Goleft menu and functions
+\--------------------------------------------------------------------
+
+[
+[ { signalType eq }{ goleftSignal } ]
+[ { listType   eq }{ goleftList   } ]
+[ { signalType eq }{ goleftVector } ]
+[   default        {               } ]
+] :goleftMenu
+
+{ Sx --> zb ! --> za zb za - --> zd
+  xtk reset= xmin za zd - max -->> za zd + --> zb
+  za zb xtk subset
+  xtk np 2 gt{xtk writing}{xtk reset}ifelse
+} :goleftSignal
+
+{ } :goleftVector
+
+{ Sx --> zb ! --> za zb za - --> zd
+  xtks[ 0 ] xmin --> zmin
+  xtks{ reset= xmin zmin min --> zmin }forall
+  za zd - zmin max --> za
+  za zd + --> zb
+  xtks{ >xtk za zb xtk subset }forall
+  xtks writing
+} :goleftList
+
+{ plotType goleftMenu switch! } :goleft
+
+\--------------------------------------------------------------------
+\- Zoomout menu and functions
+\--------------------------------------------------------------------
+
+[
+[ { signalType eq }{ zoomoutSignal } ]
+[ { listType   eq }{ zoomoutList   } ]
+[ { vectorType eq }{ zoomoutVector } ]
+[   default        {              } ]
+] :zoomoutMenu
+
+{ xtk xmin --> za xtk xmax --> zb zb za - --> zd
+  xtk reset
+  za zd - zb zd + xtk subset= writing
+} :zoomoutSignal
+
+{ } :zoomoutVector
+
+{ xtks{ >xtk
+     xtk xmin --> za xtk xmax --> zb zb za - --> zd
+     xtk reset
+     za zd - zb zd + xtk subset
+  }forall
+  xtks writing
+} :zoomoutList
+
+{ plotType zoomoutMenu switch! } :zoomout
+
+\--------------------------------------------------------------------
+\- Restore menu and functions
+\--------------------------------------------------------------------
+
+[
+[ { signalType eq }{ restoreSignal } ]
+[ { listType   eq }{ restoreList   } ]
+[ { vectorType eq }{ restoreVector } ]
+[   default        {               } ]
+] :restoreMenu
+
+{ xtk reset= writing } :restoreSignal
+
+{ } :restoreVector
+
+{ xtks{ reset }forall xtks writing } :restoreList
+
+{ plotType restoreMenu switch! } :restore
+
+\--------------------------------------------------------------------
+\- Redraw menu and functions
+\--------------------------------------------------------------------
+
+[
+[ { signalType eq }{ redrawSignal } ]
+[ { listType   eq }{ redrawList   } ]
+[ { vectorType eq }{ redrawVector } ]
+[   default        {              } ]
+] :redrawMenu
+
+{ xa xb min xa xb max xtk subset= writing } :redrawSignal
+
+{ } :redrawVector
+
+{ xtks{ >xtk
+     xa xb min xa xb max xtk subset
+  }forall xtks writing                    } :redrawList
+
+{ xa xb min xa xb max --> xb --> xa
+  xb xa - xtk dt / nint 2 gt{
+     plotType redrawMenu switch!
+  }{ ""           view
+     "----------" view
+     xa ya pstack
+  }ifelse
+} :redraw
+
+\--------------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------------
+
+{ 'puts "[winfo width  .c1.c2] cnvr --> W"' --> ftk
+  'puts "[winfo height .c1.c2] cnvr --> H"' --> ftk
+
+  W  --> i2
+  H  --> j2
+  0. --> i1
+  0. --> j1
+  v min  --> y1 v max  --> y2
+  v xmin --> x1 v xmax --> x2
+  v np xtk --> mp
+
+  v xtk copyx
+  x1 -1. *          xtk +
+  i2 i1 - x2 x1 - / xtk *
+  i1                xtk +
+  xtk v copyx
+
+  v xtk copyy
+  y1 -1. *          xtk +
+  j2 j1 - y2 y1 - / xtk *
+  j1                xtk +
+  xtk v copyy
+} :transform
+
+\--------------------------------------------------------------------
+end

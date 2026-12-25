@@ -1,0 +1,125 @@
+"ClassSystem"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  Editor ( size id ---        ) :create
+\ --         ( signal  ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+
+{ "" :Identify   --> Identify
+  0  :size --> size 
+  size vector :rejects } 
+root class :Editor
+Editor begin
+   0 signal :Editor_x
+
+   { "<Editor: " Identify + ">" + } :printing
+   { rejects clear     } :clear
+
+   { >Editor_x dup
+     [
+     [ { real? } { Editor_x rejects edit                  } ]
+     [ { list? } { { aload Editor_x rejects edit } forall } ]
+     [   true    { stop } ]
+     ] case
+   } :writing
+
+   { rejects           } :reading
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  editor ( nblocks id ---        ) :create
+\ --         ( signal     ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+{ ""  :Identify --> Identify
+  0   :nblocks  --> nblocks   \ number of analysis windows (max)
+  2.0 :factor                 \ factor * sigma against crest factor
+  5.0 :MinCrest               \ minimum crest factor
+  50. :minpts                 \ minimum number of points per analysis window
+  true :editsignal            \ false - skip editing altogether
+
+  nblocks signal :xcrest
+  nblocks signal :z
+  nblocks signal :zz
+  nblocks vector :rejects
+} root class :editor
+
+editor begin
+
+   { "<editor: " Identify + ">" + } :printing
+
+   0 signal :y
+   0 signal :xin
+   0 signal :zdummy
+
+   0. :size
+   0. :ta
+   0. :tb
+   0. :trigger
+   0. :Time
+   0. :lo
+   0. :hi
+   0. :Lo
+   0. :Hi
+   0. :delta
+   0. :T
+   0. :r
+   0  :i
+   0  :i1
+   0  :i2
+   0  :j
+   0. :zmean
+   0. :zdev
+
+  { ta xin t1 - xin dt / cnvi --> i1
+    tb xin t1 - xin dt / cnvi --> i2 } :setI
+
+  { cnvr xin dt * xin t1 + } :gettime
+
+  { >zdummy xin zdummy truncate
+    zdummy mean          --> zmean 
+    zdummy sdev factor * --> zdev
+    zmean zdev -         --> lo
+    zmean zdev +         --> hi
+  } :setHilo
+
+  {  >xin
+     editsignal
+     { xin dt xin np cnvr * nblocks cnvr / --> size
+       xin dt minpts * size max            --> size
+
+       rejects clear
+
+       { >y y removemean amax abs y sdev / } size size xin xcrest functionwin
+       xcrest sdev factor * xcrest mean + MinCrest max --> trigger
+
+       xcrest dt 2. / --> delta
+
+       0 1 xcrest np 1 -
+       { --> i
+         xcrest[ i ] trigger gt 
+         { xcrest t1 xcrest dt i cnvr * + delta - --> ta 
+           ta delta dup + + --> tb
+           ta tb z setHilo hi --> Hi lo --> Lo
+           setI i1 1 i2 
+           { --> j
+             xin[ j ] --> r 
+             r Lo lt r Hi gt or
+             { j gettime   --> T 
+               T delta - T delta + zz setHilo
+               r lo lt r hi gt or
+               { T r rejects put 
+                 T delta - T delta + lo hi xin edit
+               } if
+             } if
+           } for
+  \         ta tb lo hi xin edit
+         } if
+       } for
+     } if
+   } :writing
+
+end

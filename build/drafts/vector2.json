@@ -1,0 +1,1623 @@
+{
+ "signal:splinexy": {
+  "doc": [
+   "Calculate the second derivatives of the natural cubic spline that passes",
+   "through the (x,y) points of a vector, and store them in a signal. The size",
+   "of the signal is set to the number of points in the vector; no check is made",
+   "that the signal is large enough. The x-values of the vector must be",
+   "distinct. Nothing is left on the stack; use splinexy= to return the signal."
+  ],
+  "stack": {
+   "in": "v x",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "Receives the second derivatives."
+   },
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Points the spline passes through."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "x",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:*": {
+  "doc": [
+   "Multiply the y-values of a vector by a real value, or by the y-values of a",
+   "second vector. The vector on top of the stack (a) is modified in place and",
+   "its x-values are unchanged. With a second vector b, the size of a becomes",
+   "the smaller of the two sizes, and the x-values of the two vectors must agree",
+   "over that length, otherwise the message \"These vectors have incompatible",
+   "x-values.\" is printed and execution stops. Nothing is left on the stack; use",
+   "*= to return a."
+  ],
+  "stack": {
+   "in": "b|r a",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Modified in place."
+   },
+   {
+    "type": "vector|real",
+    "name": "b|r",
+    "text": "Second vector, or real multiplier."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:-": {
+  "doc": [
+   "Subtract a real value from the y-values of a vector, or subtract the",
+   "y-values of the vector from those of a second vector. With a real r the",
+   "result is a-r. With a second vector b the result is b-a. In both cases the",
+   "result replaces the y-values of a, the vector on top of the stack; its",
+   "x-values are unchanged. With two vectors the size of a becomes the smaller",
+   "of the two sizes, and the x-values must agree over that length, otherwise",
+   "the message \"These vectors have incompatible x-values.\" is printed and",
+   "execution stops. Nothing is left on the stack; follow the command with = to",
+   "return a."
+  ],
+  "stack": {
+   "in": "b|r a",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Modified in place."
+   },
+   {
+    "type": "vector|real",
+    "name": "b|r",
+    "text": "Second vector (result b-a), or real value (result a-r)."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:/": {
+  "doc": [
+   "Divide the y-values of a vector by a real value, or divide the y-values of a",
+   "second vector by those of the vector. With a real r the result is a/r. With",
+   "a second vector b the result is b/a. In both cases the result replaces the",
+   "y-values of a, the vector on top of the stack; its x-values are unchanged.",
+   "With two vectors the size of a becomes the smaller of the two sizes, and the",
+   "x-values must agree over that length, otherwise the message \"These vectors",
+   "have incompatible x-values.\" is printed and execution stops. No check is",
+   "made for division by zero. Nothing is left on the stack; follow the command",
+   "with = to return a.",
+   "",
+   "Note: in this version the loop for a real divisor is counted with a variable",
+   "that is never set (np instead of anp), so the number of points actually",
+   "divided is not defined."
+  ],
+  "stack": {
+   "in": "b|r a",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Modified in place."
+   },
+   {
+    "type": "vector|real",
+    "name": "b|r",
+    "text": "Second vector (result b/a), or real divisor (result a/r)."
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:accum_length": {
+  "doc": [
+   "Replace the points of a vector by the accumulated length of the path through",
+   "them. The y-value of point i becomes the sum of the straight line distances,",
+   "sqrt(dx*dx+dy*dy), between successive points from the first point up to",
+   "point i, and its x-value becomes the point number i (0., 1., 2., ...). The",
+   "first point becomes (0,0). The vector is modified in place. Nothing is left",
+   "on the stack; use accum_length= to return the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:cwpbands": {
+  "doc": [
+   "Reduce a spectrum (PSD) signal to bands of constant width. Band i is",
+   "centered on the frequency i*fdel and is fdel wide. For each band from",
+   "nint(fa/fdel), but not less than 1, through int(fb/fdel), the signal is",
+   "integrated across the band by the trapezoidal rule, with linear",
+   "interpolation at the band edges, and the integral is divided by fdel to give",
+   "the mean level in the band. The points (center frequency, band level) are",
+   "written to the vector v, which is emptied first.",
+   "",
+   "The start time and time step of the signal are taken as its first frequency",
+   "and its frequency spacing. fb is limited to the last frequency of the signal",
+   "less half a band width. Bands are added only while there is space in v.",
+   "Nothing is left on the stack; use cwpbands= to return v."
+  ],
+  "stack": {
+   "in": "fa fb fdel s v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Receives (center frequency, band level)."
+   },
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Spectrum; t1 and dt are the first frequency and frequency step."
+   },
+   {
+    "type": "real",
+    "name": "fdel",
+    "text": "Band width."
+   },
+   {
+    "type": "real",
+    "name": "fb",
+    "text": "Upper frequency limit."
+   },
+   {
+    "type": "real",
+    "name": "fa",
+    "text": "Lower frequency limit."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:edit": {
+  "doc": [
+   "Remove out-of-range values (spikes) from a section of a signal. Between the",
+   "times t1 and t2, each run of samples whose values are above cuthi or below",
+   "cutlo is replaced by a straight line drawn between the accepted samples on",
+   "either side of the run. The time and original value of every replaced sample",
+   "are appended to the vector rejects, while there is space for them. The",
+   "signal is modified in place. Nothing is left on the stack; use edit= to",
+   "return the signal.",
+   "",
+   "Note: a sample exactly equal to cutlo or cuthi is counted neither as",
+   "accepted nor as rejected, and in this version the search does not advance",
+   "past it."
+  ],
+  "stack": {
+   "in": "t1 t2 cutlo cuthi s rejects",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "rejects",
+    "text": "Receives (time, original value) of each replaced sample."
+   },
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Modified in place."
+   },
+   {
+    "type": "real",
+    "name": "cuthi",
+    "text": "Upper acceptance limit."
+   },
+   {
+    "type": "real",
+    "name": "cutlo",
+    "text": "Lower acceptance limit."
+   },
+   {
+    "type": "real",
+    "name": "t2",
+    "text": "End time of the section."
+   },
+   {
+    "type": "real",
+    "name": "t1",
+    "text": "Start time of the section."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:envelope": {
+  "doc": [
+   "Accumulate the maximum envelope of a series of vectors. If the envelope",
+   "vector a is empty, the points of v are copied into it. Otherwise each",
+   "y-value of a is replaced by the larger of itself and the corresponding",
+   "y-value of v, and the size of a becomes the smaller of the two sizes; the",
+   "x-values of the two vectors must agree over that length, otherwise the",
+   "message \"These vectors have incompatible x-values.\" is printed and execution",
+   "stops. Nothing is left on the stack; use envelope= to return a."
+  ],
+  "stack": {
+   "in": "v a",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Envelope, modified in place."
+   },
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Vector to be included in the envelope."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "a",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:fetch": {
+  "doc": [
+   "Place the points of a section of a vector on the stack as real values, in",
+   "the order x, y, x, y, ... from the first point of the section to the last.",
+   "The section is given by the two items beneath the vector: either a starting",
+   "index and a number of points (both integers, the first point is index 0), or",
+   "a starting and an ending x-value (both reals). With x-values the section",
+   "runs from the first point whose x-value is not less than t1 to the last",
+   "point whose x-value is less than t2; the x-values are assumed to be in",
+   "increasing order. The section is limited to the points present in the",
+   "vector, which is not changed."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 v",
+   "out": "x[i] y[i] x[i+1] y[i+1] ..."
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "Ending time -or- length"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time -or- index"
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "x[i],y[i],x[i+1],y[i+1],...",
+    "text": "One x,y pair for each point of the section."
+   }
+  ],
+  "confidence": "medium"
+ },
+ "vector:functionx": {
+  "doc": [
+   "Calculate the y-values of a vector from its x-values. For each point the",
+   "x-value is placed on the stack, the function is executed, and the real value",
+   "it leaves on the stack becomes the y-value of that point: y = func(x). The",
+   "x-values are unchanged. Nothing is left on the stack; use functionx= to",
+   "return the vector."
+  ],
+  "stack": {
+   "in": "func v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   },
+   {
+    "type": "xlist",
+    "name": "func",
+    "text": "Executable list taking x and leaving y."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:functionxy": {
+  "doc": [
+   "Transform every point of a vector with a function. For each point the",
+   "x-value and then the y-value are placed on the stack, the function is",
+   "executed, and the two real values it leaves replace the point: the top value",
+   "becomes the new y and the one beneath it the new x. Nothing is left on the",
+   "stack; use functionxy= to return the vector."
+  ],
+  "stack": {
+   "in": "func v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   },
+   {
+    "type": "xlist",
+    "name": "func",
+    "text": "Executable list taking x y and leaving x y."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:functiony": {
+  "doc": [
+   "Calculate the y-values of a vector by applying a function to the y-values of",
+   "one or more vectors. All of the vectors found on top of the stack are used",
+   "(the work space allows ten); the function lies beneath them. For each point",
+   "the y-value of every vector is placed on the stack, that of the top vector v",
+   "first and that of the lowest vector last (on top). The function is executed",
+   "and the real value it leaves replaces the y-value of that point in v. With",
+   "one vector this is y = func(y).",
+   "",
+   "The size of v is set to the largest of the vector sizes; x-values are not",
+   "used or changed. Nothing is left on the stack; use functiony= to return v."
+  ],
+  "stack": {
+   "in": "func ... v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Top vector; receives the results. Further vectors may lie beneath it."
+   },
+   {
+    "type": "xlist",
+    "name": "func",
+    "text": "Executable list taking one y-value per vector and leaving one real."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:histogram": {
+  "doc": [
+   "Calculate a histogram of the y-values of a data vector. The bins are step",
+   "wide and are positioned so that one of them is centered on the value center;",
+   "enough bins are created to span the minimum to the maximum data value. The",
+   "x-values of the histogram vector vh are set to the bin centers and the",
+   "y-values to the number of data values lying nearest to each center. If more",
+   "bins are needed than vh can hold, a message giving the number of bins and",
+   "the capacity is printed and no histogram is produced. Nothing is left on the",
+   "stack; use histogram= to return vh."
+  ],
+  "stack": {
+   "in": "center step vd vh",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "vh",
+    "text": "Histogram"
+   },
+   {
+    "type": "vector",
+    "name": "vd",
+    "text": "Data vector"
+   },
+   {
+    "type": "real",
+    "name": "step",
+    "text": "Bin width."
+   },
+   {
+    "type": "real",
+    "name": "center",
+    "text": "Value on which one bin is centered."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "vh",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:imax": {
+  "doc": [
+   "Locate the maximum y-value of a vector. The index of the point, counted from",
+   "zero, and the maximum value are returned. If the maximum occurs more than",
+   "once the first occurrence is reported. For an empty vector the results are 0",
+   "and -1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "imax ymax"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "imax",
+    "text": "Index of the maximum."
+   },
+   {
+    "type": "real",
+    "name": "ymax",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:imin": {
+  "doc": [
+   "Locate the minimum y-value of a vector. The index of the point, counted from",
+   "zero, and the minimum value are returned. If the minimum occurs more than",
+   "once the first occurrence is reported. For an empty vector the results are 0",
+   "and 1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "imin ymin"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "imin",
+    "text": "Index of the minimum."
+   },
+   {
+    "type": "real",
+    "name": "ymin",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:index": {
+  "doc": [
+   "Read or write a single point of a vector. With an integer n beneath the",
+   "vector, the x and y values of point n are returned; points are counted from",
+   "zero, and a negative n counts back from the end (-1 is the last point). With",
+   "a real x beneath the vector, the y-value of the first point whose x-value",
+   "equals x is returned.",
+   "",
+   "Used after --> the command writes instead of reads: \"x y n v --> index\"",
+   "replaces both values of point n, and \"y x v --> index\" replaces the y-value",
+   "of the point whose x-value equals x.",
+   "",
+   "If n is outside the vector, \"The requested vector index value is out of",
+   "range.\" is printed and execution stops with v and n on the stack. If no",
+   "x-value matches, \"Unable to locate real-valued index value.\" is printed and",
+   "execution stops."
+  ],
+  "stack": {
+   "in": "n|x v",
+   "out": "x y"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "int|real",
+    "name": "n|x",
+    "text": "Point number, or the x-value of the point wanted."
+   },
+   {
+    "type": "real",
+    "name": "y",
+    "text": "When writing: new y-value."
+   },
+   {
+    "type": "real",
+    "name": "x",
+    "text": "When writing by point number: new x-value."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "x",
+    "text": "Returned only when reading by point number."
+   },
+   {
+    "type": "real",
+    "name": "y",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:insert": {
+  "doc": [
+   "Insert a point into a vector that is kept in order of increasing x-value.",
+   "The point is placed in front of the first existing point whose x-value is",
+   "not less than x, the points after it are moved up by one, and the size of",
+   "the vector is incremented by one. If the vector is already full, \"Vector",
+   "full. Unable to insert another value.\" is printed, x and y are returned to",
+   "the stack and execution stops. Nothing is left on the stack otherwise; use",
+   "insert= to return the vector."
+  ],
+  "stack": {
+   "in": "x y v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   },
+   {
+    "type": "real",
+    "name": "y",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "x",
+    "text": ""
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:lookup": {
+  "doc": [
+   "Evaluate a vector as a table at the value x, using linear interpolation",
+   "between the two points whose x-values bracket x. The x-values of the vector",
+   "must be in increasing order (the pair is found by bisection). If x lies",
+   "outside the range of the vector, the result is extrapolated along the line",
+   "through the first or the last pair of points. A vector with one point",
+   "returns the y-value of that point."
+  ],
+  "stack": {
+   "in": "x v",
+   "out": "y"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Table of (x,y) points."
+   },
+   {
+    "type": "real",
+    "name": "x",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "y",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:max": {
+  "doc": [
+   "Return the maximum y-value of a vector. For an empty vector the result is",
+   "-1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "ymax"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "ymax",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:min": {
+  "doc": [
+   "Return the minimum y-value of a vector. For an empty vector the result is",
+   "1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "ymin"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "ymin",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:mp": {
+  "doc": [
+   "Return the capacity of a vector, that is the maximum number of points it can",
+   "hold.",
+   "",
+   "Used after --> the command sets the capacity instead (\"n v --> mp\" or \"n -->",
+   "v,mp\"). The vector is emptied (its number of points becomes zero) and, if n",
+   "is larger than the space already allocated, the storage is reallocated to",
+   "hold n points. If n is not larger, the capacity is left as it is."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "mp"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "n",
+    "text": "When writing: the capacity required."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "mp",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:norm": {
+  "doc": [
+   "Convert the points of a vector from data units to plot device units. The x",
+   "axis runs from xo to xm and is xsize long; the y axis runs from yo to ym and",
+   "is ysize long. The sizes are multiplied by dpi to give the length n of each",
+   "axis in device units, and each value is replaced by floor(n*(x-xo)/(xm-xo)).",
+   "If the axis increment (xd or yd) is zero or negative, that axis is treated",
+   "as logarithmic and the natural logarithms of the values and of the axis",
+   "limits are used.",
+   "",
+   "The vector is modified in place and is returned on the stack, followed by",
+   "the description of the converted axes: 0., n, n for x and 0., n, n for y."
+  ],
+  "stack": {
+   "in": "xo xd xm yo yd ym xsize ysize v",
+   "out": "v xo xd xm yo yd ym"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   },
+   {
+    "type": "real",
+    "name": "ysize",
+    "text": "Length of the y axis."
+   },
+   {
+    "type": "real",
+    "name": "xsize",
+    "text": "Length of the x axis."
+   },
+   {
+    "type": "real",
+    "name": "ym",
+    "text": "y axis maximum."
+   },
+   {
+    "type": "real",
+    "name": "yd",
+    "text": "y axis increment; zero or negative selects a log axis."
+   },
+   {
+    "type": "real",
+    "name": "yo",
+    "text": "y axis origin."
+   },
+   {
+    "type": "real",
+    "name": "xm",
+    "text": "x axis maximum."
+   },
+   {
+    "type": "real",
+    "name": "xd",
+    "text": "x axis increment; zero or negative selects a log axis."
+   },
+   {
+    "type": "real",
+    "name": "xo",
+    "text": "x axis origin."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "xo",
+    "text": "0."
+   },
+   {
+    "type": "real",
+    "name": "xd",
+    "text": "xsize*dpi"
+   },
+   {
+    "type": "real",
+    "name": "xm",
+    "text": "xsize*dpi"
+   },
+   {
+    "type": "real",
+    "name": "yo",
+    "text": "0."
+   },
+   {
+    "type": "real",
+    "name": "yd",
+    "text": "ysize*dpi"
+   },
+   {
+    "type": "real",
+    "name": "ym",
+    "text": "ysize*dpi"
+   }
+  ],
+  "confidence": "medium"
+ },
+ "vector:np": {
+  "doc": [
+   "Return the number of points currently held in a vector.",
+   "",
+   "Used after --> the command sets the number of points instead (\"n v --> np\"",
+   "or \"n --> v,np\"). The value is limited to the capacity (mp) of the vector;",
+   "the data are not changed."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "np"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "int",
+    "name": "np",
+    "text": "When writing: the new number of points."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "int",
+    "name": "np",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:pack": {
+  "doc": [
+   "Reduce a data vector to two points per pixel for plotting. The range of the",
+   "x-values of v1 is divided into maxpix equal intervals, and for each interval",
+   "the points of lowest and of highest y-value are written to v2, the one with",
+   "the smaller x-value first. v2 always receives 2*maxpix points; an interval",
+   "that holds no points repeats the next point of v1. If the capacity of v2 is",
+   "less than 2*maxpix, \"Receiving vector less than 2*maxpix in vpack.\" is",
+   "printed and execution stops.",
+   "",
+   "The x-values of v1 are assumed to be in increasing order. The values pass",
+   "through single precision. v1 is not changed. Nothing is left on the stack;",
+   "use pack= to return v2."
+  ],
+  "stack": {
+   "in": "maxpix v1 v2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Packed vector"
+   },
+   {
+    "type": "vector",
+    "name": "v1",
+    "text": "Data vector"
+   },
+   {
+    "type": "int",
+    "name": "maxpix",
+    "text": "Number of pixels to pack into"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:pbands": {
+  "doc": [
+   "Reduce a spectrum (PSD) signal to fractional octave bands. For each band",
+   "number from b1 through b2, the signal is integrated from the lower to the",
+   "upper edge of the band by the trapezoidal rule, with linear interpolation at",
+   "the band edges, and the integral is divided by the band width to give the",
+   "mean level in the band. The points (band center frequency, band level) are",
+   "written to the vector v, which is emptied first.",
+   "",
+   "The start time and time step of the signal are taken as its first frequency",
+   "and its frequency spacing. The number of bands per octave is the current",
+   "value of bpo. A band whose lower edge is beyond the last frequency of the",
+   "signal is omitted, and a band that extends beyond it is integrated only up",
+   "to that frequency. Bands are added only while there is space in v. Nothing",
+   "is left on the stack; use pbands= to return v."
+  ],
+  "stack": {
+   "in": "b1 b2 s v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Receives (center frequency, band level)."
+   },
+   {
+    "type": "signal",
+    "name": "s",
+    "text": "Spectrum; t1 and dt are the first frequency and frequency step."
+   },
+   {
+    "type": "int",
+    "name": "b2",
+    "text": "Last band number."
+   },
+   {
+    "type": "int",
+    "name": "b1",
+    "text": "First band number."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:put": {
+  "doc": [
+   "Append the point (x,y) to the end of a vector, if there is space for it. The",
+   "size of the vector is incremented by one. If the vector is full the point is",
+   "discarded without a message. Nothing is left on the stack; use put= to",
+   "return the vector."
+  ],
+  "stack": {
+   "in": "x y v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "y",
+    "text": ""
+   },
+   {
+    "type": "real",
+    "name": "x",
+    "text": ""
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:resolve": {
+  "doc": [
+   "Thin the points of a vector to the resolution of the plot device. The x",
+   "axis, running from xo to xm and size long, is divided into size*dpi columns.",
+   "Where more than one point falls in a column, only the points of minimum and",
+   "maximum y-value are kept, in the order in which they occur; a single point",
+   "in a column is kept as it is. Points before xo or beyond xm are discarded.",
+   "If the axis increment xd is zero or negative the axis is treated as",
+   "logarithmic.",
+   "",
+   "The x-values are assumed to be in increasing order. The vector is modified",
+   "in place and its size is reduced to the number of points kept. Nothing is",
+   "left on the stack; use resolve= to return the vector."
+  ],
+  "stack": {
+   "in": "xo xd xm size v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   },
+   {
+    "type": "real",
+    "name": "size",
+    "text": "Length of the x axis."
+   },
+   {
+    "type": "real",
+    "name": "xm",
+    "text": "x axis maximum."
+   },
+   {
+    "type": "real",
+    "name": "xd",
+    "text": "x axis increment; zero or negative selects a log axis."
+   },
+   {
+    "type": "real",
+    "name": "xo",
+    "text": "x axis origin."
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:reverse": {
+  "doc": [
+   "Reverse the order of the points in a vector, so that the last point becomes",
+   "the first. Each y-value stays with its x-value. The vector is modified in",
+   "place. Nothing is left on the stack; use reverse= to return the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:sort": {
+  "doc": [
+   "Sort the points of a vector into order of increasing x-value. Each y-value",
+   "stays with its x-value. The vector is sorted in place (heap sort); the order",
+   "of points with equal x-values is not preserved. Nothing is left on the",
+   "stack; use sort= to return the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:spl": {
+  "doc": [
+   "Convert the y-values of a vector from pressure to sound pressure level in",
+   "decibels: y = 20*log10(y/2.9e-9). The reference value 2.9e-9 is the standard",
+   "20 micropascals expressed in psi. The vector is modified in place; no check",
+   "is made for zero or negative values. Nothing is left on the stack; use spl=",
+   "to return the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:spline": {
+  "doc": [
+   "Calculate the second derivatives of the natural cubic splines through the",
+   "x-values and through the y-values of a vector, each taken as a function of",
+   "the point number (uniform spacing of one). The second derivatives of x are",
+   "stored in the x-values of v2 and those of y in the y-values of v2, and the",
+   "size of v2 is set to the size of v0. No check is made that v2 is large",
+   "enough. v0 is not changed. Nothing is left on the stack; use spline= to",
+   "return v2."
+  ],
+  "stack": {
+   "in": "v0 v2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Receives the second derivatives."
+   },
+   {
+    "type": "vector",
+    "name": "v0",
+    "text": "Points of the curve."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:splint": {
+  "doc": [
+   "Interpolate with the natural cubic spline that passes through the points of",
+   "the vector va. With a real x beneath the vector, the spline is evaluated at",
+   "x and the value y is returned. With a second vector vc beneath it, the",
+   "spline is evaluated at each x-value of vc and the results are stored in the",
+   "y-values of vc; nothing is left on the stack (use splint= to return vc).",
+   "",
+   "The x-values of va must be in increasing order. A value outside the range of",
+   "va is calculated from the cubic of the first or last interval. \"Bad xa input",
+   "to splint.\" is printed, and execution stops, if the two points of va that",
+   "bracket a value have the same x-value."
+  ],
+  "stack": {
+   "in": "x|vc va",
+   "out": "y"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "va",
+    "text": "Points the spline passes through."
+   },
+   {
+    "type": "real|vector",
+    "name": "x|vc",
+    "text": "Value at which to interpolate, or vector whose x-values are to be interpolated."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "y",
+    "text": "Returned only for a real x."
+   }
+  ],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "vc",
+    "text": "Vector form only. Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:splint_mono": {
+  "doc": [
+   "Interpolate with a cubic spline through the points of the vector va, as",
+   "splint does, but for data that increase with x: the curve is adjusted so",
+   "that it does not turn downward between the points. With a second vector vc",
+   "beneath va, the spline is evaluated at each x-value of vc and the results",
+   "are stored in the y-values of vc; nothing is left on the stack (use",
+   "splint_mono= to return vc). With a real x beneath va the plain spline value",
+   "y is returned, without the adjustment.",
+   "",
+   "The adjustment takes each interval of va in turn. While the slope of its",
+   "cubic is negative at either end of the interval, or at the point inside the",
+   "interval where the slope is least, the second derivatives at the two ends of",
+   "the interval are halved. The y-values of va must not decrease from one point",
+   "to the next, otherwise this halving cannot succeed and does not end. The",
+   "x-values of va must be in increasing order."
+  ],
+  "stack": {
+   "in": "x|vc va",
+   "out": "y"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "va",
+    "text": "Points the spline passes through."
+   },
+   {
+    "type": "real|vector",
+    "name": "x|vc",
+    "text": "Value at which to interpolate, or vector whose x-values are to be interpolated."
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "y",
+    "text": "Returned only for a real x."
+   }
+  ],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "vc",
+    "text": "Vector form only. Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:splinv": {
+  "doc": [
+   "Convert the y-values of a vector from sound pressure level in decibels back",
+   "to pressure: y = 2.9e-9 * 10^(y/20). This is the inverse of spl. The vector",
+   "is modified in place. Nothing is left on the stack; use splinv= to return",
+   "the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:sqrt": {
+  "doc": [
+   "Replace each y-value of a vector by its square root. Values that are zero or",
+   "negative are set to zero. The vector is modified in place. Nothing is left",
+   "on the stack; use sqrt= to return the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:sum": {
+  "doc": [
+   "Return the sum of the y-values of a vector. The sum of an empty vector is",
+   "zero."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "sum"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "sum",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:swapxy": {
+  "doc": [
+   "Exchange the x-value and the y-value of every point in a vector. The vector",
+   "is modified in place. Nothing is left on the stack; use swapxy= to return",
+   "the vector."
+  ],
+  "stack": {
+   "in": "v",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Modified in place."
+   }
+  ],
+  "outputs": [],
+  "confidence": "high",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:tmax": {
+  "doc": [
+   "Locate the maximum y-value of a vector. The x-value (time) at which it",
+   "occurs and the maximum value are returned. If the maximum occurs more than",
+   "once the first occurrence is reported. For an empty vector both results are",
+   "-1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "time ymax"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "time",
+    "text": "x-value of the maximum."
+   },
+   {
+    "type": "real",
+    "name": "ymax",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:tmin": {
+  "doc": [
+   "Locate the minimum y-value of a vector. The x-value (time) at which it",
+   "occurs and the minimum value are returned. If the minimum occurs more than",
+   "once the first occurrence is reported. For an empty vector both results are",
+   "1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "time ymin"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "time",
+    "text": "x-value of the minimum."
+   },
+   {
+    "type": "real",
+    "name": "ymin",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:truncate": {
+  "doc": [
+   "Copy a section of the vector v1 into the vector v2. The section is given by",
+   "the two items beneath the vectors: either a starting index and a number of",
+   "points (both integers, the first point is index 0), or a starting and an",
+   "ending x-value (both reals). With x-values the section runs from the first",
+   "point whose x-value is not less than t1 to the last point whose x-value is",
+   "less than t2; the x-values are assumed to be in increasing order. The",
+   "section is limited to the points present in v1.",
+   "",
+   "The size of v2 is set to the number of points in the section, limited to its",
+   "capacity. v1 and v2 may be the same vector, in which case the section is",
+   "moved to the front of it. Nothing is left on the stack; use truncate= to",
+   "return v2."
+  ],
+  "stack": {
+   "in": "t1|i1 t2|i2 v1 v2",
+   "out": ""
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Receives the section."
+   },
+   {
+    "type": "vector",
+    "name": "v1",
+    "text": "Source vector."
+   },
+   {
+    "type": "real|int",
+    "name": "t2|i2",
+    "text": "Ending time -or- length"
+   },
+   {
+    "type": "real|int",
+    "name": "t1|i1",
+    "text": "Starting time -or- index"
+   }
+  ],
+  "outputs": [],
+  "confidence": "medium",
+  "eq": [
+   {
+    "type": "vector",
+    "name": "v2",
+    "text": "Not left on the stack; returned by the = form."
+   }
+  ]
+ },
+ "vector:xmax": {
+  "doc": [
+   "Return the maximum x-value of a vector. For an empty vector the result is",
+   "-1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "xmax"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "xmax",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ },
+ "vector:xmin": {
+  "doc": [
+   "Return the minimum x-value of a vector. For an empty vector the result is",
+   "1.0E21."
+  ],
+  "stack": {
+   "in": "v",
+   "out": "xmin"
+  },
+  "inputs": [
+   {
+    "type": "vector",
+    "name": "v",
+    "text": ""
+   }
+  ],
+  "outputs": [
+   {
+    "type": "real",
+    "name": "xmin",
+    "text": ""
+   }
+  ],
+  "confidence": "high"
+ }
+}

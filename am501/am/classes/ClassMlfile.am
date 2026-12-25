@@ -1,0 +1,226 @@
+"ClassSystem" load
+
+{ "" :Identify --> Identify
+
+  "" :Fin
+  "" :Type
+  "" :Mname
+  0. :T1
+  0. :Dt
+  0  :msize
+  0  :ncol
+  0  :nrow
+  0  :mpos
+  0  :nitems
+  0  :MaxMname
+
+  false :sort?
+  false :found?
+  true  :updated?
+  true  :double?
+
+  0 matrix :ml_m
+  0 signal :ml_x
+  0 vector :ml_v
+  [ ]      :ml_l
+
+  [ ]      :ml_header
+  [ ]      :mhdr
+  [ ]      :Result
+
+  {message} :Out
+
+} root class :mlfile mlfile begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+"" :Mnamein
+0  :size
+0  :item
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+[
+[ { string? }{ readSVM     } ]
+[ { int?    }{ readN       } ]
+[ { signal? }{ writeSignal } ]
+[ { vector? }{ writeVector } ]
+[ { matrix? }{ writeMatrix } ]
+[ { list?   }{ writeList   } ]
+] :Cases
+
+{ "<mlfile:" Identify + ">" + } :printing
+
+{ Result length 0 gt{ Result[ 0 ] }if } :reading
+
+{ @ Cases switch not { "Unknown type" view stop }if } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ true  --> sort?   } :setSorted
+{ false --> sort?   } :setUnsorted
+{ true  --> double? } :setDouble
+{ false --> double? } :setSingle
+{ >Out              } :setOut
+
+{ -->> Fin mlheader >ml_header
+  sort?{ ml_header sort }if
+  ml_header length --> nitems
+  0 --> MaxMname
+  ml_header{ 0 swap index length MaxMname max --> MaxMname }forall
+  false --> updated?
+} :SetFile
+
+{ dup Fin ne{ SetFile }{ ! }ifelse
+  false --> found?
+  false --> updated?
+} :setFile
+
+{ --> Fin
+  Fin file?{ "rm " Fin + system }if \ "touch " Fin + system
+  true  --> updated?
+  false --> found?
+} :setNewfile
+
+{ ml_header } :header
+
+{ updated?{ Fin SetFile }if
+  'Listing of "' Fin + '"' + Out
+  ' '                        Out
+  0 1 nitems 1 - { --> item
+    ml_header[ item ] aload
+    dup list? not{
+       "Unable to read this Matlab file. Stopping." view
+       stop
+    }if
+    aload --> msize --> ncol --> nrow --> Type --> mpos --> Mname
+    item  cnvs  5 justify
+    ":  "                       +
+    Mname      MaxMname 1 + tab +
+    nrow  cnvs 10       justify +
+    ncol  cnvs 10       justify +
+    Type       10       justify + Out
+\   mpos  cnvs 10       justify +
+\   msize cnvs 10       justify + Out
+  }for
+} :list
+
+{ ml_header switch{ ! true }{ false }ifelse } :find?
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ ml_m   clear
+  ml_x   clear
+  ml_v   clear
+  Result clear
+} :clearall
+
+{ --> Mnamein
+  Mnamein readMatrix found?{
+     Result pop !
+     ml_m nr --> ml_x,mp
+     ml_m    --> ml_x
+     ml_x[0] --> T1
+     ml_x[1] --> Dt
+     2 ml_x,np 2 - ml_x @truncate
+     T1 --> ml_x,t1
+     Dt --> ml_x,dt
+     ml_x --> Result
+  }if
+} :readSignal
+
+{ --> Mnamein
+  Mnamein readMatrix found?{
+     Result pop!
+     ml_m nr --> ml_v,mp
+     ml_m    --> ml_v
+     ml_v    --> Result
+  }if
+} :readVector
+
+{ --> Mname
+  updated?{ Fin SetFile }if
+  Mname ml_header switch not {
+     false --> found?
+  }{ >mhdr
+     mhdr aload --> msize --> ncol --> nrow --> Type --> mpos
+     nrow ncol * --> size
+     size --> ml_m,mp
+     Fin Type mpos nrow ncol ml_m mlread = --> Result
+     true --> found?
+  }ifelse
+} :readMatrix
+
+{ --> Mname
+  clearall
+  updated?{ Fin SetFile }if
+  Mname[0]   "S" eq{ Mname readSignal }{
+    Mname[0] "V" eq{ Mname readVector }{
+                     Mname readMatrix
+    }ifelse
+  }ifelse
+} :readSVM
+
+{ Mname ml_header switch not {
+     false --> found?
+  }{ >mhdr
+     mhdr aload --> msize --> ncol --> nrow --> Type --> mpos
+     nrow ncol * --> size
+     size --> ml_m,mp
+     Fin Type mpos nrow ncol ml_m mlread = --> Result
+     true --> found?
+  }ifelse
+} :readMname
+
+{ --> item
+  clearall
+  updated?{ Fin SetFile }if
+  item 0 lt item nitems ge or{
+     false --> found?
+  }{ 0 ml_header[item] index readSVM
+     true --> found?
+  }ifelse
+} :readN
+
+{ @ np 2 + @   --> ml_x,mp --> ml_m,mp
+  @ t1 -->> T1 --> ml_x
+  @ dt -->> Dt --> ml_x
+  ml_x swap append
+  --> Mname
+
+  Mname[0] "S" ne{ "S" Mname + --> Mname }if
+
+  ml_x --> ml_m      Fin Mname ml_m
+  double?{ mlwrited }{ mlwritef }ifelse
+  true --> updated?
+} :writeSignal
+
+{ @ np --> ml_v,mp  --> ml_v
+  ml_v,np 2 * 2 max --> ml_m,mp
+  --> Mname
+  Mname[0] "V" ne{ "V" Mname + --> Mname }if
+  ml_v --> ml_m
+  Fin Mname ml_m double?{ mlwrited }{ mlwritef }ifelse
+  true --> updated?
+} :writeVector
+
+{ @ nr over nc * --> ml_m,mp --> ml_m
+  --> Mname
+  Fin Mname ml_m double?{ mlwrited }{ mlwritef }ifelse
+  true --> updated?
+} :writeMatrix
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+end
+

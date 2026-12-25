@@ -1,0 +1,1940 @@
+{
+  "int:vector": {
+    "doc": [
+      "Create a new, empty vector with space for mp (x,y) points. Print \"Unable to",
+      "allocate memory for this vector.\" and stop if the memory is not available."
+    ],
+    "stack": {
+      "in": "mp",
+      "out": "v"
+    },
+    "inputs": [
+      {
+        "type": "int",
+        "name": "mp",
+        "text": "Capacity of the new vector, in points"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:+": {
+    "doc": [
+      "Add to the y-values of a vector. If the item below a is a vector b, the",
+      "y-values of b are added point by point to those of a over the shorter of the",
+      "two sizes, and the size of a is set to that length. The x-values of the two",
+      "vectors must agree to within epsilon, otherwise both vectors are put back on",
+      "the stack and \"These vectors have incompatible x-values.\" is printed. If the",
+      "item below a is a real r, it is added to every y-value of a.",
+      "The vector a is modified in place and is not left on the stack; follow the",
+      "command with = to recall it."
+    ],
+    "stack": {
+      "in": "b|r a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "a",
+        "text": "Vector to be added to; modified in place"
+      },
+      {
+        "type": "vector|real",
+        "name": "b|r",
+        "text": "Vector with the same x-values, or a constant"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "a",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:amin": {
+    "doc": [
+      "Return the y-value with the minimum absolute value. The value is returned",
+      "with its sign. An empty vector returns 1.0E21."
+    ],
+    "stack": {
+      "in": "v",
+      "out": "ymin"
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "ymin",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:append": {
+    "doc": [
+      "Append the points of v2 to the end of v1. Points that do not fit within the",
+      "capacity of v1 are left off. v2 is not changed. v1 is modified in place and",
+      "is not left on the stack; follow the command with = to recall it."
+    ],
+    "stack": {
+      "in": "v1 v2",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v2",
+        "text": "Points to be appended"
+      },
+      {
+        "type": "vector",
+        "name": "v1",
+        "text": "Vector to be extended"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v1",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:area": {
+    "doc": [
+      "Calculate the area under a vector by trapezoidal integration of the y-values",
+      "over the x-values: the sum of (y[i+1]+y[i])*(x[i+1]-x[i])/2."
+    ],
+    "stack": {
+      "in": "v",
+      "out": "sum"
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "sum",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:bands": {
+    "doc": [
+      "Integrate a power spectral density signal into fractional-octave band",
+      "levels. For each band number from b1 to b2 whose lower edge lies below the",
+      "highest frequency in s, the spectrum is integrated between the band edges",
+      "(trapezoidal rule, with linear interpolation at the edges), the square root",
+      "is taken, and the result is converted to dB as 20*log10(rms/2.9e-9). The",
+      "vector v is cleared and receives one point per band: x is the band center",
+      "frequency and y the band level.",
+      "The signal is taken to start at zero frequency, with dt as the frequency",
+      "spacing. The number of bands per octave is the one set with bpo. v is not",
+      "left on the stack; use bands= to recall it."
+    ],
+    "stack": {
+      "in": "b1 b2 s v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Receives the band levels"
+      },
+      {
+        "type": "signal",
+        "name": "s",
+        "text": "Power spectral density"
+      },
+      {
+        "type": "int",
+        "name": "b2",
+        "text": "Last band number"
+      },
+      {
+        "type": "int",
+        "name": "b1",
+        "text": "First band number"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:clear": {
+    "doc": [
+      "Remove all of the points from a vector by setting its size to zero. The",
+      "capacity of the vector is not changed. The vector is not left on the stack;",
+      "follow the command with = to recall it."
+    ],
+    "stack": {
+      "in": "v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:cleartag": {
+    "doc": [
+      "Set the tag of a vector to an empty string."
+    ],
+    "stack": {
+      "in": "v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:copy": {
+    "doc": [
+      "Copy a vector or a signal into the vector v2. From a vector v1, the x and y",
+      "values are copied. From a real signal s1, x receives the time of each sample",
+      "(t1 + i*dt) and y the sample value. From a complex signal only one part is",
+      "copied: the real part, or the imaginary part if a nonzero integer imag lies",
+      "below the signal on the stack. The integer is optional, but any integer",
+      "found there is taken.",
+      "The number of points copied is limited to the capacity of v2 (half the",
+      "capacity for a complex signal). v2 is not left on the stack; follow the",
+      "command with = to recall it. The same copy is made when a signal or a vector",
+      "is stored into a vector with -->."
+    ],
+    "stack": {
+      "in": "v1|s1 v2",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v2",
+        "text": "Receives the copy"
+      },
+      {
+        "type": "vector|signal",
+        "name": "v1|s1",
+        "text": "Source of the data"
+      },
+      {
+        "type": "int",
+        "name": "imag",
+        "text": "Optional, complex signals only: nonzero copies the imaginary part"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v2",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:copyx": {
+    "doc": [
+      "Copy the samples of a signal into the x-values of a vector. The size of the",
+      "vector is set to the size of the signal, limited to the capacity of the",
+      "vector. The y-values are not changed. The vector is not left on the stack;",
+      "follow the command with = to recall it."
+    ],
+    "stack": {
+      "in": "x v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Receives the x-values"
+      },
+      {
+        "type": "signal",
+        "name": "x",
+        "text": "Source of the x-values"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:copyy": {
+    "doc": [
+      "Copy the samples of a signal into the y-values of a vector. The size of the",
+      "vector is set to the size of the signal, limited to the capacity of the",
+      "vector. The x-values are not changed. The vector is not left on the stack;",
+      "follow the command with = to recall it."
+    ],
+    "stack": {
+      "in": "x v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Receives the y-values"
+      },
+      {
+        "type": "signal",
+        "name": "x",
+        "text": "Source of the y-values"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:fitxy": {
+    "doc": [
+      "Fit a straight line y = a + b*x to the points of a vector, allowing for",
+      "errors in both x and y. sigx and sigy are the standard deviations of the",
+      "x-values and y-values, taken to be the same for every point. Return the",
+      "intercept a, the slope b, their standard deviations siga and sigb, the chi-",
+      "square of the fit, and the goodness-of-fit probability q. siga and sigb are",
+      "set to 1.0e30 if no limits are found for them."
+    ],
+    "stack": {
+      "in": "sigx sigy v",
+      "out": "a b siga sigb chi2 q"
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Points to be fitted"
+      },
+      {
+        "type": "real",
+        "name": "sigy",
+        "text": "Standard deviation of the y-values"
+      },
+      {
+        "type": "real",
+        "name": "sigx",
+        "text": "Standard deviation of the x-values"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "a",
+        "text": "Intercept"
+      },
+      {
+        "type": "real",
+        "name": "b",
+        "text": "Slope"
+      },
+      {
+        "type": "real",
+        "name": "siga",
+        "text": "Standard deviation of a"
+      },
+      {
+        "type": "real",
+        "name": "sigb",
+        "text": "Standard deviation of b"
+      },
+      {
+        "type": "real",
+        "name": "chi2",
+        "text": "Chi-square of the fit"
+      },
+      {
+        "type": "real",
+        "name": "q",
+        "text": "Goodness-of-fit probability"
+      }
+    ],
+    "confidence": "high"
+  },
+  "vector:shock1": {
+    "doc": [
+      "Calculate an acceleration shock response spectrum to an acceleration input.",
+      "The calling sequence is the same as for shock2, but the input is not",
+      "interpolated: npsw is read and not used. For each of nf natural frequencies",
+      "from f1 to f2, the response of a single degree of freedom system with",
+      "damping Q is computed with a recursive filter, the input being taken",
+      "relative to its first sample. For the residual response the input is then",
+      "held at a constant level (see nri) until both a positive and a negative peak",
+      "have been found.",
+      "The three vectors are cleared and each receives one point per frequency: vp",
+      "the largest positive response, vn the largest negative response (with its",
+      "sign), and v the larger of the two in absolute value. A positive f1 spaces",
+      "the frequencies logarithmically; a negative f1 spaces them linearly starting",
+      "at -f1, and an f1 of zero is treated as -1.",
+      "Draft note: in this routine the time step used for the filter coefficients",
+      "(dt) is never set from the signal, only DT is, so the results of this",
+      "version look unreliable."
+    ],
+    "stack": {
+      "in": "flagRel flagPRM npsw Q f1 f2 nf nri s vp vn v",
+      "out": "vp vn v"
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": "Receive the maxi-max spectrum"
+      },
+      {
+        "type": "vector",
+        "name": "vn",
+        "text": "Receive the negative spectrum"
+      },
+      {
+        "type": "vector",
+        "name": "vp",
+        "text": "Receive the positive spectrum"
+      },
+      {
+        "type": "signal",
+        "name": "s",
+        "text": "The input time history"
+      },
+      {
+        "type": "int",
+        "name": "nri",
+        "text": "Residual input level: 0: 0.0, 1: the last point, >1: average of the last nri points"
+      },
+      {
+        "type": "int",
+        "name": "nf",
+        "text": "Number of frequencies in the shock spectra"
+      },
+      {
+        "type": "real",
+        "name": "f2",
+        "text": "Upper frequency"
+      },
+      {
+        "type": "real",
+        "name": "f1",
+        "text": "Lower frequency. Negative or zero: space frequencies linearly"
+      },
+      {
+        "type": "real",
+        "name": "Q",
+        "text": "Damping: Q = 1/(2*zeta). Zero or negative: no damping"
+      },
+      {
+        "type": "real",
+        "name": "npsw",
+        "text": "Not used in this version"
+      },
+      {
+        "type": "int",
+        "name": "flagPRM",
+        "text": "-1:primary, 0:max, 1:residual response"
+      },
+      {
+        "type": "int",
+        "name": "flagRel",
+        "text": "0:absolute, 1:relative response"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "vp",
+        "text": ""
+      },
+      {
+        "type": "vector",
+        "name": "vn",
+        "text": ""
+      },
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "confidence": "medium"
+  },
+  "oary:copyml": {
+    "doc": [
+      "Copy the elements of a matrix into one sample of each signal in a list of",
+      "lists of signals. L1 is a list of rows, each row being a list of signals,",
+      "with as many rows and columns as the matrix m1. Element (i,j) of m1 is",
+      "stored at index k (counting from zero) of the signal in row i, column j. The",
+      "sizes of the signals are not changed, and k is not checked against them.",
+      "Errors: \"This list must consist entirely of signals in copylm!\", \"The number",
+      "of columns is not consistent in copylm!\" and \"Matrix inconsistent with list",
+      "matrix in copyml!\". The list is not left on the stack; follow the command",
+      "with = to recall it."
+    ],
+    "stack": {
+      "in": "k m1 L1",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L1",
+        "text": "List of lists of signals"
+      },
+      {
+        "type": "omatrix",
+        "name": "m1",
+        "text": "Values to be stored"
+      },
+      {
+        "type": "int",
+        "name": "k",
+        "text": "Sample index within each signal"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L1",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:get": {
+    "doc": [
+      "Place the n-th item of a list on the stack. Items are counted from zero. The",
+      "list is not changed. Unlike index, an item that is an executable list is",
+      "placed on the stack and not executed. Print \"Requested index value is out of",
+      "range.\" if the list has fewer than n+1 items. Nothing is returned for an",
+      "empty list."
+    ],
+    "stack": {
+      "in": "n L",
+      "out": "a"
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Index into the list, from zero"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "The n-th item of L"
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:intersect": {
+    "doc": [
+      "Find the items that are common to a set of lists. L is a list of lists. A",
+      "new list is built from each item of the first list that is also found in",
+      "every one of the other lists; an item is entered only once. With a single",
+      "list inside L, the result is that list with its repeated items removed. The",
+      "lists in L are not changed.",
+      "The new list is not left on the stack; follow the command with = to get it.",
+      "Example: [ [ 1 2 3 4 ] [ 2 4 6 ] ] intersect =  (returns [ 2 4 ])"
+    ],
+    "stack": {
+      "in": "L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "A list of the lists to be compared"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "Lout",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:length": {
+    "doc": [
+      "Return the number of items in a list. Only the top level is counted: a list",
+      "within the list counts as one item. An empty list returns 0."
+    ],
+    "stack": {
+      "in": "L",
+      "out": "count"
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "count",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:pop": {
+    "doc": [
+      "Remove the last item in a list and place it on the stack. An item that is an",
+      "executable list is executed. Nothing is returned for an empty list."
+    ],
+    "stack": {
+      "in": "L",
+      "out": "a"
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "The last element in L"
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:push": {
+    "doc": [
+      "Push a new entry to the end of a list. The list is modified in place and is",
+      "not left on the stack; follow the command with = to recall it."
+    ],
+    "stack": {
+      "in": "a L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "Lout",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:remove": {
+    "doc": [
+      "Remove the n-th item from a list and place it on the stack. Items are",
+      "counted from zero; an n of zero or less removes the first item. An item that",
+      "is an executable list is executed. Print \"Requested index value is out of",
+      "range.\" if the list has fewer than n+1 items. Nothing is returned when n is",
+      "zero and the list is empty."
+    ],
+    "stack": {
+      "in": "n L",
+      "out": "a"
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Index into the list, from zero"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "The n-th element of L is removed from L"
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:replace": {
+    "doc": [
+      "Replace the contents of the list L2 with the contents of L1. Nothing is",
+      "copied: L2 is made to refer to the same items as L1, so that the two lists",
+      "share their contents afterward. The memory of the former contents of L2 is",
+      "not released. L2 is not left on the stack; follow the command with = to",
+      "recall it."
+    ],
+    "stack": {
+      "in": "L1 L2",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L2",
+        "text": "List to be replaced"
+      },
+      {
+        "type": "list",
+        "name": "L1",
+        "text": "List providing the new contents"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L2",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:reverse": {
+    "doc": [
+      "Reverse the order of the items in a list. The list is modified in place and",
+      "is not left on the stack; follow the command with = to recall it. The items",
+      "are moved with pop, fpop and push, so an item that is an executable list is",
+      "executed in the process."
+    ],
+    "stack": {
+      "in": "L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "Lin",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "medium"
+  },
+  "oary:sort": {
+    "doc": [
+      "Sort the items of a list into ascending order. The list is sorted in place.",
+      "Items are compared in the same way as with cmp; an item that is itself a",
+      "list is ordered by its first item, so a list of [ key value ] pairs is",
+      "sorted by key. The list is not left on the stack; follow the command with =",
+      "to recall it.",
+      "Draft note: the items should all be of one type. The first position is",
+      "exchanged by its data only, so a list that mixes types (integers and reals,",
+      "for instance) can come out wrong."
+    ],
+    "stack": {
+      "in": "L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:switch": {
+    "doc": [
+      "Switch statement. This works like case, with a default entry, and it returns",
+      "a boolean that tells whether a match was found. Each element of the list L",
+      "is itself a list with two elements, the first to make a comparison and the",
+      "second to provide a result. If the comparison element is an executable list",
+      "(a function), it is given a copy of the object a and must produce a true or",
+      "false. If it is the name default, it always matches. If it is anything else,",
+      "a is tested for equality with it. At the first match a is removed from the",
+      "stack, the result element is executed, and no further tests are made. If",
+      "nothing matches, a is removed. The boolean is left on top of whatever the",
+      "result element produced.",
+      "Example:  [",
+      "          [   1         \"one\"   ]",
+      "          [ { 10 gt }   \"big\"   ]",
+      "          [   default   \"other\" ]",
+      "          ] :SwitchList",
+      "",
+      "           1 SwitchList switch  - produces \"one\" true",
+      "          50 SwitchList switch  - produces \"big\" true",
+      "           5 SwitchList switch  - produces \"other\" true"
+    ],
+    "stack": {
+      "in": "a L",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "Switch statement list"
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Data object to be tested"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": "True if a match was found"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:endpage": {
+    "doc": [
+      "End the current page of the plot file by writing \"endpage\" to it. If the",
+      "Aftermath tag is on (see aftermathTagOn), a small text box with the",
+      "Aftermath version number and the date is written to the page first. Print",
+      "\"Error:  Plot file has not been opened.\" if there is no open plot file."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:endplot": {
+    "doc": [
+      "End the current plot by writing \"endplot\" to the plot file. Print \"Error:",
+      "Plot file has not been opened.\" if there is no open plot file."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:grid3d": {
+    "doc": [
+      "Draw the frame, grid lines and axis labels of a 3-d plot in the plot file.",
+      "xframe and yframe are the width and height of the frame; they are multiplied",
+      "by dpi to give plot units. Each axis is described by its origin, step and",
+      "maximum (xo xd xm, yo yd ym, zo zd zm). A step of zero selects a logarithmic",
+      "axis, with grid lines at each decade. ysize is the fraction of the frame",
+      "height given to the z axis, and angle is the angle in degrees at which the y",
+      "axis recedes.",
+      "The floor, the back wall (y = ym) and the right wall (x = xm) are outlined,",
+      "grid lines are drawn on them at each step, and the axis labels are written",
+      "with the XL, YL and ZL plot operators. All thirteen arguments must be reals.",
+      "Print \"Error:  Plot file has not been opened.\" if there is no open plot",
+      "file."
+    ],
+    "stack": {
+      "in": "xframe yframe xo xd xm yo yd ym zo zd zm ysize angle",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "real",
+        "name": "angle",
+        "text": "Angle of the y axis, degrees"
+      },
+      {
+        "type": "real",
+        "name": "ysize",
+        "text": "Fraction of the frame height used by the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zm",
+        "text": "Maximum of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zd",
+        "text": "Step of the z axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "zo",
+        "text": "Origin of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "ym",
+        "text": "Maximum of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "yd",
+        "text": "Step of the y axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "yo",
+        "text": "Origin of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "xm",
+        "text": "Maximum of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "xd",
+        "text": "Step of the x axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "xo",
+        "text": "Origin of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "yframe",
+        "text": "Frame height"
+      },
+      {
+        "type": "real",
+        "name": "xframe",
+        "text": "Frame width"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:land": {
+    "doc": [
+      "Select landscape page orientation by writing \"land\" to the plot file. No",
+      "check is made that a plot file is open."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:pltclose": {
+    "doc": [
+      "Close the plot file, if one is open."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:port": {
+    "doc": [
+      "Select portrait page orientation by writing \"port\" to the plot file. Print",
+      "\"Error:  Plot file has not been opened.\" if there is no open plot file."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "omatrix:draw3d": {
+    "doc": [
+      "Draw a matrix as a 3-d surface in the plot file. The y-values of the vectors",
+      "vx and vy give the x and y coordinates of the rows and columns of the",
+      "matrix, so vx must have as many points as the matrix has rows and vy as many",
+      "as it has columns; otherwise \"draw3d:  Vector dimensions are incompatible",
+      "with matrix dimensions\" is printed. Each cell of the matrix is written as a",
+      "four-sided polygon (Q). The cells are written starting from the largest x",
+      "and y and ending at the smallest, so that the nearer cells cover those",
+      "behind them. Matrix values are limited to the range zo to zm.",
+      "lthick is the line thickness. The frame and axis arguments are the same as",
+      "for grid3d. Note that the choice of linear or logarithmic axes is the one",
+      "left by the last grid3d, backwall or rightwall, not the one given by xd, yd",
+      "and zd here."
+    ],
+    "stack": {
+      "in": "lthick xframe yframe xo xd xm yo yd ym zo zd zm ysize angle vx vy mat",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "omatrix",
+        "name": "mat",
+        "text": "Heights of the surface"
+      },
+      {
+        "type": "vector",
+        "name": "vy",
+        "text": "y-values give the coordinate of each matrix column"
+      },
+      {
+        "type": "vector",
+        "name": "vx",
+        "text": "y-values give the coordinate of each matrix row"
+      },
+      {
+        "type": "real",
+        "name": "angle",
+        "text": "Angle of the y axis, degrees"
+      },
+      {
+        "type": "real",
+        "name": "ysize",
+        "text": "Fraction of the frame height used by the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zm",
+        "text": "Maximum of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zd",
+        "text": "Step of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zo",
+        "text": "Origin of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "ym",
+        "text": "Maximum of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "yd",
+        "text": "Step of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "yo",
+        "text": "Origin of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "xm",
+        "text": "Maximum of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "xd",
+        "text": "Step of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "xo",
+        "text": "Origin of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "yframe",
+        "text": "Frame height"
+      },
+      {
+        "type": "real",
+        "name": "xframe",
+        "text": "Frame width"
+      },
+      {
+        "type": "real",
+        "name": "lthick",
+        "text": "Line thickness"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "signal:sdraw": {
+    "doc": [
+      "Draw a real signal as a line in the plot file, from a starting point to the",
+      "end of the signal. The starting point is given below the signal as a time t1",
+      "(real) or as a sample index i1 (int). If the item below the signal is",
+      "neither, the whole signal is drawn and nothing more is taken from the stack.",
+      "Each point is written as its time and its value followed by DF for the first",
+      "point, D, or DL for the last point. The numbers are written with nfix",
+      "decimal places (see fix), or in exponential form when nfix is negative.",
+      "Complex signals are not drawn. Print \"Error:  Plot file has not been",
+      "opened.\" if there is no open plot file."
+    ],
+    "stack": {
+      "in": "t1|i1 s",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "signal",
+        "name": "s",
+        "text": ""
+      },
+      {
+        "type": "real|int",
+        "name": "t1|i1",
+        "text": "Optional starting time -or- index"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:plt": {
+    "doc": [
+      "Write a string, followed by a new line, to the plot file. This is the way to",
+      "send any plot command to the file. Print \"Error:  Plot file has not been",
+      "opened.\" if there is no open plot file.",
+      "Example:  \"endpage\" plt"
+    ],
+    "stack": {
+      "in": "s",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "Line to be written"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:pltfile": {
+    "doc": [
+      "Open a new plot file for writing. The file is created in the current",
+      "directory with the name \"amplotfile.\" followed by fname, and the plot",
+      "commands that follow are written to it. Print \"Unable to open plot file.\" if",
+      "the file cannot be created. A plot file that is already open is not closed",
+      "first; see pltclose."
+    ],
+    "stack": {
+      "in": "fname",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "fname",
+        "text": "Extension given to the plot file name"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:plttitle": {
+    "doc": [
+      "Write a plot title to the plot file, as the string in double quotes followed",
+      "by the word title. Print \"Error:  Plot file has not been opened.\" if there",
+      "is no open plot file."
+    ],
+    "stack": {
+      "in": "title",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "title",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:pltxname": {
+    "doc": [
+      "Write an x-axis name to the plot file, as the string in double quotes",
+      "followed by the word xname. Print \"Error:  Plot file has not been opened.\"",
+      "if there is no open plot file."
+    ],
+    "stack": {
+      "in": "s",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:pltyname": {
+    "doc": [
+      "Write a y-axis name to the plot file, as the string in double quotes",
+      "followed by the word yname. Print \"Error:  Plot file has not been opened.\"",
+      "if there is no open plot file."
+    ],
+    "stack": {
+      "in": "s",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:backwall": {
+    "doc": [
+      "Draw a vector on the back wall (y = ym) of a 3-d plot in the plot file. The",
+      "x-values of the vector are placed along the x axis and the y-values along",
+      "the z axis. The curve is written twice: first as a polygon closed down to z",
+      "= zo at both ends, after a \"polygons\" line, and then as a line, after a",
+      "\"ptlines\" line. The thirteen frame and axis arguments are the same as for",
+      "grid3d. Print \"Error:  Plot file has not been opened.\" if there is no open",
+      "plot file."
+    ],
+    "stack": {
+      "in": "xframe yframe xo xd xm yo yd ym zo zd zm ysize angle vx",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "vx",
+        "text": "Curve to be drawn: x along the x axis, y along the z axis"
+      },
+      {
+        "type": "real",
+        "name": "angle",
+        "text": "Angle of the y axis, degrees"
+      },
+      {
+        "type": "real",
+        "name": "ysize",
+        "text": "Fraction of the frame height used by the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zm",
+        "text": "Maximum of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zd",
+        "text": "Step of the z axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "zo",
+        "text": "Origin of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "ym",
+        "text": "Maximum of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "yd",
+        "text": "Step of the y axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "yo",
+        "text": "Origin of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "xm",
+        "text": "Maximum of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "xd",
+        "text": "Step of the x axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "xo",
+        "text": "Origin of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "yframe",
+        "text": "Frame height"
+      },
+      {
+        "type": "real",
+        "name": "xframe",
+        "text": "Frame width"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:pltspline": {
+    "doc": [
+      "Write a curve to the plot file as a moveto followed by one curveto for each",
+      "interval between points. v0 holds the points of the curve. v2 holds, in its",
+      "x and y values, the second derivatives of x and y at those points for a",
+      "cubic spline with a unit step between points. The two control points of each",
+      "curveto are computed from them. No check is made that a plot file is open."
+    ],
+    "stack": {
+      "in": "v0 v2",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v2",
+        "text": "Second derivatives of x and y at each point"
+      },
+      {
+        "type": "vector",
+        "name": "v0",
+        "text": "Points of the curve"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:rightwall": {
+    "doc": [
+      "Draw a vector on the right wall (x = xm) of a 3-d plot in the plot file. The",
+      "x-values of the vector are placed along the y axis and the y-values along",
+      "the z axis. The curve is written twice: first as a polygon closed down to z",
+      "= zo at both ends, after a \"polygons\" line, and then as a line, after a",
+      "\"ptlines\" line. The thirteen frame and axis arguments are the same as for",
+      "grid3d. Print \"Error:  Plot file has not been opened.\" if there is no open",
+      "plot file."
+    ],
+    "stack": {
+      "in": "xframe yframe xo xd xm yo yd ym zo zd zm ysize angle vy",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "vy",
+        "text": "Curve to be drawn: x along the y axis, y along the z axis"
+      },
+      {
+        "type": "real",
+        "name": "angle",
+        "text": "Angle of the y axis, degrees"
+      },
+      {
+        "type": "real",
+        "name": "ysize",
+        "text": "Fraction of the frame height used by the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zm",
+        "text": "Maximum of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "zd",
+        "text": "Step of the z axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "zo",
+        "text": "Origin of the z axis"
+      },
+      {
+        "type": "real",
+        "name": "ym",
+        "text": "Maximum of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "yd",
+        "text": "Step of the y axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "yo",
+        "text": "Origin of the y axis"
+      },
+      {
+        "type": "real",
+        "name": "xm",
+        "text": "Maximum of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "xd",
+        "text": "Step of the x axis; 0: logarithmic"
+      },
+      {
+        "type": "real",
+        "name": "xo",
+        "text": "Origin of the x axis"
+      },
+      {
+        "type": "real",
+        "name": "yframe",
+        "text": "Frame height"
+      },
+      {
+        "type": "real",
+        "name": "xframe",
+        "text": "Frame width"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:vdraw": {
+    "doc": [
+      "Draw a vector as a line in the plot file. Each point is written as its x and",
+      "y values followed by DF for the first point, D, or DL for the last point.",
+      "The numbers are written with nfix decimal places (see fix), or in",
+      "exponential form when nfix is negative. Print \"Error:  Plot file has not",
+      "been opened.\" if there is no open plot file."
+    ],
+    "stack": {
+      "in": "v",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "v",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "int:edge": {
+    "doc": [
+      "Return the edge number of one side of a grid square, as used by the contour",
+      "commands find_edge and traverse_contour. The grid has nsr rows and nsc",
+      "columns of squares, numbered from 1 a row at a time. For a square lying",
+      "between grid rows i and i+1 and grid columns j and j+1, side 1 is along row",
+      "i, side 2 along column j+1, side 3 along row i+1 and side 4 along column j.",
+      "Edges along the first grid row are numbered 1 to nsc, those along the last",
+      "row nsc+1 to 2*nsc, those down the first column next, then those down the",
+      "last column, up to 2*(nsr+nsc); the remaining row edges inside the grid",
+      "follow. Column edges inside the grid (sides 2 and 4 away from the boundary)",
+      "have no number, and 0 is returned for them."
+    ],
+    "stack": {
+      "in": "s1 l1 nsr nsc",
+      "out": "id"
+    },
+    "inputs": [
+      {
+        "type": "int",
+        "name": "nsc",
+        "text": "Number of columns of squares"
+      },
+      {
+        "type": "int",
+        "name": "nsr",
+        "text": "Number of rows of squares"
+      },
+      {
+        "type": "int",
+        "name": "l1",
+        "text": "Side of the square, 1 to 4"
+      },
+      {
+        "type": "int",
+        "name": "s1",
+        "text": "Square number, from 1"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "id",
+        "text": "Edge number, or 0"
+      }
+    ],
+    "confidence": "high"
+  },
+  "omatrix:find_edge": {
+    "doc": [
+      "Search the edges of a gridded surface for the start of a contour line. M",
+      "holds the heights on a grid whose column coordinates are in the signal x and",
+      "whose row coordinates are in the signal y. The signal edges holds one flag",
+      "for each grid edge (see edge); if its size is not the number of edges plus",
+      "one, it is resized and set to zero.",
+      "Starting at edge number ssearch, each edge that is not yet flagged is",
+      "flagged (set to 2.0) and tested, and the search stops at the first edge",
+      "whose two end heights bracket level. The square number s1, the side l1 of",
+      "that square, the interpolated crossing point xx yy, the edge number and true",
+      "are then left on the stack. If no such edge is found, only false is",
+      "returned."
+    ],
+    "stack": {
+      "in": "ssearch level edges x y M",
+      "out": "s1 l1 xx yy ssearch found"
+    },
+    "inputs": [
+      {
+        "type": "omatrix",
+        "name": "M",
+        "text": "Heights of the surface"
+      },
+      {
+        "type": "signal",
+        "name": "y",
+        "text": "Row coordinates"
+      },
+      {
+        "type": "signal",
+        "name": "x",
+        "text": "Column coordinates"
+      },
+      {
+        "type": "signal",
+        "name": "edges",
+        "text": "Flags of the edges already searched"
+      },
+      {
+        "type": "real",
+        "name": "level",
+        "text": "Contour level"
+      },
+      {
+        "type": "int",
+        "name": "ssearch",
+        "text": "Edge number at which to start searching"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "s1",
+        "text": "Square number; only when found"
+      },
+      {
+        "type": "int",
+        "name": "l1",
+        "text": "Side of the square; only when found"
+      },
+      {
+        "type": "real",
+        "name": "xx",
+        "text": "x of the crossing point; only when found"
+      },
+      {
+        "type": "real",
+        "name": "yy",
+        "text": "y of the crossing point; only when found"
+      },
+      {
+        "type": "int",
+        "name": "ssearch",
+        "text": "Edge number where the contour was found; only when found"
+      },
+      {
+        "type": "boolean",
+        "name": "found",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "omatrix:traverse_contour": {
+    "doc": [
+      "Follow a contour line through a gridded surface, appending its points to the",
+      "vector con. Starting in square s1, which was entered through side l1 (as",
+      "returned by find_edge), find the side by which the contour at the height",
+      "level leaves the square, interpolate the crossing point, append it to con,",
+      "flag that edge in the signal edges, and move to the adjoining square. Stop",
+      "when the contour leaves the grid, when it returns to the starting square, or",
+      "when con is within one point of its capacity. xyc holds the heights, and",
+      "xcor and ycor the column and row coordinates. Nothing is returned on the",
+      "stack."
+    ],
+    "stack": {
+      "in": "s1 l1 level edges con xcor ycor xyc",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "omatrix",
+        "name": "xyc",
+        "text": "Heights of the surface"
+      },
+      {
+        "type": "signal",
+        "name": "ycor",
+        "text": "Row coordinates"
+      },
+      {
+        "type": "signal",
+        "name": "xcor",
+        "text": "Column coordinates"
+      },
+      {
+        "type": "vector",
+        "name": "con",
+        "text": "Receives the points of the contour"
+      },
+      {
+        "type": "signal",
+        "name": "edges",
+        "text": "Flags of the edges already searched"
+      },
+      {
+        "type": "real",
+        "name": "level",
+        "text": "Contour level"
+      },
+      {
+        "type": "int",
+        "name": "l1",
+        "text": "Side by which the first square was entered"
+      },
+      {
+        "type": "int",
+        "name": "s1",
+        "text": "Starting square number"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:bezier": {
+    "doc": [
+      "Placeholder; not implemented. The five arguments are removed from the stack",
+      "and the length of the line through the points of vin is added up, but",
+      "nothing is done with it. vout is not changed and nothing is returned."
+    ],
+    "stack": {
+      "in": "xmin xmax n vin vout",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "vout",
+        "text": ""
+      },
+      {
+        "type": "vector",
+        "name": "vin",
+        "text": ""
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "real",
+        "name": "xmax",
+        "text": ""
+      },
+      {
+        "type": "real",
+        "name": "xmin",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "vector:bezier_monotone": {
+    "doc": [
+      "Convert a vector of points that increase in both x and y into the control",
+      "points of a piecewise cubic Bezier curve through the same points. A tangent",
+      "direction is chosen at each point as the average of the directions of the",
+      "two adjoining segments, limited so that the curve cannot turn back in x or",
+      "in y. Each interval is then given two control points, placed halfway from",
+      "its end points toward the point where the two end tangents meet (or toward",
+      "the middle of the interval in x, on each tangent, if they meet outside the",
+      "interval).",
+      "The n points of the vector are replaced by 3*(n-1)+1 points in the order",
+      "point, control, control, point, and so on. The vector is modified in place",
+      "and is not left on the stack; follow the command with = to recall it.",
+      "Draft note: the step that enlarges the vector to hold the new points does",
+      "not look right in this version (it hands the address of a local pointer to",
+      "the signal form of mp), so the command may fail as written."
+    ],
+    "stack": {
+      "in": "vin",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "vin",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "vin",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "medium"
+  },
+  "vector:cdf_unique": {
+    "doc": [
+      "Remove repeated x-values from a vector whose points are in order of x, such",
+      "as an empirical distribution function. Each run of points with the same x is",
+      "replaced by a single point whose y is the average of the first and last",
+      "y-values of the run. The vector is modified in place and its size is reduced",
+      "accordingly. It is not left on the stack; follow the command with = to",
+      "recall it."
+    ],
+    "stack": {
+      "in": "vin",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "vector",
+        "name": "vin",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "vector",
+        "name": "vin",
+        "text": "Not pushed; recall with ="
+      }
+    ],
+    "confidence": "high"
+  },
+  "string:mheader": {
+    "doc": [
+      "Return the directory of an 'm' matrix file as a list. There is one entry for",
+      "each named item in the file, of the form",
+      "   [ Mname [ mptr type nr nc ksize ] ]",
+      "where Mname is the name of the item, mptr its position in the file, type a",
+      "one-character string, nr and nc its numbers of rows and columns, and ksize",
+      "the space allocated to it in the file. The inner list is the form that the",
+      "list version of mread expects. The types are M and m for a matrix, W and w",
+      "for an omatrix, S and s for a signal, V and v for a vector (capital letter:",
+      "doubles, small letter: floats) and L for a list. Print \"Unable to open",
+      "m-file (Fname).\" if the file cannot be opened.",
+      "Example:  \"x.dat\" mheader"
+    ],
+    "stack": {
+      "in": "Fname",
+      "out": "Lmain"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "Fname",
+        "text": "File name"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "Lmain",
+        "text": "One entry per item in the file"
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:mread": {
+    "doc": [
+      "Read one item from an 'm' matrix file, given its position in the file in",
+      "place of its name. L is the list [ mpos type nrow ncol msize ] that mheader",
+      "returns for the item. According to the type, the data are read into the",
+      "object lying below the file name: M or m into a matrix, W or w into an",
+      "omatrix, S or s into a signal (along with its t1 and dt), V or v into a",
+      "vector. A capital letter means the data are stored as doubles, a small",
+      "letter as floats. The size of the object is set from nrow and ncol; it must",
+      "already have enough capacity. The object is not left on the stack.",
+      "For type L no object is needed, and the list that is read is left on the",
+      "stack. Print \"Unable to open mfile!\" if the file cannot be opened.",
+      "Example:  x \"x.dat\" [ 1234 \"S\" 512 1 4112 ] mread"
+    ],
+    "stack": {
+      "in": "m Fname L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "[ mpos type nrow ncol msize ], as returned by mheader"
+      },
+      {
+        "type": "string",
+        "name": "Fname",
+        "text": "File name"
+      },
+      {
+        "type": "matrix|omatrix|signal|vector",
+        "name": "m",
+        "text": "Object to receive the data; not used for type L"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "The list read from the file; type L only"
+      }
+    ],
+    "confidence": "high"
+  },
+  "oary:mwrite": {
+    "doc": [
+      "Write a list to an 'm' matrix file under the name Mname. The file is created",
+      "if it does not exist. Otherwise the list is added to the file, or takes the",
+      "place of an item already stored under the same name, using the same space",
+      "when the new list fits in it. The list may hold reals, integers, strings,",
+      "names, booleans and other lists. An executable list is executed and the",
+      "printed form of its result is stored as a string. Writing stops at the first",
+      "item of any other type, such as a signal, vector or matrix. The item is",
+      "entered in the file with type L. Nothing is left on the stack.",
+      "Example:  \"x.dat\" \"notes\" [ 1 2.5 \"three\" ] mwrite"
+    ],
+    "stack": {
+      "in": "Fname Mname L",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": "List to be written"
+      },
+      {
+        "type": "string",
+        "name": "Mname",
+        "text": "Name of the list within the file"
+      },
+      {
+        "type": "string",
+        "name": "Fname",
+        "text": "File name"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:mread": {
+    "doc": [
+      "Read a list by name from an 'm' matrix file and leave it on the stack. fname",
+      "is the file and mname the name under which the list was written with mwrite.",
+      "Draft note: the messages \"Unable to open m-file (fname).\" and \"Unable to",
+      "find matrix (mname).\" are provided for, but as written the file is read",
+      "before the first test is made, and a name that is not in the file appears to",
+      "return nothing without a message.",
+      "Example:  \"x.dat\" \"notes\" mread"
+    ],
+    "stack": {
+      "in": "fname mname",
+      "out": "L"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "mname",
+        "text": "Name of the list within the file"
+      },
+      {
+        "type": "string",
+        "name": "fname",
+        "text": "File name"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "confidence": "medium"
+  }
+}

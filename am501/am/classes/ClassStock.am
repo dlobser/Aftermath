@@ -1,0 +1,203 @@
+
+"ClassCalendar" load
+"DD" Calendar obj :DD
+
+{ "" :identity --> identity
+  "" :dbname   --> dbname
+  "/pf6/pf/lobser/data/" :dbbase
+  "" :dbpath
+  0. :Start
+  0. :End
+  0. :rstart
+  0. :rend
+   0 :size
+   0 :nsymbols
+   0 :Year
+   0 :Month
+   0 :Day
+  "" :Date
+  "" :MonthDay
+  "" :MonthDayYear
+   0 :Dow
+   1 :T1
+   0 :T2
+   0 :Nt
+  "" :Symbol
+  "" :SSymbol
+  "" :Wsymbol
+  "" :Wclose
+  "" :Wopen
+  "" :Wlo
+  "" :Whi
+  "" :Wvol
+  "" :Wtime
+  "" :Company
+
+  [ ] :Symbols
+  [ ] :NameSwitch
+
+  true :close?
+  true :open? 
+  true :hi?   
+  true :lo?   
+  true :vol?
+
+  size signal :Close
+  size signal :Open
+  size signal :Lo
+  size signal :Hi
+  size signal :Vol
+  size signal :Time
+  size signal :Time_dow
+  size signal :Time_count
+  size vector :Vtime
+
+  dbname setdb
+} root class :Stock Stock begin
+
+\------------------------------------------------------
+\- Class variables
+\------------------------------------------------------
+
+0 :ii
+
+[ ""
+  "Jan"
+  "Feb"
+  "Mar"
+  "Apr"
+  "May"
+  "Jun"
+  "Jul"
+  "Aug"
+  "Sep"
+  "Oct"
+  "Nov"
+  "Dec" ] :Months
+
+0 signal :xx
+
+\------------------------------------------------------
+\- Intrinsic functions
+\------------------------------------------------------
+
+{ >xx
+  Start 0. gt{ Start Vtime lookup .9 + cnvi cnvr --> rstart }if
+  End   0. gt{ End   Vtime lookup      cnvi cnvr --> rend   }
+             { 1.e6                              --> rend   }ifelse
+  rstart rend xx @truncate
+} :Trunc
+
+{ "<Stock:" identity + ">" + } :printing
+
+{ --> Symbol
+  "S" Symbol lower + --> SSymbol
+  Wclose "S" Symbol lower + "close" formadimensions{
+    size max --> size !
+    size setsize
+    close?{ Wclose SSymbol "close" Close rtape= Trunc= getTime }if
+    open? { Wopen  SSymbol "open"  Open  rtape= Trunc= getTime }if
+    hi?   { Whi    SSymbol "hi"    Hi    rtape= Trunc= getTime }if
+    lo?   { Wlo    SSymbol "lo"    Lo    rtape= Trunc= getTime }if
+    vol?  { Wvol   SSymbol "vol"   Vol   rtape= Trunc= getTime }if
+    Symbol NameSwitch switch ! --> Company
+  }if
+} :writing
+
+{ Close } :reading
+
+\------------------------------------------------------
+\- Public functions
+\------------------------------------------------------
+
+{ --> ii
+  ii Nt lt{
+    ii Close t1 nint + Time index --> DD
+    DD,month --> Month
+    DD,year  --> Year
+    DD,day   --> Day
+    DD,dow   --> Dow
+    Day cnvs Month Months index + Year cnvs +             --> Date
+    Month cnvs "/" + Day cnvs +                           --> MonthDay
+    Month cnvs "/" + Day cnvs + "/" + 2 3 Year cnvs cut + --> MonthDayYear
+    Date
+  }{
+    "Date is out of range." view stop 
+  }ifelse
+} :getDate
+
+{ --> dbname
+  dbbase dbname + "/" + --> dbpath
+  dbpath dbname + "_symbols.wtp" + --> Wsymbol
+  dbpath dbname + "_close.wtp"   + --> Wclose
+  dbpath dbname + "_open.wtp"    + --> Wopen
+  dbpath dbname + "_lo.wtp"      + --> Wlo
+  dbpath dbname + "_hi.wtp"      + --> Whi
+  dbpath dbname + "_vol.wtp"     + --> Wvol  
+  dbpath dbname + "_time.wtp"    + --> Wtime
+
+  Wtime "Stime" "dat" formadimensions{ swap!
+    Time --> mp 
+    Time mp Time_dow   --> mp
+    Time mp Time_count --> mp
+    Time mp Vtime      --> mp
+    Wtime "time" "dat"   Time       rtape
+    Wtime "time" "dow"   Time_dow   rtape
+    Wtime "time" "count" Time_count rtape
+    Time -->> Vtime swapxy
+  }if
+  Wsymbol "symbol" "dat"  rtape >Symbols
+  Wsymbol "symbol" "name" rtape >NameSwitch
+  Symbols length --> nsymbols
+} :setdb
+
+{ --> Start } :setStart
+{ --> End   } :setEnd
+
+{ Symbols find  } :Symbol?
+{ Symbols index } :getSymbol
+
+{ true  --> close? Clear } :setCloseOn
+{ true  --> open?  Clear } :setOpenOn
+{ true  --> hi?    Clear } :setHiOn
+{ true  --> lo?    Clear } :setLoOn
+{ true  --> vol?   Clear } :setVolOn
+
+{ false --> close? Clear } :setCloseOff
+{ false --> open?  Clear } :setOpenOff
+{ false --> hi?    Clear } :setHiOff
+{ false --> lo?    Clear } :setLoOff
+{ false --> vol?   Clear } :setVolOff
+
+{ setCloseOn  setOpenOn  setHiOn  setLoOn  setVolOn  } :setOn
+{ setCloseOff setOpenOff setHiOff setLoOff setVolOff } :setOff
+
+\------------------------------------------------------
+\- Private functions
+\------------------------------------------------------
+
+{ --> size
+  size Close --> mp
+  size Open  --> mp
+  size Lo    --> mp
+  size Hi    --> mp
+  size Vol   --> mp } :setsize
+
+{ Close clear
+  Open  clear
+  Hi    clear
+  Lo    clear
+  Vol   clear
+  1 --> T1
+  0 --> T2
+  0 --> Nt
+  "" --> Symbol } :Clear
+
+{ >xx
+  xx xmin nint --> T1
+  xx xmax nint --> T2
+  xx np        --> Nt
+} :getTime
+
+end
+

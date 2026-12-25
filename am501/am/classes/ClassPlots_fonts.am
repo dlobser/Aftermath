@@ -1,0 +1,42 @@
+\ ***************************************************
+\ *
+\ * Define Fonts
+\ *
+\ ***************************************************
+
+  { $/Ar } :fAr \ Avante Garde  r = Roman
+  { $/AR } :fAR \               R = Bold
+  { $/Ai } :fAi \               i = Italic
+  { $/AI } :fAI \               I = Bolad Italic
+  { $/Br } :fBr \ Bookman
+  { $/BR } :fBR \
+  { $/Bi } :fBi \
+  { $/BI } :fBI \
+  { $/Cr } :fCr \ Courier
+  { $/CR } :fCR \
+  { $/Ci } :fCi \
+  { $/CI } :fCI \
+  { $/Hr } :fHr \ Helvetica
+  { $/HR } :fHR \
+  { $/Hi } :fHi \
+  { $/HI } :fHI \
+
+  { $/hr } :fhr \ Helvetica Narrow
+  { $/hR } :fhR \
+  { $/hi } :fhi \
+  { $/hI } :fhI \
+  { $/Nr } :fNr \ New Century Schoolbook
+  { $/NR } :fNR \
+  { $/Ni } :fNi \
+  { $/NI } :fNI \
+  { $/Pr } :fPr \ Palatino
+  { $/PR } :fPR \
+  { $/Pi } :fPi \
+  { $/PI } :fPI \
+  { $/Sr } :fSr \ Symbol
+  { $/Tr } :fTr \ Times Roman
+  { $/TR } :fTR \
+  { $/Ti } :fTi \
+  { $/TI } :fTI \
+  { $/Zi } :fZi \ Zapf Chancery (Medium Italic)
+  { $/Zr } :fZr \ Zapf Dingbats

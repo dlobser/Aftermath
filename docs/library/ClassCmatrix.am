@@ -1,0 +1,95 @@
+"ClassSystem"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  Cmatrix ( size id ---        ) :create
+\ --
+\ --------------------------------------------------------------
+
+{ ""           :Identify --> Identify
+  0            :size     --> size
+  size cmatrix :m
+  size Size gt { 
+     size --> Size
+     CmatrixRing { Size swap --> mp } forall
+  } if
+} root class  :Cmatrix Cmatrix begin
+
+   { "<Cmatrix: " Identify + ">" + } :printing
+
+   1 :Size
+   8 :nm
+
+   [ nm { Size cmatrix } repeat ] :CmatrixRing
+
+   0  :i
+   0  :j
+   0  :I
+   0  :J
+   0  :just
+   "" :Mname
+   0  :sp
+   0. :threshhold
+
+   { over over / * -                                } :modulo
+   { sp 1 + nm modulo --> sp                        } :UpdateRing
+   { m CmatrixRing[ sp ] copy= *         UpdateRing } :*
+   { m CmatrixRing[ sp ] copy= +         UpdateRing } :+
+   { m CmatrixRing[ sp ] copy= inv       UpdateRing } :inv
+   { m CmatrixRing[ sp ] copy= hermitian UpdateRing } :hermitian
+
+   { m show      } :show
+   { m init      } :init
+   { --> m       } :writing
+   { m copy      } :copy
+
+   { m CmatrixRing[ sp ] copy= UpdateRing } :reading
+
+   { putstore m getstore index } :index
+
+   { --> J
+     J 0 ne J 6 modulo 0 eq and 
+     { out "" 4 justify 
+       J cnvs 4 justify + 
+     } if
+   } :writeJ
+
+   { --> J --> I
+     I cnvs 4 justify 
+     J cnvs 4 justify +
+   } :writeIJ
+
+   { nfix cnvr abs cnvi dup 8 + --> just -1 * fix } :setFormat
+
+   { 0 1 m nr 1 - } :rows
+   { 0 1 m nc 1 - } :columns
+
+   { dup abs threshhold lt { drop 0.0 } if } :CheckThreshhold
+   { drop --> threshhold } :setThreshhold
+
+   { } :output
+   { { out         } >output } :Printing
+   { { --> message } >output } :showing
+   Printing
+
+   { dup 0.0 eq { drop ".0" } { cnvs } ifelse } :Cnvs
+
+   { Identify 
+     m nr cnvs 4 justify + 
+     m nc cnvs 4 justify + output
+     setFormat
+     rows
+     { --> i
+       i 0 writeIJ
+       columns
+       { --> j
+         j writeJ
+         m[ j i ] CheckThreshhold
+         Cnvs just justify +
+       } for
+       output
+     } for
+     "" out
+   } :print
+
+end

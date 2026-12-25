@@ -1,0 +1,224 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  input  ( { read } tr size ---        ) :create
+\ --         (                  --- signal ) :reading
+\ --         (      t1 t2 fname ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"must	( {read} tr size id --- )" --> classes
+{
+  "must"       :classname
+               ^create
+  ""           :Identify --> Identify
+  0            :size
+  size signal  :x
+  false        :xtr
+  0.           :tr
+  0.           :Dt
+  0.           :trefOffset
+  ""           :atr   setTr
+  {mustread}   :read 
+  ""           :fname
+  ""           :Fname
+  ""           :Units
+  0     vector :rejects
+  true         :editson?
+  [ ]          :Header
+  ""           :Key
+  0            :mpmax
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Acceleration (g's)" } setYname
+  { "Raw Time History"   } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :must must begin
+
+   0 :maxk
+
+\---------------------------------------------------------------
+\- Intrinsic functions
+\---------------------------------------------------------------
+
+   { "<must:" Identify + ">" + } :printing
+
+   { x } :reading
+
+   { "" --> pathdb_FlightName
+     rejects clear
+     version cnvr 2.01 ge {
+        editson?
+        { editson  rejects 3 { 3 roll } repeat } 
+        { editsoff rejects 3 { 3 roll } repeat } ifelse
+     } if
+     DoUnits
+     dup string? 
+     { --> fname 
+       fname "[" find
+       { fname expandpath}{ fname }ifelse --> Fname
+       Header clear
+       Header Fname mustheader
+       "np" Header switch{ cnvi 1 + --> mpmax }{ 0 --> mpmax }ifelse
+       "dt" Header switch
+       { cnvr --> Dt
+         dup int?
+         { dup mpmax min x --> mp }
+         { over over swap - Dt / cnvi -->> size mpmax min x --> mp }ifelse
+       }{ "Bad header, or file not found" view stop
+       }ifelse
+       Fname getTr x read
+     }{drop}ifelse 
+   } :writing
+
+   { "" --> pathdb_FlightName
+     rejects clear
+     version cnvr 2.01 ge {
+        editson?
+        { editson  rejects 3 { 3 roll } repeat } 
+        { editsoff rejects 3 { 3 roll } repeat } ifelse
+     } if
+     DoUnits
+     dup string? 
+     { --> fname 
+       fname "[" find
+       { fname expandpath}{ fname }ifelse --> Fname
+       Header clear
+       Header Fname mustheader
+       atr "t1ign" eq{ "t1ign" Header switch{ cnvr --> trefOffset }{ 0.0 --> trefOffset }ifelse }if
+       "np" Header switch{ cnvi 1 + --> mpmax }{ 0 --> mpmax }ifelse
+       "dt" Header switch
+       { cnvr --> Dt
+         dup int?
+         { dup mpmax min x --> mp }
+         { over over swap - Dt / cnvi -->> size mpmax min x --> mp }ifelse
+       }{ "Bad header, or file not found" view stop
+       }ifelse
+       Fname getTr x read
+     }{drop}ifelse 
+   } ::writing
+
+\---------------------------------------------------------------
+\- Access the file header
+\---------------------------------------------------------------
+
+   { 0 --> maxk
+     Header{ 0 swap index length dup maxk gt{--> maxk}{!}ifelse}forall
+     Header{
+        aload swap maxk 3 + tab "= " + swap + message
+     }forall
+   } :showheader
+
+   { Header Switch {}{notfound}ifelse } :key
+
+   { "dtype"  Header Switch {    }{notfound}ifelse } :key_dtype
+   { "nbytes" Header Switch {cnvi}{notfound}ifelse } :key_nbytes
+   { "np"     Header Switch {cnvi}{notfound}ifelse } :key_np
+   { "dt"     Header Switch {cnvr}{notfound}ifelse } :key_dt
+   { "t1"     Header Switch {cnvr}{notfound}ifelse } :key_t1
+   { "t1n2lk" Header Switch {cnvr}{notfound}ifelse } :key_t1n2lk
+   { "t1irig" Header Switch {    }{notfound}ifelse } :key_t1irig
+   { "t1skew" Header Switch {cnvr}{notfound}ifelse } :key_t1skew
+   { "t1ign"  Header Switch {cnvr}{notfound}ifelse } :key_t1ign
+   { "I0"     Header Switch {cnvr}{notfound}ifelse } :key_I0
+   { "I1"     Header Switch {cnvr}{notfound}ifelse } :key_I1
+   { "V0"     Header Switch {cnvr}{notfound}ifelse } :key_V0
+   { "V1"     Header Switch {cnvr}{notfound}ifelse } :key_V1
+   { "P0"     Header Switch {cnvr}{notfound}ifelse } :key_P0
+   { "P1"     Header Switch {cnvr}{notfound}ifelse } :key_P1
+   { "P2"     Header Switch {cnvr}{notfound}ifelse } :key_P2
+   { "P3"     Header Switch {cnvr}{notfound}ifelse } :key_P3
+   { "P4"     Header Switch {cnvr}{notfound}ifelse } :key_P4
+   { "P5"     Header Switch {cnvr}{notfound}ifelse } :key_P5
+   { "P6"     Header Switch {cnvr}{notfound}ifelse } :key_P6
+   { "units"  Header Switch {    }{notfound}ifelse } :key_units
+   { "tag0"   Header Switch {    }{notfound}ifelse } :key_tag0
+   { "tag1"   Header Switch {    }{notfound}ifelse } :key_tag1
+   { "tag2"   Header Switch {    }{notfound}ifelse } :key_tag2
+   { "tag3"   Header Switch {    }{notfound}ifelse } :key_tag3
+   { "tag4"   Header Switch {    }{notfound}ifelse } :key_tag4
+   { "tag5"   Header Switch {    }{notfound}ifelse } :key_tag5
+   { "tag6"   Header Switch {    }{notfound}ifelse } :key_tag6
+   { "tag7"   Header Switch {    }{notfound}ifelse } :key_tag7
+   { "tag8"   Header Switch {    }{notfound}ifelse } :key_tag8
+   { "tag9"   Header Switch {    }{notfound}ifelse } :key_tag9
+   { "tag10"  Header Switch {    }{notfound}ifelse } :key_tag10
+   { "tag11"  Header Switch {    }{notfound}ifelse } :key_tag11
+   { "tag12"  Header Switch {    }{notfound}ifelse } :key_tag12
+   { "tag13"  Header Switch {    }{notfound}ifelse } :key_tag13
+   { "tag14"  Header Switch {    }{notfound}ifelse } :key_tag14
+   { "tag15"  Header Switch {    }{notfound}ifelse } :key_tag15
+   { "tag16"  Header Switch {    }{notfound}ifelse } :key_tag16
+   { "tag17"  Header Switch {    }{notfound}ifelse } :key_tag17
+   { "tag18"  Header Switch {    }{notfound}ifelse } :key_tag18
+   { "tag19"  Header Switch {    }{notfound}ifelse } :key_tag19
+   { "tag20"  Header Switch {    }{notfound}ifelse } :key_tag20
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+   { ""                 --> Units            } :clearUnits
+   { dup CaseUnits case --> Units            } :setUnits
+   { x                  --> mp               } :setSize
+   { true               --> editson?         } :setEditsOn
+   { false              --> editson?         } :setEditsOff
+   { dup CaseTr case                         } :setTr
+   { --> trefOffset                          } :setTrefOffset
+   { "{read}  " tr cnvs + "  " + size cnvs + } :showparams
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+   { over --> Key switch } :Switch
+   { ""
+\    Key " not found" +  
+   } :notfound
+
+   [
+   [ "eu"     { eu     } ]
+   [ "eun"    { eun    } ]
+   [ "volts"  { volts  } ]
+   [ "counts" { counts } ]
+   [ ""       {        } ]
+   [ true     { "Unknown units" view stop } ]
+   ] :CaseUnits
+
+   { Units CaseUnits case } :DoUnits
+
+   { drop "input" } :classname
+
+   [ 
+   [ { string? } {           --> atr } ]
+   [ { real?   } {           --> tr  } ]
+   [ true        { drop true --> xtr } ]
+   ] :CaseTr
+
+   { xtr not {
+        atr "" ne
+        { pathdb_FlightName "" ne
+          { pathdb_FlightName "." + atr + Event hms tr + trefOffset +
+            pathdb_MeasurementSystem lower "ddas"    ne
+            pathdb_MeasurementSystem lower "rmis"    ne and
+            pathdb_MeasurementSystem lower "centaur" ne and
+            pathdb_MeasurementSystem lower "dtp"     ne and
+            pathdb_MeasurementSystem lower "wis0"    ne and
+            { pathdb_FlightName ".t0" + Event hms - } if
+          }
+          { tr trefOffset +                                   
+          } ifelse
+        }
+        { tr trefOffset + } ifelse
+        swap
+     } if
+   } :getTr
+
+end
+

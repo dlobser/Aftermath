@@ -1,0 +1,32 @@
+{ "" :Identify --> Identify
+  0  matrix :m
+  0  matrix :dv
+  0  matrix :dm
+  0  matrix :e
+  0 cmatrix :cm
+  0 cmatrix :cd
+  0 cmatrix :ce
+
+  true :destroy? --> destroy?
+
+} root class :Ceigen Ceigen begin
+
+  0   :i
+  [ ] :ii
+
+  { "<Ceigen: " Identify + ">" + } :printing
+
+  { cm } :eigenvectors
+  { dv } :eigenvalues
+  { dm } :eigenvalue_matrix
+  { dv } :reading
+
+  { dup nr over nc * dup cm --> mp dup cd --> mp dup dv --> mp dm --> mp
+    dup hermitian?
+    { cd cm rot eigen_sym }
+    { cd cm rot eigen     }ifelse
+    cd --> dv      !
+    dv dm diagonal !
+  } :writing
+
+end

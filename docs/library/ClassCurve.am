@@ -1,0 +1,100 @@
+
+"ClassSplineFilter" load
+
+{ \========================================
+     Public
+  \========================================
+
+  ""    :Identify --> Identify
+      3 :nmult
+
+  \========================================
+    Private
+  \========================================
+
+         0 :npts
+     10000 :maxpts
+
+  0 signal :xi
+  0 signal :yi
+  0 signal :xx
+  0 signal :yy
+  0 signal :xyd
+  0 vector :vv
+  0 vector :vi
+  0 vector :vcrv
+
+} root class :curve curve begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+  0. :rx1
+  0. :ry1
+  0. :rx2
+  0. :ry2
+  0. :rd
+
+\ 0.35 "xsf" sfilter obj :xsf
+  0.0  "xsf" sfilter obj :xsf
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<curve:" Identify + ">" + } :printing
+  {vcrv} :reading
+
+  {
+    @ np --> vv,mp --> vv
+    vv,np 3 * nmult * 1 + --> npts
+    npts --> xi,mp
+    npts --> yi,mp
+    npts --> vi,mp
+    npts --> vcrv,mp
+    npts --> xx,mp
+    npts --> yy,mp
+    npts --> xyd,mp
+    vv,np nmult * 1 + --> npts
+
+    vv swapxy= --> xi 0 xi,np 1 - xi @truncate xi --> xx
+    xx xi append
+    xx xi append
+    xx[ 0 ] --> xx
+
+    vv swapxy= --> xi 0 xi,np 1 - xi @truncate xi --> yy
+    yy xi append
+    yy xi append
+    yy[ 0 ] --> yy
+
+    vv,np 1 - cnvr -1. * --> xx,t1 1. --> xx,dt
+    vv,np 1 - cnvr -1. * --> yy,t1 1. --> yy,dt
+
+    vv,np 1 - cnvr npts maxpts min 1 - cnvr / 0. npts maxpts min xi init
+
+    xi --> vi
+    xx --> xsf
+    vi xsf,g xsf,v ssplintxv vi --> xx
+
+    xi --> vi
+    yy --> xsf
+    vi xsf,g xsf,v ssplintxv vi --> yy
+
+    yy --> vcrv xx vcrv copyx
+
+  } :writing
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+{ --> nmult } :setNmult
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+\------------------------------------------
+end
+

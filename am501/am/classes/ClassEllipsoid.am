@@ -1,0 +1,341 @@
+
+"ClassDistributions" load
+"ClassSvd2"          load
+"ClassMatrix"        load
+
+{ \========================================
+     Public
+  \========================================
+
+  "" :Identify --> Identify
+
+  0. :dist                    "Most recently calculated distance"                                  Doc
+  0  :Nr                      "Number of rows in the input Data matrix"                            Doc
+  0  :Nc                      "Number of columns in the input Data matrix"                         Doc
+  2  :Npc                     "Number of principal components for the reduced model"               Doc
+
+  0 signal :wd                "Vector with the diagonal of the W matrix (X = UWV')"                Doc
+  0 signal :xss               "Squared eigenvalues = total squares of centered matrix"             Doc
+
+  0 "Xdat"  Matrix obj :Xdat  "Raw input data matrix"                                              Doc
+  0 "Xsub"  Matrix obj :Xsub  "Subset data matrix used to construct model"                         Doc
+  0 "Xsubc" Matrix obj :Xsubc "Subset data matrix - centered (mean removed)"                       Doc
+  0 "Ysub"  Matrix obj :Ysub  "Removed data for testing"                                           Doc
+  0 "Ysubc" Matrix obj :Ysubc "Removed data - centered (original mean removed)"                    Doc
+  0 "U"     Matrix obj :U     "SVD - U matrix (X = UWV')"                                          Doc
+  0 "W"     Matrix obj :W     "SVD - W matrix (X = UWV')"                                          Doc
+  0 "Wi"    Matrix obj :Wi    "SVD - Wi = inverse of W matrix (X = UWV')"                          Doc
+  0 "V"     Matrix obj :V     "SVD - V matrix (X = UWV')"                                          Doc
+  0 "Xpc"   Matrix obj :Xpc   "PC coordinates for points in the model"                             Doc
+  0 "Ypc"   Matrix obj :Ypc   "PC coordinates for points held out of the model"                    Doc
+  0 "Cov"   Matrix obj :Cov   "Covariance matrix of PC-reduced data"                               Doc
+  0 "Covi"  Matrix obj :Covi  "Covariance matrix - pseudo inverse"                                 Doc
+
+  [ ] :Removals 'List of points held out when building the PC model.'                              Doc
+
+  \========================================
+    Private
+  \========================================
+
+  0  :nrc
+  0  :npc
+  0  :npc1
+
+  0 vector :vxdists         \ Distances of data in model - sorted, with row number of matrix
+  0 vector :vydists         \ Distances of data out of model - sorted, with row number of matrix
+  0 signal :xm              \ Mean vector of the input data matrix
+  0 signal :xpart           \ Row indexes to be included in the model
+  0 signal :ypart           \ Row indexes to be removedfrom the model
+  0 signal :xcontrib        \ Contribution to totals squares of each eigenvector
+  0 signal :xcontriba       \ Accumulated contributions of the eigenvectors
+  0 vector :vsubdistances   \ Vector of hold-one-out distances with point #
+  0 signal :xsubdistances   \ Signal used when calculating the subdistances
+  0 signal :x
+  0 signal :xi
+  0 signal :xic
+  0 signal :y
+
+  0 "Xwrk" Matrix obj :Xwrk
+    "xsvd" svd2   obj :xsvd
+           chisq  obj :Echi Npc --> Echi
+
+} root class :ellipsoid ellipsoid begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+ 0. :factor
+ 0. :r
+ 0  :i
+ 0  :j
+-1  :iremove
+ 0  :jremove
+
+0 matrix :m0
+0 matrix :m1
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<ellipsoid:" Identify + ">" + } :printing
+
+  { dist } :reading
+
+  { @ matrix?{ enterMatrix buildPcmodel }{
+    @ signal?{ calcDistance             }{
+    }ifelse}ifelse
+  } :writing
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+   { -->> Npc --> Echi } :setNpc
+
+[ "Set the number of principal components to use. This is used to reduce"
+  "the dimensionality of the multivariate input data. If this is set to"
+  "zero then the data will be used as-is without PC modeling."                ] Doc
+\----------------------------------------------------------------------------------
+
+   { vxdists } :xdistances
+
+[ 'After running "calcdistances" or "calcxdistances" return the x-distances.'
+  "These are the Mahalanobis distances to each point that went into building"
+  "the PC model."                                                             ] Doc
+\----------------------------------------------------------------------------------
+
+   { vydists } :ydistances
+
+[ 'After running "calcdistances" or "calcydistances" return the y-distances.'
+  "These are the Mahalanobis distances to each point that was removed from"
+  "the PC model."                                                             ] Doc
+\----------------------------------------------------------------------------------
+
+   { vxdists vydists } :distances
+
+[ 'After running "calcdistances" return both the x-distances and y-distances' ] Doc
+\----------------------------------------------------------------------------------
+
+   { vsubdistances } :subdistances
+
+[ 'Return the distances calculated when running "calcsubdistances". Each'
+  "point is held out from building the model. The model is built from the"
+  "remaining data, and the Mahalanobis is then calculated for the point"
+  "that was held out. This process is then repeated for all points in the"
+  "data matrix. The point with the largest distance can then be considered"
+  "the most extreme point in the input data matrix."                          ] Doc
+\----------------------------------------------------------------------------------
+
+   { xcontrib  } :contributions
+
+[ "Return the contribution to total squares of the centered data for each"
+  "principal component (PC) in the model."                                    ] Doc
+\----------------------------------------------------------------------------------
+
+   { xcontriba } :contributions_accum
+
+[ "Return the accumulated contributions to total squares of the centered"
+  "data for each principal component (PC) in the model. Being accumulated,"
+  "the contributions eventually reach 1.0 for the final PC in the model."     ] Doc
+\----------------------------------------------------------------------------------
+
+   { Removals clear { --> Removals }forall } :addRemovals
+
+[ "Add a list of points to be held out of the model. When running"
+  '"calcsubdistances", for example, these points are held out in all cases'
+  "as every other point is held out and tested in turn."                      ] Doc
+\----------------------------------------------------------------------------------
+
+   { --> iremove
+     build_partition
+     buildPcmodel
+   } :remove
+
+[ 'Designate a single point held out from the data matrix, and then build'
+  'the PC model.'                                                             ] Doc
+\----------------------------------------------------------------------------------
+
+   { calcXdistances
+     calcYdistances } :calcdistances
+
+[ "Calculate both the x-distances and the y-distances. After building a PC"
+  "model, the x-distances are the distances to each point used in building"
+  "the model, and the y-distances are the distances to each point that was"
+  "held out from building the model."                                         ] Doc
+\----------------------------------------------------------------------------------
+
+   { xsubdistances clear
+     0 1 Nr 1 - { --> jremove
+       jremove remove
+       0 E,calcYdistance
+       E --> xsubdistances
+     }for
+     xsubdistances -->> vsubdistances swapxy= sort= reverse
+   } :calcsubdistances
+
+[ 'Calculate the "subdistance" for each point in the input data'
+  'matrix. The subdistance of a point is calculated by constructing a PC'
+  'model from the other points in the data matrix and then calculating'
+  'the Mahalanobis distance for the point that was held out.  The point'
+  'with the largest distance can then be considered the most extreme'
+  'point in the input data matrix.'                                           ] Doc
+\----------------------------------------------------------------------------------
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+{ Xdat,m nr --> Nr
+  Xdat,m nc --> Nc
+  Nr Nc max --> nrc
+  Nr Nc * Xwrk,setSize
+  Nr Nc * Xsub,setSize
+  Nr Nc * Xsubc,setSize
+  Nr Nc * Ysub,setSize
+  Nr Nc * Ysubc,setSize
+  Nr Nc * U,setSize
+  Nc Nc * W,setSize
+  Nc Nc * Wi,setSize
+  Nc Nc * V,setSize
+  Nr Nc * Xpc,setSize
+  Nr Nc * Ypc,setSize
+  Nc Nc * Cov,setSize
+  Nc Nc * Covi,setSize
+  nrc --> wd,mp
+  nrc --> vxdists,mp
+  nrc --> vydists,mp
+  nrc --> xm,mp
+  nrc --> x,mp
+  nrc --> xi,mp
+  nrc --> xic,mp
+  nrc --> y,mp
+  nrc --> xss,mp
+  nrc --> xcontrib,mp
+  nrc --> xcontriba,mp
+  nrc --> xpart,mp
+  nrc --> ypart,mp
+  nrc --> xsubdistances,mp
+  nrc --> vsubdistances,mp
+} :setSizes
+
+{ @ size Xdat,setSize --> Xdat
+  -1 --> iremove
+  setSizes
+  build_partition
+\  ypart clear
+\  xpart clear 0 1 Nr 1 - { cnvr --> xpart }for
+} :enterMatrix
+
+{ >m0
+  xm clear
+  0 1 m0,nc 1 - { --> j
+    j m0 x copyc
+    x mean @ --> xm neg x +
+    j x m0 copyc
+  }for
+} :removemean
+
+{ >m0
+  -1. xm *
+  0 1 m0,nr 1 - { --> i
+    i m0 x copyr
+    xm x +
+    i x m0 copyr
+  }for
+  -1. xm *
+} :remove_xm
+
+{ wd -->> xss xss *= --> xcontrib
+  1. xcontrib sum / xcontrib *
+  xcontriba clear 0. { --> r r + @ --> xcontriba r } xcontrib functiony !
+} :buildSS
+
+{
+  xpart Xdat,m Xsub,m partrows
+  ypart Xdat,m Ysub,m partrows
+  Xsub,m  --> Xsubc Xsubc,m removemean
+  Ysub,m  --> Ysubc Ysubc,m remove_xm
+  Xsubc,m --> xsvd
+  xsvd,W W diagonal= --> wd
+  buildSS
+  Npc 0 le Npc Nc gt or{Nc}{Npc}ifelse -->> npc 1 - --> npc1
+  0 npc1        xsvd,U U,m partcols
+  0 npc1 0 npc1 xsvd,W W,m partition
+  0 npc1        xsvd,V V,m partcols
+  W inv= --> Wi
+  U W *= --> Xpc
+  1. Xpc,m nr 1 - cnvr / --> factor
+  factor Xpc transpose= Xpc *= *= --> Cov
+  Cov inv= --> Covi
+  Ysubc,m V *= --> Ypc
+} :buildPcmodel
+
+{ Xsub,m xi copyr = xm -->> xic -
+  xic --> Xwrk Xwrk,m transpose
+  Xwrk V *=       --> Xwrk
+  Xwrk Covi *= Xwrk transpose= *= 0 0 rot index --> dist
+ } :calcXdistance
+
+{ Ysub,m xi copyr = xm -->> xic -
+  xic --> Xwrk Xwrk,m transpose
+  Xwrk V *=       --> Xwrk
+  Xwrk Covi *= Xwrk transpose= *= 0 0 rot index --> dist
+ } :calcYdistance
+
+{ vxdists clear
+  0 1 Xsub,m nr 1 - { --> i
+    i calcXdistance
+    dist xpart[i] cnvr --> vxdists
+  }for
+  vxdists sort= reverse
+} :calcXdistances
+
+{ vydists clear
+  0 1 Ysub,m nr 1 - { --> i
+    i calcYdistance
+    dist ypart[i] cnvr --> vydists
+  }for
+  vydists sort= reverse
+} :calcYdistances
+
+{ xpart clear
+  ypart clear
+  iremove 0 ge{ iremove cnvr --> ypart }if
+  0 1 Nr 1 - { --> i
+    i Removals find
+    i iremove  eq   or{ i iremove ne{ i cnvr --> ypart}if }
+                      {               i cnvr --> xpart    }ifelse
+  }for
+} :build_partition
+
+{} :ClassEllipsoid_overview
+
+[ 'The ellipsoid class is designed to identify outlier row vectors in a'
+  'matrix. To create an object of the class:'
+  ''
+  '    "E" ellipsoid obj :E'
+  ''
+  'To see what words are available specifically for the object, type'
+  '"E,words". Or to see what words are available for the class, type'
+  '"ellipsoid,words". To get help for a specific word, then type'
+  ''
+  '     "word" E,Help'
+  ''
+  'where "word" is the actual word that you are interested in. Some'
+  'useful functions of the ellipsoid class are:'
+  ''
+  '     mat --> E                 \ Enter a matrix into the object'
+  '     E                         \ Retrieve the most recently calculated distance'
+  '     3 E,setNpc                \ Set the number of principal components'
+  '     [ 3 19 23 ] E,addRemovals \ Designate a list of hold-out points'
+  '     E,calcdistances           \ Calculate distances both in-model and hold-out'
+  '     E,calcsubdistances        \ Hold out each point in turn'
+] Doc
+
+{ "ClassEllipsoid_overview" Help } :help
+
+\------------------------------------------
+end
+

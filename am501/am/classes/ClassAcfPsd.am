@@ -1,0 +1,206 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  acfpsd  ( navg      ---        ) :create
+\ --          (           --- signal ) :reading
+\ --          (    signal ---        ) :writing
+\ --          (  "window" ---        ) :setWindow
+\ --          (  freq_low ---        ) :setFlow
+\ --          ( freq_high ---        ) :setFhigh
+\ --          (      navg ---        ) :setNavg
+\ --------------------------------------------------------------
+"acfpsd		( navg id --- )" --> classes
+{ "acfpsd"    :classname
+              :Identify
+              ^create
+  0           :navg   --> navg
+  "parzen"    :window
+  0.          :f1
+  0.          :f2
+  0.          :rms
+  0.          :mu
+  0.          :var
+  0           :Pad  
+  0           :nrho
+
+  0 signal    :Window
+  0 signal    :xe
+  0 signal    :xraw
+  0 signal    :rho
+  0 signal    :gxx
+  0 signal    :gxx2
+
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                         setXaxis  4 Scalex,setLog
+  <logyaxis                         setYaxis -6 Scaley,setLog
+  <logloggrid                       setGrid
+  { "Frequency (hz)"              } setXname
+  { "g**2/hz"                     } setYname
+  { "Auto Power Spectral Density" } setTitle
+  { plotnorm                      } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :acfpsd acfpsd begin
+
+\ --------------------------------------------------------------
+\ - Class variables
+\ --------------------------------------------------------------
+
+  0. :M
+  0. :k
+  0. :km
+  0. :hi
+  0. :lo
+
+\ --------------------------------------------------------------
+\ - Implicit functions
+\ --------------------------------------------------------------
+
+   { "<acfpsd: " Identify + ">" + } :printing
+   { gxx                          } :reading
+   { calcPsd                      } :writing
+
+\ --------------------------------------------------------------
+\ - Public functions
+\ --------------------------------------------------------------
+
+   { lower dup "parzen" eq over "tukey" eq or { --> window }{!}ifelse } :setWindow
+   { cnvr --> f1      } :setFlow
+   { cnvr --> f2      } :setFhigh
+   { cnvi --> navg    } :setNavg
+
+   { dup np xe --> mp --> xe !       
+     <calcPsd_xe            >writing } :setPsd_xe
+   { <calcPsd_with_trigger  >writing } :setPsd_with_trigger
+   { <calcPsd_without_edits >writing } :setPsd_without_edits
+
+\ --------------------------------------------------------------
+\ - Private functions
+\ --------------------------------------------------------------
+
+  { Window xmax --> M
+    { pi * M / cos 1. + 2. / } Window functionx 
+  } :calcTukey
+
+  { Window xmax --> M
+    { --> k k M / --> km
+      k M 2. / le
+      { 1. 6. km dup * * - 6. km dup dup * * * + }
+      { 1. km - dup dup * * 2. *                 }ifelse
+    } Window functionx 
+  } :calcParzen
+
+  { window "Parzen" eq
+    { calcParzen }
+    { calcTukey  }ifelse
+    Window gxx * 
+  } :applyWindow
+
+\ --------------------------------------------------------------
+\ - Routines for calculating PSD's:
+\ -    calcPsd_with_trigger
+\ -    calcPsd_without_edits
+\ -    calcPsd_xe
+\ --------------------------------------------------------------
+
+  { >xraw
+    xraw np xe --> mp
+    xraw dt xraw t1 xraw np xe init !
+
+
+    0 xraw np 1. xraw amax abs .999999 * dup -1. * swap xraw xe ars_trigger
+
+    xraw np navg / cnvr ln 2. ln / cnvi cnvr 2. ln * exp nint 1 + --> nrho
+    nrho 1 - 2 * 2 + gxx --> mp gxx mp gxx2 --> mp
+    nrho  rho    --> mp
+    nrho  Window --> mp
+
+    nrho 1 - xe xraw gxx autocor
+
+    gxx[ 0 ] --> mu
+    gxx[ 1 ] --> var
+
+    2 gxx np 2 - gxx gxx  truncate= -->> rho --> Window
+    0. Window --> t1
+    1. Window --> dt
+    applyWindow 
+    1 gxx np 2 - gxx gxx2 truncate
+
+    gxx gxx2 reverse= append
+
+    0.      gxx --> t1
+    xraw dt gxx --> dt
+
+    var 2. * gxx np cnvr * gxx dt * gxx *= fft= polar= real
+
+    f1 f2 lt{ f1 f2 gxx @truncate }if
+  } :calcPsd_with_trigger
+
+  { >xraw
+    xraw np xe --> mp
+    xraw dt xraw t1 xraw np xe init !
+
+    xraw np navg / cnvr ln 2. ln / cnvi cnvr 2. ln * exp nint 1 + --> nrho
+    nrho 1 - 2 * 2 + gxx --> mp gxx mp gxx2 --> mp
+    nrho  rho    --> mp
+    nrho  Window --> mp
+
+    nrho 1 - xe xraw gxx autocor
+
+    gxx[ 0 ] --> mu
+    gxx[ 1 ] --> var
+
+    2 gxx np 2 - gxx gxx  truncate= -->> rho --> Window 
+    0. Window --> t1
+    1. Window --> dt
+    applyWindow 
+    1 gxx np 2 - gxx gxx2 truncate
+
+    gxx gxx2 reverse= append
+
+    0.      gxx --> t1
+    xraw dt gxx --> dt
+
+    var 2. * gxx np cnvr * gxx dt * gxx *= fft= real
+
+    f1 f2 lt{ f1 f2 gxx @truncate }if
+
+  } :calcPsd_without_edits
+
+  { >xraw
+
+    xe np xraw np gt { xraw np xe --> np }if
+    xraw np xe np -  { 0. --> xe         }repeat
+
+    xraw np navg / cnvr ln 2. ln / cnvi cnvr 2. ln * exp nint 1 + --> nrho
+
+    nrho 1 - 2 * 2 + gxx --> mp gxx mp gxx2 --> mp
+    nrho  rho    --> mp
+    nrho  Window --> mp
+
+    nrho 1 - xe xraw gxx autocor !
+
+    gxx[ 0 ] --> mu
+    gxx[ 1 ] --> var
+
+    2 gxx np 2 - gxx gxx  truncate= -->> rho --> Window
+    0. Window --> t1
+    1. Window --> dt
+    applyWindow 
+    1 gxx np 2 - gxx gxx2 truncate
+
+    gxx gxx2 reverse= append
+
+    0.      gxx --> t1
+    xraw dt gxx --> dt
+
+    var 2. * gxx np cnvr * gxx dt * gxx *= fft= real
+
+    f1 f2 lt{ f1 f2 gxx @truncate }if
+
+  } :calcPsd_xe
+
+  setPsd_without_edits
+
+end

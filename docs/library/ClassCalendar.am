@@ -1,0 +1,135 @@
+{ "" :identity --> identity
+  0  :year
+  0  :month
+  0  :day
+  0  :dow
+  0  :jdnref
+  0  :JDN
+  0. :Rdate
+  true :lastreal?
+
+   0 :Year
+   0 :Month
+   0 :Day
+  "" :Date
+  "" :MonthDay
+  "" :MonthDayYear
+} root class :Calendar Calendar begin
+
+\-----------------------------------------
+\- Class Variables
+\-----------------------------------------
+
+[ ""
+  "Jan"
+  "Feb"
+  "Mar"
+  "Apr"
+  "May"
+  "Jun"
+  "Jul"
+  "Aug"
+  "Sep"
+  "Oct"
+  "Nov"
+  "Dec" ] :Months
+
+0. :rdate
+0  :i
+0  :a
+0  :b
+0  :c
+0  :d
+0  :e
+0  :f
+0  :m
+0  :y
+
+\-----------------------------------------
+\- Intrinsic functions
+\-----------------------------------------
+
+{ "<Calendar:" identity + ">" + } :printing
+
+{ dup
+  real?{
+     true --> lastreal?
+     jdn
+     rdate calc_dow
+  }{
+     false --> lastreal?
+     jdni
+     Rdate calc_dow
+  }ifelse
+  getDate
+} :writing
+
+{ lastreal?{ JDN }{ Rdate }ifelse } :reading
+
+\-----------------------------------------
+\- Public functions
+\-----------------------------------------
+
+{ --> jdnref } :setref
+
+{ day cnvs month Months index + year cnvs +             --> Date
+  month cnvs "/" + day cnvs +                           --> MonthDay
+  month cnvs "/" + day cnvs + "/" + 2 3 year cnvs cut + --> MonthDayYear
+} :getDate
+
+\-----------------------------------------
+\- Private functions
+\-----------------------------------------
+
+{ splitrdate
+
+  14 month - 12 / --> a
+  year a - --> y
+  month a 12 * + 2 - --> m
+
+  day y +
+      y   4 / +
+      y 100 / -
+      y 400 / +
+      m 31 * 12 / +
+  7 mod --> dow
+} :calc_dow
+
+{ --> rdate
+  rdate cnvi 10000 / --> year
+  rdate cnvi year 10000 * - --> i
+  i 100 / --> month
+  i month 100 * - --> day
+} :splitrdate
+
+{ year 10000 *
+  month 100  * +
+  day          + cnvr -->> rdate } :buildrdate
+      
+{ splitrdate
+  14 month - 12 /    --> a
+  year 4800 + a -    --> y
+  month 12 a * + 3 - --> m
+  day 153 m * 2 + 5 / +
+      365 y * +
+      y 4 /   +
+      y 100 / -
+      y 400 / +
+      32045 -
+  jdnref - --> JDN
+} :jdn
+
+{ jdnref + 32045 +            --> a
+  a 36524 + 4 * 146097 / 1 -  --> b
+  a 146097 b * 4 / -          --> c
+  c 365 + 4 * 1461 / 1 -      --> d
+  c 1461 d * 4 / -            --> e
+  5 e 1 - * 2 + 153 /         --> m
+  e 153 m * 2 + 5 / -         --> day
+  m 3 + 12 m 10 / * -         --> month \ ???
+  100 b * d + 4800 - m 10 / + --> year
+  buildrdate --> Rdate
+} :jdni
+
+end
+

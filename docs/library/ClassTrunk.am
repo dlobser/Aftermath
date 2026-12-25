@@ -1,0 +1,593 @@
+{{}forall} ::aload
+
+{
+
+\----- To be set by the user:
+
+  [ ]       :ai           \ # servers req'd for each type
+  [ ]       :ri           \ # servers reserved for each type >= ai
+  [ ]       :li           \ lambda = incoming rate for each type
+  [ ]       :mi           \ mu     = service rate for each type
+  0         :N
+  0         :K
+
+\----- Variables to be calculated:
+
+  [ ]       :maxi         \ Max # of type i calls in the system
+  [ ]       :States       \ List of lists each with K integers
+                          \ corresponding to each state
+  [ ]       :StateIds     \ Same as States, but formatted as strings
+
+  0         :nstates      \ Total number of states
+  0         :initialState \ Index into States for the initial state
+                          \ for transient calculations
+
+  [ ]       :classes
+
+\----- Complex matrices:
+
+  0 cmatrix :Qc           \ The "Q" matrix
+  0 cmatrix :S
+  0 cmatrix :Si
+  0 cmatrix :ev
+  0 cmatrix :expm
+  0 cmatrix :Ptc          \ Probability of each state at time t
+
+  0 csignal :evec
+  0  signal :revec
+
+\----- Real matrices:
+
+  0 matrix  :Qr           \ The "Q" matrix
+  0 matrix  :Qr1
+  0 matrix  :Pii
+  0 matrix  :Pi           \ Probability of "i" servers in use
+  0 matrix  :Pb           \ Probability of type "i" call being blocked
+  0 matrix  :Ptii         \ Probability of state "ij" at time t
+  0 matrix  :Pti          \ Probability of "i" servers in use at time t
+  0 matrix  :Ptb          \ Probability of type "i" blocked at time t
+  0 matrix  :Tpi          \ Transform Pii to Pi
+  0 matrix  :Tb           \ Transform Pi to Pb
+
+  0.        :t            \ Current time
+  ( 0. 0. ) :tc           \ Current time (complex)
+
+  0 signal :xstates
+
+  2 :Nfix1
+  4 :Nfix2
+ 78 :MaxLength
+  6 :marginsize
+
+\-----------------------------------------------
+\- Uniformization data structures
+\-----------------------------------------------
+
+  3  :nu
+  1. :ufactor
+  1. :nfac
+
+  0 matrix  :Pr           \ The probability transition matrix (from Qr)
+  0 matrix  :Prt
+
+  [ nu{ 0 matrix }repeat ] :Prs
+
+\-----------------------------------------------
+\- Rewards (Costs)
+\-----------------------------------------------
+
+  0 matrix :I
+  0 matrix :IQ
+
+} root class :Trunk Trunk begin
+
+\-----------------------------------------------
+\- Class Variables
+\-----------------------------------------------
+
+{view} :Out
+{ "" marginsize{ " " + }repeat swap + Out } :Outm
+
+""   :Mid
+""   :Mdesc
+0    :typei
+[ ]  :State
+0.   :ri_i
+0.   :ri_factor
+
+[ ]  :a
+[ ]  :b
+[ ]  :s
+
+0.   :muFactor
+0    :ail
+0    :i
+0    :j
+0    :k
+0    :m
+0    :ms
+0    :M
+""   :key
+true :ok?
+
+[ ]  :Class
+0    :istate
+0    :iclass
+0    :lfield
+""   :s1
+""   :s2
+
+0    :nu2
+
+\-----------------------------------------------
+\- Implicit functions
+\-----------------------------------------------
+
+{ "<Trunk object>" } :printing
+
+\-----------------------------------------------
+\- Public functions to set parameters
+\-----------------------------------------------
+
+{ ai clear { cnvi --> ai }forall } :setAi
+{ ri clear { cnvr --> ri }forall } :setRi
+{ li clear { cnvr --> li }forall } :setLi
+{ mi clear { cnvr --> mi }forall } :setMi
+{ --> N            } :setN
+{ --> K            } :setK
+{ --> initialState } :setInitialState
+{ --> Nfix1        } :setNfix1
+{ --> Nfix2        } :setNfix2
+{ >Out             } :setOut
+{ --> MaxLength    } :setMaxLength
+{ --> marginsize   } :setMarginSize
+
+{ --> nu2
+  nu2 --> nu
+  nu Prs length - { 0 matrix --> Prs }repeat
+  Prs{ nstates nstates * swap --> mp }forall
+} :setNu
+
+\-----------------------------------------------------------------------------
+\- Public functions
+\-
+\-   buildModel - Check parameters, build the model, and construct the Q-matrix
+\-   showModel  - Display a summary of the model parameters
+\-   showB      - Display the blocking probabilities
+\-   calcSS     - Solve the stationary probabilities
+\-   calcEigen  - Solve the eigen-solution for subsequent transient analysis
+\-   calcPtii   - Solve for Ptii at a given time
+\-   getPtii    - Get term i from the Ptii vector
+\- 
+\-----------------------------------------------------------------------------
+
+{ Nfix1 fix
+  "==========================================================================" Out
+  "Number of servers        = " N cnvs       +                                 Outm
+  "Number of customer types = " K cnvs       +                                 Outm
+  "Number of states         = " nstates cnvs +                                 Outm
+  "Lambda's                 = { " li{ cnvs 10 justify + }forall " }" +         Outm
+  "Mu's                     = { " mi{ cnvs 10 justify + }forall " }" +         Outm
+  "Ai's                     = { " ai{ cnvs 10 justify + }forall " }" +         Outm
+  "Ri's                     = { " ri{ cnvs 10 justify + }forall " }" +         Outm
+  ""                                                                           Outm
+  "States:"                                                                    Outm
+  showStates
+  ""                                                                           Outm
+  "==========================================================================" Out
+} :showModel
+
+\------------------------------------------------------------------------------
+\- Summary of the model and stationary probabilities
+\------------------------------------------------------------------------------
+
+{ classes clear
+  N 1 + { [ ] --> classes }repeat
+  0 1 nstates 1 - { --> j
+    0 j States index {+}forall --> i
+    j classes[ i ] push
+  }for
+} :buildClasses
+
+{ --> s2 --> s1
+  s1 length s2 length + MaxLength gt
+  { s1 Out "" "" lfield{ " " + }repeat "     " + s2 + }
+  { s1 s2                                             }ifelse
+} :MaxLine
+
+{ --> iclass
+  iclass classes index length 0 gt{
+  iclass classes index >Class
+  Class[ 0 ] StateIds index length Nfix2 fix -1. cnvs length max --> lfield
+
+  "" lfield{ " " + }repeat "     " +
+  Class{ StateIds index lfield justify " " + MaxLine + }forall Outm
+
+  0 iclass Pi index cnvs lfield justify " (" + iclass cnvs + ") " +
+  Class{ 0 swap Pii index 0 iclass Pi index / cnvs lfield justify " " + MaxLine + }forall Outm
+
+  }if
+
+  "" Out
+} :showClassPii
+
+{ "%" MaxLength 1 - { "-" + }repeat Out } :EqLine
+
+{ "" view
+  "%-------------------------------------" Out
+  "\begin{model}{" Mid + "}{" + Mdesc + "}" + Out } :SummaryHeader
+
+{ "\end{verbatim}\end{model}" Out } :SummaryFooter
+
+{ --> Mdesc --> Mid
+  buildClasses
+  Nfix1 fix
+  SummaryHeader
+  "# servers:classes:states = " N cnvs + " : " + K cnvs + " : " +
+     nstates cnvs + Outm
+  "Lambda's  = { " li{ cnvs 10 justify + }forall " }" + Outm
+  "Mu's      = { " mi{ cnvs 10 justify + }forall " }" + Outm
+  "Ai's      = { " ai{ cnvs 10 justify + }forall " }" + Outm
+  "Ri's      = { " ri{ cnvs 10 justify + }forall " }" + Outm
+  ""                                                    Outm
+  0 1 classes length 1 - { showClassPii }for
+  SummaryFooter
+} :Summary
+
+\------------------------------------------------------------------------------
+\- Help text
+\------------------------------------------------------------------------------
+
+{ "===============================================================================" view
+  "Create a new object - Example: Trunk obj :T"                                     view
+  ""                                                                                view
+  "Then provide the model parameters:"                                              view
+  ""                                                                                view
+  "   [ 2. 3. ] T,setLi           - set the incoming rates (lambda)"                view
+  "   [ 4. 6. ] T,setMi           - set the service rates (mu)"                     view
+  "   [ 1  1  ] T,setAi           - set the # servers used for each type i"         view
+  "   [ 1  2  ] T,setRi           - set the # servers reserved for each type i"     view
+  "   3         T,setN            - set the total number of servers"                view
+  "   2         T,setK            - set the total number of customer types"         view
+  "   0         T,setInitialState - initial state for transient probabilities"      view
+  ""                                                                                view
+  "Then here's what you can do:"                                                    view
+  ""                                                                                view
+  "       T,buildModel - (after set??):     Check parameters and build the model"   view
+  "       T,calcSS     - (after buildModel):Solve the stationary probabilities"     view
+  "       T,calcEigen  - (after buildModel):Eigen-solution for transient analysis"  view
+  "   .02 T,calcPtii   - (after calcEigen): Solve Ptii (prob state i) at time t"    view
+  "   2   T,getPtii    - (after calcPtii):  Term i from the Ptii vector"            view
+  "   1   T,getPti     - (after calcPtii):  Term i of Pti (P of i servers in use)"  view
+  "   1   T,getPtb     - (after calcPtii):  Term i from Ptb (P of type i blocked"   view
+  "       T,showModel  - Display a summary of the model parameters"                 view
+  "       T,Summary    - Display a summary of the steady state analysis"            view
+  ""                                                                                view
+  "And here are variables you can access:"                                          view
+  ""                                                                                view
+  "   T,Qr   - (after buildModel):Q-matrix (real), or Qc for the complex version."  view
+  "   T,Tpi  - (after buildModel):Matrix to combine Pii to get Pi"                  view
+  "   T,Tb   - (after buildModel):Matrix to combine Pi to get Pb"                   view
+  "   T,Pii  - (after calcSS)    :probabilities for states"                         view
+  "   T,Pi   - (after calcSS)    :probabilities for # servers in use."              view
+  "   T,Pb   - (after calcSS)    :probabilities for customers being blocked"        view
+  "   T,Ptii - (after calcEigen) :matrix of probabilities of state i at time t"     view
+  "   T,Pti  - (after calcEigen) :matrix of probabilities of i servers in use"      view
+  "   T,Ptb  - (after calcEigen) :matrix of probabilities of type i being blocked"  view
+  "   T,S    - (after calcEigen) :eigenvector matrix"                               view
+  "   T,Si   - (after calcEigen) :eigenvector matrix inverse"                       view
+  "   T,ev   - (after calcEigen) :eigenvalues"                                      view
+  "===============================================================================" view
+} :help
+
+{ ri_i 4 fix cnvs ":" + N cnvs + view } :Check
+
+{ checkParameters ok? not{ "Detected a problem with the model." view stop }if
+  buildStates
+  allotSpace
+  0 0. nstates nstates Qr init
+  0 1 nstates 1 - { --> i
+    i States index >a
+    0 1 K 1 - { --> j
+
+      idplus --> key
+      key StateIds findindex --> k
+      k 0 ge{
+        0 a {+} forall cnvr j ri index + 1. - -->> ri_i cnvi N le{
+          ri_i 1. + N cnvr gt{ 1. j ri index dup cnvi cnvr - - }{ 1.}ifelse --> ri_factor
+          j li index -1. * ri_factor * i i Qr index + i i Qr --> index
+          j li index       ri_factor * k i Qr index + k i Qr --> index
+        }if
+      }if
+
+      idminus --> key 
+      key StateIds findindex --> k
+      k 0 ge{
+        j i States index index cnvr ai[ j ] cnvr / --> muFactor
+        j mi index -1. * muFactor * i i Qr index + i i Qr --> index
+        j mi index       muFactor * k i Qr index + k i Qr --> index
+      }if
+
+    }for
+  }for
+  Qr transpose
+  Qr --> Qc
+  buildTpi
+  buildTb
+} :buildModel
+
+{ Qr --> Qr1
+  1. 0 Qr1 setcol
+  [ 0 ] Qr1 inv= Pii partrows
+  Pii Tpi -->> Pi *
+  Pi  Tb  -->> Pb *
+} :calcSS
+
+{ ev S Qc eigen S --> Si Si inv } :calcEigen
+
+{ ev S Qc eigen } :calcev
+
+{ S nr evec --> mp S evec copyc= } :evector
+{ S nr @ evec --> mp revec --> mp S evec copyc= revec copy= } :revector
+
+{ --> t t buildExpm
+  S expm Si -->> Ptc *= *= --> Ptii
+  calcPti
+  calcPtb
+} :calcPtii
+
+{ initialState Ptii index } :getPtii
+{ initialState Pti  index } :getPti
+{ initialState Ptb  index } :getPtb
+
+\-----------------------------------------------
+\- Uniformization routines
+\-----------------------------------------------
+
+{ Qr --> Pr
+  Pr min abs --> ufactor
+  1. ufactor / Pr *
+  0 1 Pr nr 1 - { --> i
+    i i Pr index 1. + i i Pr --> index
+  }for
+
+  Pr Prs[ 0 ] copy
+  Prs[ 0 ] nr Prs[ 0 ] identity
+  Pr Prs[ 1 ] copy
+  2 1 nu 1 - { --> i
+    Prs[ 1 ] Pr *= Prs[ i ] copy
+  }for
+
+  1. --> nfac
+  1 1 nu 1 - { --> i
+    i cnvr nfac * --> nfac
+    1. nfac / Prs[ i ] *
+  }for
+
+} :buildPr
+
+{ --> t
+  Prs[ 0 ] -->> Pr zero
+  0 1 nu 1 - { --> i
+    t 0. eq{ i 0 eq{1.}{0.}ifelse }{ ufactor t * i cnvr ** }ifelse
+    Prs[ i ] -->> Prt *= Pr +
+  }for
+  ufactor -1. * t * exp Pr *= --> Ptii
+  calcPti
+  calcPtb
+} :calcPrtii
+
+\-----------------------------------------------
+\- Reward routines
+\-----------------------------------------------
+
+{ Qr -->> I nr I identity
+  I Qr -->> IQ -
+} :buildIQ
+
+\-----------------------------------------------
+\- Private functions
+\-----------------------------------------------
+
+{
+  nstates nstates * Qc   --> mp
+  nstates nstates * Qr   --> mp
+  nstates nstates * Qr1  --> mp
+  nstates nstates * S    --> mp
+  nstates nstates * Si   --> mp
+  nstates           ev   --> mp
+  nstates nstates * expm --> mp
+  nstates nstates * Ptc  --> mp
+  nstates nstates * Ptii --> mp
+  nstates nstates * Pti  --> mp
+  nstates nstates * Ptb  --> mp
+  nstates           Pii  --> mp
+  nstates nstates * Pi   --> mp
+  nstates nstates * Pb   --> mp
+  N 1 +   nstates * Tpi  --> mp
+  K       N 1 +   * Tb   --> mp
+  \-----------------------------
+  nstates nstates * Pr   --> mp
+  nstates nstates * Prt  --> mp
+  Prs{ nstates nstates * swap --> mp }forall
+  \-----------------------------
+  nstates nstates * I    --> mp
+  nstates nstates * IQ   --> mp
+} :allotSpace
+
+{ true --> ok?
+  ai length 0 eq {false --> ok? 1 }if
+
+  ai length --> ail
+  ail ri length eq
+  ail li length eq and
+  ail mi length eq and not {false --> ok? 2}if
+
+  true
+  0 1 ail 1 - {
+    dup  ai index
+    swap ri index cnvi le and
+  }for
+  not{ false --> ok? 3 }if
+} :checkParameters
+
+\===================================================
+
+
+{ State Sum 0 eq } :start?
+
+{ [ State aload ] } :copyState
+
+{ State[ 0 ] ai[ 0 ] + --> State[ 0 ]
+  carry 
+} :add1
+
+{ State[ typei ] ai[ typei ] + --> State[ typei ] } :IncrementTypei
+
+{ 0 --> i
+  { State[ i ] N gt
+    { 0 --> State[ i ]
+      i 1 + --> typei
+      typei K lt{ IncrementTypei }if
+    }if
+  }{
+    i 1 + --> i
+    i K eq
+  }until
+} :carry
+  
+{ 0 swap {+}forall } :Sum
+
+{ State  clear
+  States clear
+  K{ 0 --> State }repeat
+  copyState --> States
+} :InitializeStates
+
+{ InitializeStates
+  { add1 start? not                          }
+  { State Sum N le{ copyState --> States }if }while
+
+  buildStateIds
+  States length --> nstates
+  removeUnvisitedStates
+  States length --> nstates
+} :buildStates
+
+{ nstates xstates --> mp
+  xstates clear nstates{ 0. --> xstates }repeat 
+  1. --> xstates[ 0 ]
+  0 1 nstates 1 - { --> i
+    i States index >a
+    0 1 K 1 - { --> j
+      idplus --> key
+      key StateIds findindex --> k
+      k 0 ge{ xstates[ k ] 1. + --> xstates[ k ] }if
+    }for
+  }for
+  nstates 1 - -1 0{ --> i
+    xstates[ i ] 0. eq{
+      i States   remove !
+      i StateIds remove !
+    }if
+  }for
+} :removeUnvisitedStates
+
+{ nstates xstates --> mp
+  xstates clear nstates{ 0. --> xstates }repeat 1. --> xstates[ 0 ]
+  N{
+    0 1 nstates 1 - { --> k
+      xstates[ k ] 1. ge{
+        2. --> xstates[ k ]
+        States[ k ] >a
+        0 1 K 1 - { --> j
+          idplus --> key
+          key StateIds findindex --> m
+          m 0 ge{ xstates[ m ] 1. + --> xstates[ m ] }if
+        }for
+      }if
+    }for
+  }repeat
+  nstates 1 - -1 0{ --> i
+    xstates[ i ] 0. eq{
+      i States   remove !
+      i StateIds remove !
+    }if
+  }for
+} ::removeUnvisitedStates
+
+{ StateIds clear
+  States{ >a
+    0 a index cnvs
+    1 1 a length 1 - {
+      a index cnvs "." swap + +
+    }for
+    --> StateIds
+  }forall
+
+} :buildStateIds
+
+\===================================================
+
+{ --> t
+  ( t 0. ) --> tc
+  0 ( 0. 0. ) nstates nstates expm init !
+  0 1 nstates 1 - { --> i
+     0 i ev index tc * exp i i expm --> index 
+  }for
+} :buildExpm
+
+{ b clear a{ --> b }forall
+  b Sum ri[ j ] cnvi + N le{
+     b[ j ] ai[ j ] + --> b[ j ]
+     b[ 0 ] cnvs
+     1 1 b length 1 - {
+       b index cnvs "." swap + +
+     }for
+  }{
+     "x" b length 1 - { ".x" + }repeat
+  }ifelse
+} :idplus
+
+{ b clear a{ --> b }forall
+  b[ j ] ai[ j ] - --> b[ j ]
+  b[ 0 ] cnvs
+  1 1 b length 1 - {
+    b index cnvs "." swap + +
+  }for
+} :idminus
+
+{ 0 0. N 1 + nstates Tpi init
+  0 1 nstates 1 - { --> j
+    0 j States index {+}forall --> i
+    1. i j Tpi --> index
+  }for
+  Tpi transpose
+} :buildTpi
+
+0. :rj
+{ 0 0. K N 1 + Tb init
+  0 1 K 1 - { --> i
+    i ri index --> rj
+    N -1 0 { --> j
+      rj 1. gt{ 1. }{ rj 0. max }ifelse
+      i j Tb --> index
+      rj 1. - --> rj
+    }for
+  }for
+  Tb transpose
+} :buildTb
+
+{ Ptii Tpi -->> Pti * } :calcPti
+{ Pti  Tb  -->> Ptb * } :calcPtb
+
+{ 0 StateIds{ length over over lt {swap!}{!}ifelse }forall 2 + --> M
+  0 --> i
+  ""
+  { i StateIds index M justify + @length M + 80 gt{Outm ""}if i nstates 1 - lt }
+  {i 1 + --> i}while
+  view
+} :showStates
+
+end
+

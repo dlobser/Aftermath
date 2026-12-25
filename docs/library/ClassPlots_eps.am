@@ -1,0 +1,85 @@
+\ ***************************************************
+\ *
+\ * Encapsulated postscript code
+\ *
+\ ***************************************************
+
+0     :eps_jx
+0     :eps_jy
+0.    :eps_x1
+0.    :eps_y1
+0.    :eps_x2
+0.    :eps_y2
+0.    :eps_x3
+0.    :eps_y3
+true  :eps_w?
+false :eps_frame?
+0.    :eps_size
+
+0     :eps_bx1
+0     :eps_by1
+0     :eps_bx2
+0     :eps_by2
+0.    :eps_width
+0.    :eps_hgt
+
+true  :EpsBorder
+false :NoEpsBorder
+
+{ LL _marLeft  Lt .01 Rt _marBottom Dn .01 Up
+  UR .marRight Rt .01 Lt .marTop    Up .01 Dn .0 _margins? } :MarginFrame
+
+{ eps_y2 eps_y1 - --> eps_hgt
+  eps_x2 eps_x1 - --> eps_width
+  eps_size eps_w? { eps_width } { eps_hgt } ifelse / dup
+  eps_width * --> eps_width
+  eps_hgt   * --> eps_hgt
+
+  eps_jx 1 + cnvr -0.5 * eps_width * eps_x3 + 72. * nint --> eps_bx1
+  eps_jy 1 + cnvr -0.5 * eps_hgt   * eps_y3 + 72. * nint --> eps_by1
+  eps_jx 1 - cnvr -0.5 * eps_width * eps_x3 + 72. * nint --> eps_bx2
+  eps_jy 1 - cnvr -0.5 * eps_hgt   * eps_y3 + 72. * nint --> eps_by2
+  "%%BoundingBox:  "
+  eps_bx1 cnvs + " " +
+  eps_by1 cnvs + " " +
+  eps_bx2 cnvs + " " +
+  eps_by2 cnvs + plt
+
+  "%%BoundingShape:  " 
+  eps_bx2 cnvr eps_bx1 cnvr - 72. / 3 fix cnvs + " " +
+  eps_by2 cnvr eps_by1 cnvr - 72. / 3 fix cnvs + plt
+
+} :BoundingBox
+
+{ --> eps_frame? --> eps_size 
+  --> eps_y2     --> eps_x2
+  --> eps_y1     --> eps_x1
+
+  eps_size 0.0 eq { eps_x2 eps_x1 - --> eps_size }if
+
+  eps_size 0. gt  --> eps_w?
+  4.25 --> eps_x3
+  5.5  --> eps_y3
+  0    --> eps_jx
+  0    --> eps_jy
+
+  4 fix
+  BoundingBox
+  Portrait --> _landmode newpage
+  eps_jx cnvs " " + eps_jy cnvs + " 0 setjustify" + plt
+  eps_w? { "w? 1 " } { "h? 1 " } ifelse
+  eps_size cnvs + " " + eps_x3 cnvs + " " + eps_y3 cnvs +  plt
+  eps_x1 cnvs " " + eps_y1 cnvs + " " + eps_x2 cnvs + " " + eps_y2 cnvs +
+  " Art setpage newpath" + plt
+  eps_x1 .01 - cnvs " " + eps_y1 .01 - cnvs + " moveto" + plt
+  eps_x2 .01 + cnvs " " + eps_y1 .01 - cnvs + " lineto" + plt
+  eps_x2 .01 + cnvs " " + eps_y2 .01 + cnvs + " lineto" + plt
+  eps_x1 .01 - cnvs " " + eps_y2 .01 + cnvs + " lineto" + plt
+  "closepath" plt
+  eps_frame?{
+     "gsave .001 setlinewidth 0 setgray stroke grestore" plt
+  }if
+  "clip newpath" plt
+} :StartEPS
+
+{ "EndArt" plt closepage } :EndEPS

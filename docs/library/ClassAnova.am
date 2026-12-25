@@ -1,0 +1,386 @@
+"ClassSystem"        load
+"ClassMatrix"        load
+"ClassDistributions" load
+"ClassAnova1"        load
+
+"Anova ( id --- )" --> classes
+{ \========================================
+     Public
+  \========================================
+
+  "Anova"  :classname
+  "" :Identify   --> Identify
+  0  :maxsamples --> maxsamples
+
+  \========================================
+    Private
+  \========================================
+
+  "" :S
+
+  [ ] :Lmodel1
+  [ ] :Lmodel2
+
+  0 signal :xred1
+  0 signal :xred2
+  0 signal :xxx
+  0 signal :yyy
+  0 signal :zzz
+
+  0 signal :xsserr
+  0 signal :xmserr
+  0 signal :xsstot
+  0 signal :xmstot
+
+  0 signal :xss
+  0 signal :xms
+  0 signal :xfr
+  0 signal :xpval
+
+  0 :dofred1
+  0 :dofred2
+  0 :dof
+  0 :doferr
+  0 :doftot
+  0 :ieffect
+
+  maxsamples "xa" anova obj :xa
+  maxsamples "xb" anova obj :xb
+  maxsamples "xc" anova obj :xc
+
+  0 signal :xeffect
+  0 signal :xeffectindex
+  0 signal :yeffectindex
+
+  0 matrix :mat1
+  0 matrix :mat2
+  0 "Ysubset" Matrix obj :Ysubset
+
+} root class :Anova Anova begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+0 :i
+0 :j
+0 :nq
+0 :nj
+
+0 matrix :mat
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<Anova:" Identify + ">" + } :printing
+  { dup list? { Test }{ --> xa }ifelse } :writing
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+{ xa,clear
+  xb,clear
+  xc,clear } :clear
+
+{ xms np 1 eq
+  { 0 xms index }
+  {   xms       }ifelse } :ms
+
+{ xss np 1 eq
+  { 0 xss index }
+  {   xss       }ifelse } :ss
+
+{ xfr np 1 eq
+  { 0 xfr index }
+  {   xfr       }ifelse } :fr
+
+{ xpval np 1 eq
+  { 0 xpval index }
+  {   xpval       }ifelse } :pval
+
+{ xsserr np 1 eq
+  { 0 xsserr index }
+  {   xsserr       }ifelse } :sse
+
+{ xmserr np 1 eq
+  { 0 xmserr index }
+  {   xmserr       }ifelse } :mse
+
+{ xsstot np 1 eq
+  { 0 xsstot index }
+  {   xsstot       }ifelse } :sstot
+
+{ xmstot np 1 eq
+  { 0 xmstot index }
+  {   xmstot       }ifelse } :mstot
+
+{ doferr } :dofe
+
+{ xa,setNlevels } :setNlevels
+
+{ xa,residuals  } :residuals
+{ xa,residuals  } :residualsa
+{ xb,residuals  } :residualsb
+{ xc,residuals  } :residualsc
+
+{ xa,nlevels    } :nlevels
+
+\---------------------------------------------------------------
+\- More public functions
+\---------------------------------------------------------------
+
+{ "Test-start" 2 BugIn
+  aload >Lmodel2 >Lmodel1
+
+  Lmodel1[ 0 ] xb,setMainEffects
+  xb,setZeroInteractions
+  1 1 Lmodel1 length 1 - { Lmodel1 index xb,addInteraction }for
+  xb,testmodel --> dofred1 dup np xred1 --> mp --> xred1
+
+  Lmodel2[ 0 ] xc,setMainEffects
+  xc,setZeroInteractions
+  1 1 Lmodel2 length 1 - { Lmodel2 index xc,addInteraction }for
+  xc,testmodel --> dofred2 dup np xred2 --> mp --> xred2
+
+  xred1 np xxx --> mp
+  xred1 np yyy --> mp
+  xred1 np zzz --> mp
+
+  xred1 xred2 -->> xxx - = dup np xss --> mp --> xss
+  xss np xms   --> mp
+  xss np xfr   --> mp
+  xss np xpval --> mp
+
+  1. dofred1 dofred2 - cnvr / xxx * = --> xms
+  xsserr -->  yyy
+  1. doferr cnvr / yyy *
+  xxx yyy -->> xfr /
+
+  dofred1 dofred2 - --> dof
+
+  xfr --> xpval
+  dof doferr --> F
+
+  dof 0 gt{ { F,F 1. swap - } xpval functiony }
+          { xpval clear                       }ifelse
+
+ "Test-end" 2 BugOut
+\  xfr dof doferr
+
+} :Test
+
+{ "enterModelData-start" 2 BugIn
+  xa,setModel
+  xa,getModel xb,setModel
+  xa,getModel xc,setModel
+  "enterModelData-end" 2 BugOut
+} :enterModelData
+
+{ "enterFullModel-start" 2 BugIn
+  >Lmodel1
+
+  "enterFullModel: Lmodel1 = " Lmodel1 cnvs + 3 Bug
+
+  xa,close Lmodel1[ 0 ]                  xa,setMainEffects
+                                         xa,setZeroInteractions
+  1 1 Lmodel1 length 1 - { Lmodel1 index xa,addInteraction      }for
+
+  xa,calcSSn
+
+  xa,EffectNameListAll clear xa,EffectNameList{ --> xa,EffectNameListAll }forall
+  xa,testmodel --> doferr dup np xsserr --> mp --> xsserr
+
+  xsserr np xmserr --> mp xsserr --> xmserr
+  1. doferr cnvr / xmserr *
+
+  xa,getModel xb,setModel
+  xa,getModel xc,setModel
+
+  "" xb,setMainEffects 
+  xb,testmodel --> doftot dup np xsstot --> mp --> xsstot
+  xsstot np xmstot --> mp xsstot --> xmstot
+  1. doftot cnvr / xmstot *
+  "enterFullModel-end" 2 BugOut
+
+} :enterFullModel
+
+{ "effect-start" 3 BugIn
+  --> S
+  xeffect clear
+  xa,M nc xeffect --> mp
+  S xa,EffectNameList findindex dup 0 ge
+  { -->> ieffect xa,M xeffect copyr }
+  { ! S xb,EffectNameList findindex dup 0 ge
+    { -->> ieffect xb,M xeffect copyr }
+    { ! S xc,EffectNameList findindex dup 0 ge
+      { -->> ieffect xc,M xeffect copyr }
+      { !                               }ifelse
+    }ifelse
+  }ifelse
+  1. xeffect --> dt 0. xeffect --> t1
+  xeffect np 1 eq{ 0 xeffect index }{ xeffect }ifelse
+  "effect-end" 3 BugOut
+} :effect
+
+{ "effectindex-start" 3 BugIn
+  --> S
+  xeffectindex clear
+  yeffectindex clear
+  xa,M nc xeffectindex --> mp
+  xa,M nc yeffectindex --> mp
+  S xa,EffectNameList findindex dup 0 ge
+  { xa,X xeffectindex copyc xa,neq xeffectindex np xeffectindex @truncate xa,Ydata >mat1 }
+  { ! S xb,EffectNameList findindex dup 0 ge
+    { xb,X xeffectindex copyc xb,neq xeffectindex np xeffectindex @truncate xb,Ydata >mat1 }
+    { ! S xc,EffectNameList findindex dup 0 ge
+      { xc,X xeffectindex copyc xc,neq xeffectindex np xeffectindex @truncate xc,Ydata >mat1 }
+      { ! }ifelse
+    }ifelse
+  }ifelse
+  0 1 xeffectindex np 1 - { --> i
+    xeffectindex[ i ] .5 gt{ i cnvr --> yeffectindex }if
+  }for
+  yeffectindex -->> xeffectindex
+  "effectindex-end" 3 BugOut
+} :effectindex
+
+{ "effectmatrix-start" 3 BugIn
+  --> S
+  xeffectindex clear
+  yeffectindex clear
+  xa,X nr xeffectindex --> mp
+  xa,X nr yeffectindex --> mp
+  S xa,EffectNameList findindex dup 0 ge
+  { xa,X xeffectindex copyc xa,neq xeffectindex np xeffectindex @truncate xa,Ydata >mat1 }
+  { ! S xb,EffectNameList findindex dup 0 ge
+    { xb,X xeffectindex copyc xb,neq xeffectindex np xeffectindex @truncate xb,Ydata >mat1 }
+    { ! S xc,EffectNameList findindex dup 0 ge
+      { xc,X xeffectindex copyc xc,neq xeffectindex np xeffectindex @truncate xc,Ydata >mat1 }
+      { ! }ifelse
+    }ifelse
+  }ifelse
+  0 1 xeffectindex np 1 - { --> i
+    xeffectindex[ i ] .5 gt{ i cnvr --> yeffectindex }if
+  }for
+  yeffectindex --> xeffectindex
+  xeffectindex np mat1 nc * Ysubset,setSize
+  xeffectindex mat1 Ysubset,m partrows
+  Ysubset
+  "effectmatrix-end" 3 BugOut
+} :effectmatrix
+
+{ "N-start" 3 BugIn
+  --> S
+  xeffect clear
+  xa,M nc xeffect --> mp
+  S xa,EffectNameList findindex dup 0 ge
+  { xa,neq --> nq xa,X getN }
+  { ! S xb,EffectNameList findindex dup 0 ge
+    { xb,neq --> nq xb,X getN }
+    { ! S xc,EffectNameList findindex dup 0 ge
+      { xc,neq --> nq xc,X getN }
+      { !                       }ifelse
+    }ifelse
+  }ifelse
+  "N-end" 3 BugOut
+} :N
+
+{ "getN-start" 2 BugIn
+  >mat --> i
+  mat nr xxx --> mp
+  i mat xxx copyc
+  nq xxx np xxx xxx truncate
+  xxx sum nint
+  "getN-end" 2 BugOut
+} :getN
+
+{ "close-start" 2 BugIn
+  xa,close
+  "close-end" 2 BugOut
+} :close
+
+{ 0 --> nj
+  0 1 xa,EffectNameList length 1 - { --> i
+     i xa,EffectNameList index length nj max --> nj
+  }for
+
+  nj 3 + --> nj
+  "         "
+  0 1 xa,EffectNameList length 1 - { --> i
+    i 5 mod 0 eq{ Out "         " }if
+    i xa,EffectNameList index nj tab +
+  }for
+  @ length 0 gt{ Out }if
+  "" Out
+  0 --> nj
+  0 1 xa,Y,m nr 1 - { --> i
+    i 0 xa,Y,index cnvs length nj max --> nj
+  }for
+  nj 2 + --> nj
+  0 1 xa,X,m nr 1 - { --> i
+    i xa,neq eq{ "" Out }if
+    i cnvs 5 justify ":  " +
+    0 1 xa,X,m nc 1 - { --> j
+      j 5 mod 0 eq{ " " + }if
+      i j xa,X,index .5 gt{ "1" }{ "0" }ifelse +
+    }for
+    " " +
+    i 0 xa,Y,index cnvs nj justify +
+    Out
+  }for
+} :showX
+
+{ 0 --> nj
+  0 1 xa,EffectNameList length 1 - { --> i
+     i xa,EffectNameList index length nj max --> nj
+  }for
+
+  nj 3 + --> nj
+  "         "
+  0 1 xa,EffectNameList length 1 - { --> i
+    i 5 mod 0 eq{ Out "         " }if
+    i xa,EffectNameList index nj tab +
+  }for
+  @ length 0 gt{ Out }if
+  "" Out
+
+  0 --> nj
+  0 1 xa,Y,m nr 1 - { --> i
+    i 0 xa,Y,index cnvs length nj max --> nj
+  }for
+  nj 2 + --> nj
+  0 1 xa,neq 1 - { --> i
+    i cnvs 5 justify ":  " +
+    0 1 xa,X,m nc 1 - { --> j
+      j 5 mod 0 eq{ " " + }if
+      i j xa,X,index .5 gt{ "1" }{ "0" }ifelse +
+    }for
+    " " +
+    i 0 xa,Y,index cnvs nj justify +
+    Out
+  }for
+} :showXeq
+
+{ 0 1 xa,X1,m nr 1 - { --> i
+    i cnvs 5 justify ":  " +
+    0 1 xa,X1,m nc 1 - { --> j
+      i j xa,X1,index .5 gt{ "1" }{ "0" }ifelse +
+    }for
+    Out
+  }for
+} :showX1
+
+{ @ function? { >Out }{ "Need a function to set Out. Stopping." view stop }ifelse
+} :setOut
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+{ view } :Out
+
+\------------------------------------------
+end
+

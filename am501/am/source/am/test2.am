@@ -1,0 +1,5 @@
+
+{ "am test"  system } :job1
+{ "am test1" system } :job2
+
+100{ job1 job2 }repeat

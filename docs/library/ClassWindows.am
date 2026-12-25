@@ -1,0 +1,348 @@
+\-----------------------------------------------------------------------------
+\- Program Description
+\- 
+\-----------------------------------------------------------------------------
+
+"ClassInput"       load
+"ClassTimehistory" load
+"ClassFilter"      load
+"ClassPsd"         load
+"ClassPdf"         load
+"ClassShock"       load
+"ClassText"        load
+"ClassPlots"       load
+"ClassX"           load
+"ClassXinput"      load
+
+\-----------------------------------------------------------------------------
+\- Build Plot Window Menus
+\-----------------------------------------------------------------------------
+
+{ XO {      setSXauto
+            setSXlog
+       cnvs setSXm
+       cnvs setSXd
+       cnvs setSX0
+            setSXn 
+     } exec
+} :setX
+
+{ XO {      setSYauto
+            setSYlog
+       cnvs setSYm
+       cnvs setSYd
+       cnvs setSY0
+            setSYn
+     } exec
+} :setY
+
+{ objName ",pin" + interpret } :ShowLastPlot
+
+[ [ "Filter" { dup "filter" makesubplot
+               0. 55. 11 12 Size objName filter obj 
+               FilterProperties
+               installPlot ShowLastPlot } ]
+
+  [ "Power Spectral Density"  { 
+             dup "psd" makesubplot
+             1 Size objName autopsd obj 
+             PsdProperties
+             installPlot ShowLastPlot 
+               } ]
+
+  [ "Probability Density"  { dup "pdf" makesubplot
+             200 objName pdf obj 
+             PdfProperties
+             installPlot ShowLastPlot } ]
+
+  [ "Probability Distribution" { dup "dist" makesubplot
+             200 objName distribution obj 
+             DistProperties
+             installPlot ShowLastPlot } ]
+
+  [ "Relative Response Spectrum" { dup "rshk" makesubplot
+             20. 0. 100. 200 objName rshock obj 
+             ShkProperties
+             installPlot ShowLastPlot } ]
+
+  [ "Absolute Response Spectrum" { dup "ashk" makesubplot
+             20. 0. 100. 200 objName ashock obj 
+             ShkProperties
+             installPlot ShowLastPlot } ]
+
+] :menu_subplots
+
+[ [ "Power Spectral Density"  { dup "psd" makesubplot
+             1 Size          objName autopsd     obj 
+             PsdProperties
+             installPlot ShowLastPlot } ]
+] :menu_00
+
+[
+[ "Update"             { UpdatePlots } ]
+[ "Subplots"             menu_subplots ]
+[ "Rescale"            { RescaleData } ]
+[ "Data"               { data { dup int? { drop }          if     } forall } ]
+[ "Mean"               { data { dup int? { drop } { mean } ifelse } forall } ]
+[ "Max"                { data { dup int? { drop } { max  } ifelse } forall } ]
+[ "Min"                { data { dup int? { drop } { min  } ifelse } forall } ]
+[ "X & Max"            { data { dup int? { drop } { tmax } ifelse } forall } ]
+[ "X & Min"            { data { dup int? { drop } { tmin } ifelse } forall } ]
+[ "RMS"                { data { dup int? { drop } { rms  } ifelse } forall } ]
+[ "Standard Deviation" { data { dup int? { drop } { sdev } ifelse } forall } ]
+[ "Minimum x"          { data { dup int? { drop } { xmin } ifelse } forall } ]
+[ "Maximum x"          { data { dup int? { drop } { xmax } ifelse } forall } ]
+] :menu_Calc
+
+[
+[ "Print"       { PrintPlot   } ]
+[ "AMPLOTFILE"  { Amcat       } ]
+[ "Clear Title" { objName ",cleartitle" + interpret } ]
+] :menu_Print
+
+{ owner "P" swap + interpret show } :DoProperties
+
+\-----------------------------------------------------------------------------
+\- Object Property Windows
+\-----------------------------------------------------------------------------
+
+10 10 "dummy" x_prop     :XP
+      "dummY" scale obj  :XO
+
+root obj :OB
+
+  { aload >Xid { reset } exec    } :doReset
+
+[ [ "Yes" { true  swap setSXauto } ]
+  [ "No"  { false swap setSXauto } ]
+] :XAutoMenu
+
+[ [ "Yes" { true  swap setSYauto } ]
+  [ "No"  { false swap setSYauto } ]
+] :YAutoMenu
+
+[ [ "Lin" { false swap setSXlog } ]
+  [ "Log" { true  swap setSXlog } ]
+] :XTypeMenu
+
+[ [ "Lin" { false swap setSYlog } ]
+  [ "Log" { true  swap setSYlog } ]
+] :YTypeMenu
+
+{ <XO XAutoMenu               "Auto Scale X"  3 XP exclusive
+  <XO XTypeMenu               "Type Scale"    3 XP exclusive
+  <XO { SXn cnvs } { setSXn } "# div/dec"     3 XP text
+  <XO { SX0 cnvs } { setSX0 } "X0"            3 XP text
+  <XO { SXd cnvs } { setSXd } "Xd"            3 XP text
+  <XO { SXm cnvs } { setSXm } "Xm"            3 XP text
+
+  <XO YAutoMenu               "Auto Scale Y"  3 XP exclusive
+  <XO YTypeMenu               "Type Scale"    3 XP exclusive
+  <XO { SYn cnvs } { setSYn } "# div/dec"     3 XP text
+  <XO { SY0 cnvs } { setSY0 } "Y0"            3 XP text
+  <XO { SYd cnvs } { setSYd } "Yd"            3 XP text
+  <XO { SYm cnvs } { setSYm } "Ym"            3 XP text
+
+  <XO { dup owner "P" 
+        swap + interpret 
+        apply set_Xplot }      "Apply"  3 XP button
+ [ XP  <XO ] <doReset          "Reset"  3 XP button
+
+   350 440 3 XP setsize
+} :ScaleProperties
+
+{ <XO CheckTMenu                 "Import"     4 XP nonexclusive
+
+  <XO { dup owner "P" 
+        swap + interpret 
+        apply set_Xplot }        "Apply"      4 XP button
+ [ XP  <XO ] <doReset            "Reset"      4 XP button
+
+   300 110 4 XP setsize
+} :ImportTProperties
+
+{ <XO CheckXMenu                 "Import"     4 XP nonexclusive
+
+  <XO { dup owner "P" 
+        swap + interpret 
+        apply set_Xplot }        "Apply"      4 XP button
+ [ XP  <XO ] <doReset            "Reset"      4 XP button
+
+   300 110 4 XP setsize
+} :ImportXProperties
+
+{ 
+  <XO { SXname } { setSXname } "X-name" 2 XP text
+  <XO { SYname } { setSYname } "Y-name" 2 XP text
+  <XO { STitle } { setSTitle } "Title"  2 XP text
+  <XO { dup owner "P" 
+        swap + interpret 
+        apply set_Xplot }      "Apply"  2 XP button
+ [ XP  <XO ] <doReset          "Reset"  2 XP button
+   360 160 2 XP setsize
+} :PlotProperties
+
+[ [ "Rectangular" { "rectangular" swap setWindow } ]
+  [ "Hanning"     { "hanning"     swap setWindow } ]
+  [ "Hamming"     { "hamming"     swap setWindow } ]
+  [ "P300"        { "p300"        swap setWindow } ]
+  [ "P301"        { "p301"        swap setWindow } ] 
+] :WindowMenu
+
+[ [ "Object"  { 1 swap panel } ]
+  [ "Plot"    { 2 swap panel } ] 
+  [ "Scale"   { 3 swap panel } ] 
+  [ "Import"  { 4 swap panel } ]
+] :PMenu
+
+[ [ "x1" { owner ",x1_on" + interpret } { owner ",x1_off" + interpret } ]
+  [ "x2" { owner ",x2_on" + interpret } { owner ",x2_off" + interpret } ]
+  [ "x3" { owner ",x3_on" + interpret } { owner ",x3_off" + interpret } ]
+] :CheckXMenu
+
+[ [ "th1" { owner ",th1_on" + interpret } { owner ",th1_off" + interpret } ]
+  [ "th2" { owner ",th2_on" + interpret } { owner ",th2_off" + interpret } ]
+  [ "th3" { owner ",th3_on" + interpret } { owner ",th3_off" + interpret } ]
+] :CheckTMenu
+
+{ >OB
+  215 145 "Auto PSD Properties" x_prop >XP
+   XP   PMenu                    "Select:"        0 XP exclusive
+  ImportTProperties
+  PlotProperties
+  ScaleProperties
+  ImportTProperties
+  <OB { navg cnvs } { setNavg   } "# averages"    1 XP text
+  <OB { f1 cnvs   } { setFlow   } "Starting Freq" 1 XP text
+  <OB { f2 cnvs   } { setFhigh  } "Ending Freq"   1 XP text
+  <OB @ 1 WindowMenu                  "Window"        1 XP choice
+   XP { apply }                   "Apply"         1 XP button
+   XP { reset }                   "Reset"         1 XP button
+   300 200 1 XP setsize 1 XP panel
+  5 0.   20. 100. false true XO,setX
+  5 .0001 0.  10. true  true XO,setY
+
+  '{ "Frequency (hz)" }'
+  '{ "g**2/hz" }'
+  '{ "Power Spectral Density" }'
+   XP
+  <OB
+} :PsdProperties
+
+{ >OB
+  170 120 "Filter Properties" x_prop >XP
+   XP   PMenu                    "Select:"       0 XP exclusive
+  PlotProperties
+  ScaleProperties
+  ImportTProperties
+  <OB { f1 cnvs   } { setF1     } "Low Cutoff"  1 XP text
+  <OB { f2 cnvs   } { setF2     } "High Cutoff" 1 XP text
+  <OB @ 4 NuMenu                    "Filter Size" 1 XP choice
+   XP { apply }                   "Apply"       1 XP button
+   XP { reset }                   "Reset"       1 XP button
+   300 170 1 XP setsize 1 XP panel
+
+  5 0.   20. 100. false true XO,setX
+  5 -5.   1.   5. false true XO,setY
+
+  '{ "Time (seconds)" }'
+  '{ "Acceleration (gs)" }'
+  '{ "Filtered Time History" }'
+   XP
+  <OB
+} :FilterProperties
+
+{ >OB
+  300 200 "PDF Properties" x_prop >XP
+   XP   PMenu                    "Select:"            0 XP exclusive
+  PlotProperties
+  ScaleProperties
+  ImportTProperties
+  <OB { Mean     cnvs } { drop drop } "Mean"          1 XP text
+  <OB { Sdev     cnvs } { drop drop } "Deviation"     1 XP text
+  <OB { Skewness cnvs } { drop drop } "Skewness"      1 XP text
+  <OB { Kurtosis cnvs } { drop drop } "Kurtosis"      1 XP text
+   XP { apply }                       "Apply"         1 XP button
+   XP { reset }                       "Reset"         1 XP button
+   300 200 1 XP setsize 1 XP panel
+
+  5 -4. 1.     4. false true XO,setX
+  5 0.  .1    .5  false true XO,setY
+
+  '{ "z" }'
+  '{ "P(z)" }'
+  '{ "Probability Density Function" }'
+   XP
+  <OB
+} :PdfProperties
+
+{ >OB
+  300 200 "Distribution Properties" x_prop >XP
+   XP   PMenu                    "Select:"            0 XP exclusive
+  PlotProperties
+  ScaleProperties
+  ImportTProperties
+  <OB { Mean     cnvs } { drop drop } "Mean"          1 XP text
+  <OB { Sdev     cnvs } { drop drop } "Deviation"     1 XP text
+  <OB { Skewness cnvs } { drop drop } "Skewness"      1 XP text
+  <OB { Kurtosis cnvs } { drop drop } "Kurtosis"      1 XP text
+   XP { apply }                       "Apply"         1 XP button
+   XP { reset }                       "Reset"         1 XP button
+   300 200 1 XP setsize 1 XP panel
+
+  5 -4. 1.  4   false true XO,setX
+  5  0. .2  1.  false true XO,setY
+
+  '{ "z" }'
+  '{ "P(z)" }'
+  '{ "Probability Distribution Function" }'
+   XP
+  <OB
+} :DistProperties
+
+{ >OB
+  300 200 "Response Spectrum Properties" x_prop >XP
+   XP   PMenu                    "Select:"            0 XP exclusive
+  PlotProperties
+  ScaleProperties
+  ImportTProperties
+  <OB { Q cnvs        } { setQ } "Q (damping)"        1 XP text
+   XP { apply }                  "Apply"              1 XP button
+   XP { reset }                  "Reset"              1 XP button
+   300 200 1 XP setsize 1 XP panel
+
+  5 0.   20. 100. false true XO,setX
+  5 0.    2.  10. false true XO,setY
+
+  '{ "Frequency (hz)" }'
+  '{ "Response (gs)" }'
+  '{ "Response Spectrum" }'
+   XP
+  <OB
+} :ShkProperties
+
+{ >OB
+  300 200 "Time History Properties" x_prop >XP
+   XP   PMenu                    "Select:"        0 XP exclusive
+   PlotProperties
+   ScaleProperties
+   ImportXProperties
+
+   XP { apply } "Apply"  1 XP button
+   XP { reset } "Reset"  1 XP button
+
+   310  85 1 XP setsize 1 XP panel
+
+  5 0.   20. 100. false true XO,setX
+  5 -6.   2.   6. false true XO,setY
+
+  '{ "Time (seconds)" }'
+  '{ "Acceleration (gs)" }'
+  '{ "Raw Time History" }'
+   XP
+  <OB
+} :ThProperties
+ThPlot
+ThPlot
+ThPlot
+

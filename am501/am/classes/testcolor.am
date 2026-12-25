@@ -1,0 +1,146 @@
+\-------------------------------------------------------------------
+\- Program Description
+\-------------------------------------------------------------------
+
+"ClassPlots" load
+
+aftermathTagOff
+
+\-------------------------------------------------------------------
+\- Constant declaration
+\-------------------------------------------------------------------
+
+0.80 :Sat1    .60 :Val1
+0.80 :Sat2   0.90 :Val2
+
+[ "rr"  "ry"
+  "yy"  "yg"
+  "gg"  "gc"
+  "cc"  "cb"
+  "bb"  "bm"
+  "mm"  "mr" ] :Names
+
+\-------------------------------------------------------------------
+\- Variable declaration
+\-------------------------------------------------------------------
+
+0. :rx
+0  :i
+
+  0 vector :v0
+100 vector :v1
+100 vector :v2
+100 vector :v3
+100 vector :v4
+100 vector :v5
+100 vector :v6
+100 vector :v7
+100 vector :v8
+100 vector :v9
+100 vector :v10
+100 vector :v11
+100 vector :v12
+
+[ v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 ] :vs
+
+\-------------------------------------------------------------------
+\- Create objects
+\-------------------------------------------------------------------
+
+0.5 0 0.  0 0.0   0 line obj :Thickline
+
+    .0 .0 .0 color obj :c1         .0 0.80 0.80 c1,setHSV
+    .0 .0 .0 color obj :c2       30.0 0.80 0.90 c2,setHSV
+    .0 .0 .0 color obj :c3       60.0 0.80 0.85 c3,setHSV
+    .0 .0 .0 color obj :c4       90.0 0.80 0.85 c4,setHSV
+    .0 .0 .0 color obj :c5      120.0 0.80 0.70 c5,setHSV
+    .0 .0 .0 color obj :c6      150.0 0.80 0.90 c6,setHSV
+    .0 .0 .0 color obj :c7      180.0 0.80 0.80 c7,setHSV
+    .0 .0 .0 color obj :c8      210.0 0.80 0.90 c8,setHSV
+    .0 .0 .0 color obj :c9      240.0 0.75 0.85 c9,setHSV
+    .0 .0 .0 color obj :c10     270.0 0.80 0.90 c10,setHSV
+    .0 .0 .0 color obj :c11     300.0 0.80 0.80 c11,setHSV
+    .0 .0 .0 color obj :c12     330.0 0.60 0.90 c12,setHSV
+
+plotL11vgw subplot obj :plot1
+
+\-------------------------------------------------------------------
+\- Define object options
+\-------------------------------------------------------------------
+
+{ 0. 1. 13.   } plot1,setXaxis
+{ -.2 .2  1.2 } plot1,setYaxis
+{ 0 0 0 0     } plot1,setGrid
+
+plot1,setFigure
+
+\-------------------------------------------------------------------
+\- Define title blocks
+\-------------------------------------------------------------------
+
+{ 0 1 0 setjustify
+  [
+  [ 10 " " ]
+  ] plot1 LC .1 Dn plttextblock
+} :Note
+
+{ 0 -1 0 setjustify
+  "Hr" plt
+  0 1 11{ --> i
+    [
+    [ 10 Names[ i ] ]
+    ] plot1 1 vs[ i ] index locate .1 Up plttextblock
+  }for
+  "Tr" plt
+} :NoteNames
+
+\-------------------------------------------------------------------
+\- Additional definitions
+\-------------------------------------------------------------------
+
+{ >v0 --> rx rx 0.  --> v0 rx 1.0 --> v0 } :setV1
+{ >v0 --> rx rx 0.  --> v0 rx 0.8 --> v0 } :setV2
+{ >v0 --> rx rx 0.  --> v0 rx 0.6 --> v0 } :setV3
+
+\-------------------------------------------------------------------
+\- Run the job
+\-------------------------------------------------------------------
+
+ 1. v1  setV1
+ 2. v2  setV3
+ 3. v3  setV2
+ 4. v4  setV3
+ 5. v5  setV1
+ 6. v6  setV3
+ 7. v7  setV2
+ 8. v8  setV3
+ 9. v9  setV1
+10. v10 setV3
+11. v11 setV2
+12. v12 setV3
+
+"testcolor" @view pltfile
+
+   Thickline
+
+  color_rr v1  --> plot1
+  color_ry v2  --> plot1
+  color_yy v3  --> plot1
+  color_yg v4  --> plot1
+  color_gg v5  --> plot1
+  color_gc v6  --> plot1
+  color_cc v7  --> plot1
+  color_cb v8  --> plot1
+  color_bb v9  --> plot1
+  color_bm v10 --> plot1
+  color_mm v11 --> plot1
+  color_mr v12 --> plot1
+  closeplot
+
+NoteNames
+closepage
+
+"psam amplotfile.testcolor > testcolor.ps" system
+"rm   amplotfile.testcolor"                system
+"ps2pdf          testcolor.ps"             system
+"rm              testcolor.ps"             system

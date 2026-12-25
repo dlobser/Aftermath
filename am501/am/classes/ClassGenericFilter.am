@@ -1,0 +1,178 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassInput"        load
+"ClassEditor"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  filter ( f1 f2 nu1 nu2 size  ---        ) :create
+\ --         (                     --- signal ) :reading
+\ --         (              signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"GenericFilter	( f1 f2 nu1 nu2 size id --- )" --> classes
+{ "GenericFilter"            :classname
+                      :Identify
+                      ^create
+                      :size
+                      :nu2
+                      :nu1
+  0                   :nu1old
+  0                   :nu2old
+  0.                  :delta
+  -1.                 :fsr
+  1 signal            :fx
+  nu2 pow2 signal     :tfr
+  nu2 pow2 signal     :tfz
+  nu2 pow2 signal     :tf
+  nu2 pow2 signal     :tfout
+  nu2 pow2 2 * signal :xb
+  size signal         :fout 
+  0 vector            :Vtransfer
+  { interpxy }        :Interp
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  8 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time (seconds)"        } setXname
+  { "Acceleration (g's)"    } setYname
+  { "Filtered Time History" } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :GenericFilter
+
+GenericFilter begin
+
+{ "<GenericFilter: " Identify + ">" + } :printing
+{ drop "filter" } :classname
+
+{ dup np Vtransfer --> mp --> Vtransfer } :setTransfer
+
+{ {interpxy} >Interp } :setLinLin
+{ {interpXy} >Interp } :setLogLin
+{ {interpxY} >Interp } :setLinLog
+{ {interpXY} >Interp } :setLogLog
+{            >Interp } :setInterp
+
+{ cnvi --> nu1
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp  } :setNu1
+
+{ cnvi --> nu2    
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp  } :setNu2
+
+{ cnvi dup --> nu1 1 + --> nu2
+  nu1 1 + nu2 max --> nu2
+  nu2 pow2 tf     --> mp
+  nu2 pow2 tfout  --> mp
+  nu2 pow2 2 * xb --> mp } :setNu12
+
+{ nu1          } :getNu1
+{ nu2          } :getNu2
+
+{ --> delta 2. nu1 1 - cnvr ** delta *      } :tloss
+{ --> delta 1. delta / nu1 pow2 cnvr / 2. * } :transition
+
+{ 1. swap / 
+  dup fsr    ne
+  nu1 nu1old ne or
+  nu2 nu2old ne or
+  { --> fsr
+    nu1 --> nu1old
+    nu2 --> nu2old
+    f1  f2 
+    nu1 nu2 
+    fsr tf xfer
+  } 
+  {  } ifelse
+  tf -->> tfout polar real
+  0.       tfout --> t1
+  fsr 2. / tfout np 1 - cnvr / tfout --> dt
+} :transfer_function
+
+{ f1   cnvs   "  " + 
+  f2   cnvs + "  " + 
+  nu1  cnvs + "  " + 
+  nu2  cnvs + "  " + 
+  size cnvs +        } :showparams
+
+{ >fx
+  fx buildtf
+  nu1 nu2 
+  xb  tf 
+  fx   fout filter
+} :writing
+
+{ fout } :reading
+
+{ geth drop drop drop swap drop 1. swap / } :getsr
+
+{ getsr dup fsr ne
+  nu1 nu1old ne or
+  nu2 nu2old ne or
+  { --> fsr
+    nu1 --> nu1old
+    nu2 --> nu2old
+    fsr 2. / nu1 1 - pow2 cnvr / .0 nu1 1 - pow2 1 + tfr init= -->> tfz zero
+    Vtransfer tfr Interp 
+    tfr tfz tf complex
+    tf ifft= nu2 tf mpad= fft
+    nu2 nu1 - pow2 cnvr tf *
+  } if
+  drop
+} :buildtf
+
+end
+
+\ \ --------------------------------------------------------------
+\ \ --
+\ \ --  transfer  (        navg size ---        ) :create
+\ \ --            (                  --- signal ) :reading
+\ \ --            ( signal1 signal2  ---        ) :writing
+\ \ --
+\ \ --------------------------------------------------------------
+\ "transfer	( navg size id --- )" --> classes
+\ { "transfer"                                  :classname
+\                                               :Identify
+\                                               ^create
+\                                               :fsize
+\                                               :navg
+\   1      signal                               :x
+\   1      signal                               :y
+\   fsize  signal                               :tfunc
+\     navg fsize Identify ".gxx" + autopsd  obj :gxx
+\     navg fsize Identify ".gxy" + crosspsd obj :gxy 
+\   \ ---------------- Object Plot Parameters --------------------
+\   <logxaxis               setXaxis  4 Scalex,setLog
+\   <linyaxis               setYaxis  8 Scaley,setLin
+\   <loglingrid             setGrid
+\   { "Frequency (hz)"    } setXname
+\   { "Gain"              } setYname
+\   { "Transfer Function" } setTitle
+\   { plotnorm            } setPlot
+\   \ ------------------------------------------------------------
+\ } pltclass class :transfer
+\ 
+\ transfer begin
+\ 
+\ { "<transfer: " Identify + ">" + } :printing
+\ 
+\ { drop "transfer" } :classname
+\ 
+\ { navg  cnvs   "  " + 
+\   fsize cnvs +        } :showparams
+\ 
+\    { tfunc } :reading
+\ 
+\    { >y >x --> navg
+\      x     --> gxx
+\      x y   --> gxy
+\      gxy  gxx  / --> tfunc } :writing
+\ 
+\ end
+

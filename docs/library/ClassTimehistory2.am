@@ -1,0 +1,36 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  timehistory  ( id --- ) :create
+\ --               (    --- ) :reading
+\ --               (    --- ) :writing
+\ --
+\ --------------------------------------------------------------
+"timehistory	( id --- )" --> classes
+{ "timehistory" :classname
+                :Identify
+                ^create
+  0 signal      :data
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Acceleration (g's)" } setYname
+  { "Raw Time History"   } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :timehistory
+
+timehistory begin
+
+   { "<timehistory: " Identify + ">" + } :printing
+
+   { drop "timehistory" } :classname
+   { ""                 } :showparams
+   { data               } :reading
+   { >data              } :writing
+end

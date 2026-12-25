@@ -1,0 +1,151 @@
+"ClassSystem"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  Matrix ( size id ---        ) :create
+\ --
+\ --------------------------------------------------------------
+
+{ ""          :Identify --> Identify
+  0           :size     --> size
+  size matrix :m
+  size Size gt { 
+     size --> Size
+     MatrixRing { Size swap --> mp } forall
+  } if
+  "" :Fname
+  "" :S1
+  "" :S2
+} root class  :Matrix
+
+Matrix begin
+
+   { "<Matrix: " Identify + ">" + } :printing
+
+   1 :Size
+   8 :nm
+
+   [ nm { Size matrix } repeat ] :MatrixRing
+
+   0  :i
+   0  :j
+   0  :I
+   0  :J
+   0  :just
+   "" :Mname
+   0  :sp
+   0. :threshhold
+
+   { over over / * -                               } :modulo
+   { sp 1 + nm modulo --> sp                       } :UpdateRing
+   { m MatrixRing[ sp ] copy= *         UpdateRing } :*
+   { m MatrixRing[ sp ] copy= +         UpdateRing } :+
+   { m MatrixRing[ sp ] copy= inv       UpdateRing } :inv
+   { m MatrixRing[ sp ] copy= transpose UpdateRing } :transpose
+
+   { m show        } :show
+   { m init        } :init
+   { m clear --> m } :writing
+   { m copy        } :copy
+   { m MatrixRing[ sp ] copy= UpdateRing } :reading
+
+   { putstore m getstore index } :index
+
+   { --> J
+     J 0 ne J 6 modulo 0 eq and 
+     { out "" 4 justify 
+       J cnvs 4 justify + 
+     } if
+   } :writeJ
+
+   { --> J --> I
+     I cnvs 4 justify 
+     J cnvs 4 justify +
+   } :writeIJ
+
+   { nfix cnvr abs cnvi dup 8 + --> just -1 * fix } :setFormat
+
+   { dup Size gt{ --> Size
+        MatrixRing { Size swap --> mp } forall
+        Size m --> mp
+     }{
+        m --> mp
+     }ifelse
+   } :set_int_size
+
+   { dup matrix?{ @ nr over nc * }if set_int_size } :setSize
+
+   { 0 1 m nr 1 - } :rows
+   { 0 1 m nc 1 - } :columns
+
+   { m --> nc m --> nr m zero ! } :setDim
+
+   { dup abs threshhold lt { drop 0.0 } if } :CheckThreshhold
+   { drop --> threshhold } :setThreshhold
+
+   { } :output
+   { { out         } >output } :Printing
+   { { --> message } >output } :showing
+   Printing
+
+   { dup 0.0 eq { drop ".0" } { cnvs } ifelse } :Cnvs
+
+   { --> Mname 
+     Mname
+     m nr cnvs 4 justify + 
+     m nc cnvs 4 justify + output
+     setFormat
+     rows
+     { --> i
+       i 0 writeIJ
+       columns
+       { --> j
+         j writeJ
+         i j m index CheckThreshhold
+         Cnvs just justify +
+       } for
+       output
+     } for
+     "" out
+   } :print
+
+   { --> Mname
+     "matrix " Mname + m nr cnvs 5 justify + m nc cnvs 5 justify + out
+     12 sci
+     0 1 m nr 1 - { --> i
+       0 1 m nc 1 - { --> j
+         i j m index cnvs out
+       }for
+     }for
+   } :awrite
+
+   { " 	" /    } :word
+   { word cnvr } :number
+
+   { --> Mname --> Fname
+
+     Fname infile
+     "" --> S1
+     in
+     { Mname S1 ne }
+     { { 1 view word "matrix" ne ioerror not and }
+       { ! in }while
+       word --> S1
+     } while
+     ioerror
+     { "Unable to locate matrix " Mname + view stop }
+     { number nint m --> nr
+       number nint m --> nc
+       drop
+
+       0 1 m nr 1 - { --> i
+         0 1 m nc 1 - { --> j
+           in number i j m --> index !
+         }for
+       }for
+     }ifelse
+     closein
+
+   } :aread
+
+end

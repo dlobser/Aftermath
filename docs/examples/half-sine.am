@@ -1,0 +1,43 @@
+\ title: The shock spectrum of a half-sine
+\ tag: Shock
+\ blurb: The textbook pulse: a 50 g, 5 millisecond half-sine and its absolute acceleration shock response spectrum at Q = 10.
+\
+\ A shock response spectrum asks: if this pulse shook a row of
+\ oscillators, each tuned to a different frequency, how hard would each
+\ one respond?
+
+"ClassPlots" load
+"ClassShock" load
+
+2048 signal :pulse
+.0001 0. 2048 pulse init       \ 10,000 samples a second
+{ dup .005 lt { 628.3185 * sin 50. * }{ ! 0. }ifelse } pulse functionx
+
+\ Q, lowest and highest frequency, number of frequencies, a name
+10. 10. 4000. 120 "halfsine" ashock obj :S
+pulse --> S
+
+1 fix
+"Peak input:     " pulse max cnvs + " g" + view
+"Peak response:  " S max cnvs + " g" + view
+
+150 signal :zoom
+0 150 pulse zoom truncate
+
+plotL12 subplot obj :top
+plotL22 subplot obj :bottom
+{ "Time (seconds)"      } top,setXname
+{ "Acceleration (g's)"  } top,setYname
+{ "A 50 g, 5 ms half-sine" } top,setTitle
+
+4 S,Scalex,setLog              \ log axes, up to four decades
+3 S,Scaley,setLog
+
+"halfsine" StartPlot
+   thickline color_black zoom --> top
+   closeplot
+   S,plt --> bottom
+   thickline color_burgundy S --> bottom
+   closeplot
+FinishPlot
+FinishPlots

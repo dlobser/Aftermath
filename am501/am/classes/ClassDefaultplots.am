@@ -1,0 +1,186 @@
+"ClassScale" load
+
+$.xlabels?     true     def \ Draw x-axis labels
+$.ylabels?     true     def \ Draw y-axis labels
+$.axes?        true     def \ Draw subplot axes
+$.frame?       true     def \ Draw subplot frame
+$.opaque?      false    def
+$.sticks?      false    def \
+$.polygons?    false    def \
+$.shapes?      false    def
+$.clip?        true     def \ clip plot frame
+$.legtitle     ""       def
+$.leghgt       10       def
+$.ihgt          9       def \ character height: axis labels
+$.nhgt         12       def \ character height: axis titles
+$.thgt         12       def \ character height: plot title
+
+1 :.GT
+
+{ Scalex          } :linxaxis
+{ Scaley          } :linyaxis
+{ Scalez          } :linzaxis
+{ Scalex          } :logxaxis
+{ Scaley          } :logyaxis
+{ Scalez          } :logzaxis
+{ .GT .GT  -5  -5 } :linlingrid
+{ .GT .GT  -5  -5 } :linloggrid
+{ .GT .GT  -5  -5 } :loglingrid
+{ .GT .GT  -5  -5 } :logloggrid
+
+{  1 --> .GT } :use_grid_lines
+{ -1 --> .GT } :use_tic_marks
+
+\ { dup mean -1. * swap + } :removemean
+
+{ " " view
+  "Available databases:" view
+  "==========" view
+  "ls *.db" system
+  "==========" view } :databases
+
+{ " " view
+  "Template for database:  " 1 pick + view
+  "==============================" view
+  "cat " swap + ".tmp" + system
+  "==============================" view } :template
+
+0 signal :.X
+0        :.N
+
+{ --> .N >.X
+  .N signal                           ::.X1 
+  .N .X np - 2 / 1 + --> .N .N signal ::.X2 
+
+  0         .X index    .X dt    .X t1 .N 1 - cnvr 
+  .X dt * -   .N    .X1 init + drop
+  .X np 1 - .X index    .X dt    .X xmax .N    .X2 init + drop
+  .X1 .X splice .X2 splice --> .X
+  ;.X1 ;.X2
+} :expand 
+
+{ "" ::identify \ dup string? { --> identify } if
+  $classname defined? {classname 15 tab identify + --> objects}if
+  "Scalex" scale obj            :Scalex
+  "Scaley" scale obj            :Scaley
+  "Scalez" scale obj            :Scalez
+  <linxaxis                     :xaxis  8 Scalex,setLin
+  <linyaxis                     :yaxis  8 Scaley,setLin
+  <linzaxis                     :zaxis  8 Scalez,setLin
+  <linlingrid                   :grid
+  { ""                        } :xname
+  { ""                        } :yname
+  { ""                        } :zname
+  { ""                        } :title
+  { plotnorm                  } :doplot
+  { false 0.0 0.0 0.0 0.0 0.0 } :plotmargins
+  { 1. 1. 1.                  } :plot_color
+  { 0.7 0.7 0.7               } :grid_color
+  { 1. 1. 1.                  } :margin_color
+  false                         :margins?
+  .xlabels?                     :xlabels?
+  .ylabels?                     :ylabels?
+  .axes?                        :axes?
+  .frame?                       :frame? 
+  .opaque?                      :opaque?
+  .clip?                        :clip?
+} root class :pltclass
+pltclass begin
+
+   { drop "pltclass" } :classname
+   { "<pltclass>"    } :printing
+
+   { 
+\    <plot_color    \#
+\    <grid_color    \#
+\    <margin_color  \#
+     <grid
+     <xname
+     <yname
+     <zname
+     <title
+     <xaxis
+     <yaxis
+     <zaxis
+     <doplot
+     <plotmargins
+     xlabels?
+     ylabels?
+     axes?
+     frame?
+     opaque?
+     clip?
+   } :getplot
+
+   { >plotmargins
+     >doplot  
+     >zaxis
+     >yaxis
+     >xaxis
+     >title
+     >zname
+     >yname
+     >xname
+     >grid 
+\    >margin_color  \#
+\    >grid_color    \#
+\    >plot_color    \#
+     --> clip?
+     --> opaque?
+     --> frame?
+     --> axes?
+     --> ylabels?
+     --> xlabels?
+   } :putplot
+
+   { >grid         } :setGrid
+   { >xname        } :setXname
+   { >yname        } :setYname
+   { >zname        } :setZname
+   { >title        } :setTitle
+   { >xaxis        } :setXaxis
+   { >yaxis        } :setYaxis
+   { >zaxis        } :setZaxis
+   { >doplot       } :setPlot
+   { >margin_color } :setMarginColor
+   { >grid_color   } :setGridColor
+   { >plot_color   } :setPlotColor
+
+   { >plotmargins
+      plotmargins !!!!
+      0.0001 gt or --> margins? } :setPlotMargins
+
+   {       --> xlabels?    } :setXlabels?
+   {       --> ylabels?    } :setYlabels?
+   {       --> axes?       } :setAxes?
+   {       --> frame?      } :setFrame?
+   { true  --> opaque?     } :setOpaque
+   { false --> opaque?     } :setTransparent
+   {       --> clip?       } :setClip?
+
+   { false --> xlabels?
+     false --> ylabels?
+     false --> axes?
+     false --> frame? 
+     { ""      } >xname
+     { ""      } >yname
+     { ""      } >title
+     { 0 0 0 0 } >grid     } :setFigure
+
+   { true  --> xlabels?
+     true  --> ylabels?
+     true  --> axes?
+     true  --> frame?      } :setFigureOff
+
+   { $get --> Scalex $setScalex
+     $get --> Scaley $setScaley
+     $get --> Scalez $setScalez
+\    <plot_color     $setPlotColor    \#
+\    <grid_color     $setGridColor    \#
+\    <margin_color   $setMarginColor  \#
+     getplot         $setplot
+     identify        $setIdentify 
+		     $plotName
+   } :plt
+
+end

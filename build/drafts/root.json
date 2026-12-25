@@ -1,0 +1,2603 @@
+{
+  "any:!": {
+    "doc": [
+      "Remove the top item from the stack. Same effect as drop. Note that the lexer",
+      "turns the character ! into the word drop before the dictionary is searched,",
+      "so this entry is not normally reached directly."
+    ],
+    "stack": {
+      "in": "a[1] ... a[n]",
+      "out": "a[1] ... a[n-1]"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a[1],...,a[n]",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a[1],...a[n-1]",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:=": {
+    "doc": [
+      "Place the most recent result on the stack again. Most commands that return a",
+      "value also record it as the last result, and = pushes a copy of whatever was",
+      "recorded last. Some commands record a result without pushing it (the word",
+      "count from parse and inparse, or a read that hits the end of a file); = is",
+      "the way to retrieve that value, as in",
+      "",
+      "    \"a b c\" \" \" parse =     (leaves \"a\" \"b\" \"c\" 3)",
+      "",
+      "Nothing is pushed if no result has been recorded yet."
+    ],
+    "stack": {
+      "in": "",
+      "out": "a"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "The last recorded result"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:]": {
+    "doc": [
+      "Close a list. Every item above the nearest mark left by [ is collected into",
+      "a new list, in the order entered, and the mark and the items are replaced on",
+      "the stack by the list. Prints 'Unmatched \"]\"' and stops if there is no mark",
+      "on the stack."
+    ],
+    "stack": {
+      "in": "m a1 ... an",
+      "out": "L"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a1 ... an",
+        "text": ""
+      },
+      {
+        "type": "mark",
+        "name": "m",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:begin": {
+    "doc": [
+      "Open a class or object for definitions. The item on top of the stack is",
+      "removed and its dictionary becomes the current dictionary, so that the",
+      "definitions which follow are installed in it and its words are found first.",
+      "A context is also pushed on the context stack. Close with end.",
+      "",
+      "    Anova begin  ...definitions...  end"
+    ],
+    "stack": {
+      "in": "a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Class or object to open"
+      }
+    ],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:class": {
+    "doc": [
+      "Create a new class. If the top item is a class it is removed and used as the",
+      "parent of the new class; with root, or with no class given, the new class is",
+      "a base class. If the next item is a function it is removed and installed in",
+      "the new class as its private create function, which obj runs each time an",
+      "object of the class is made. The new class is left on the stack, normally to",
+      "be named at once:",
+      "",
+      "    { ... } root class :Anova"
+    ],
+    "stack": {
+      "in": "func c",
+      "out": "d"
+    },
+    "inputs": [
+      {
+        "type": "class",
+        "name": "c",
+        "text": "Parent class (optional)"
+      },
+      {
+        "type": "xlist",
+        "name": "func",
+        "text": "The \"create\" function (optional)"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "class",
+        "name": "d",
+        "text": "The new class"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:class?": {
+    "doc": [
+      "Test whether the top item on the stack is a class. The item is removed and a",
+      "boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:classname": {
+    "doc": [
+      "Return the name of the type of the top item on the stack as a string, for",
+      "example \"int\", \"real\", \"string\", \"boolean\", \"name\", \"list\", \"xlist\" (a",
+      "function), \"signal\", \"vector\", \"matrix\", \"omatrix\", \"fileio\", \"class\" or",
+      "\"obj\". The item is removed. Returns \"any\" if the stack is empty. Classes in",
+      "the library normally define their own classname so that their objects answer",
+      "with the name of the class."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "s"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "Type name"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:clock": {
+    "doc": [
+      "Return the processor time used by Aftermath since it was started, in seconds",
+      "(the C clock() value divided by CLOCKS_PER_SEC)."
+    ],
+    "stack": {
+      "in": "",
+      "out": "time"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "time",
+        "text": "Seconds of processor time"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:closein": {
+    "doc": [
+      "Close the input text file opened with infile, and mark input as closed so",
+      "that inclosed? returns true. Harmless if no file is open."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:closeout": {
+    "doc": [
+      "Close the output text file opened with outfile. Harmless if no file is open."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:clr": {
+    "doc": [
+      "Clear the stack. Every item is removed, regardless of any fence set by a",
+      "function that is executing (compare ; which clears only back to the fence)."
+    ],
+    "stack": {
+      "in": "a1 ... an",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a1...an",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:cmp": {
+    "doc": [
+      "Compare the top two items on the stack and return -1, 0 or 1. Both items are",
+      "removed. Items of the same type are compared by the rule of that type:",
+      "numerically for ints and reals (two reals within epsilon of each other are",
+      "equal), alphabetically for strings and names. No conversion is done, so an",
+      "int and a real are different types. Items of different types return -1, or 1",
+      "when a1 is a boolean and a2 is not."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "c"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "c",
+        "text": "-1 if a1<a2, 0 if a1=a2, 1 if a1>a2"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:cnvn": {
+    "doc": [
+      "Convert the top item on the stack to a name. A string becomes the name with",
+      "that spelling, which is added to the name table if it is new. Any other item",
+      "is first converted to its displayed text, as with cnvs, and that text",
+      "becomes the name. Example:",
+      "",
+      "    \"fft\" cnvn explain"
+    ],
+    "stack": {
+      "in": "a",
+      "out": "n"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:cnvoary": {
+    "doc": [
+      "Convert a function (an executable list written with { }) into an ordinary",
+      "list. The contents are not copied; the same list is returned marked as a",
+      "list instead of a function. An item of any other type is left on the stack",
+      "unchanged."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "L"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "list",
+        "name": "L",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:cnvr": {
+    "doc": [
+      "Convert the top item on the stack to a real number. An int is converted",
+      "directly, a real is unchanged, and a string is read as a number. For any",
+      "other type \"Unable to convert to a real number.\" is printed and execution",
+      "stops."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "r"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "r",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:cnvs": {
+    "doc": [
+      "Convert the top item on the stack to a string, using the same text that is",
+      "shown when the item is displayed. Reals follow the current fix or sci",
+      "setting. A string is left unchanged."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "s"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:counts": {
+    "doc": [
+      "Select raw counts as the units for data read from file. Later reads ignore",
+      "the calibration in the file header and return the stored values unscaled",
+      "(offset 0, slope 1). The setting stays in force until eu, eun or volts is",
+      "used."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:date": {
+    "doc": [
+      "Return today's date as a string in the form \"December 24, 2026\" (month name,",
+      "day and year), taken from the system clock."
+    ],
+    "stack": {
+      "in": "",
+      "out": "ts"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "ts",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:debug": {
+    "doc": [
+      "Print the top item on the stack in its string form, without removing it.",
+      "Prints \"<empty stack>\" if the stack is empty. The text goes straight to",
+      "standard output and is not paged."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "a"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Left on the stack"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:def": {
+    "doc": [
+      "Define a word. The name n is installed in the current dictionary with the",
+      "value a, and both are removed from the stack. The usual short form is a :n,",
+      "which does the same thing with the operands the other way round.",
+      "",
+      "    $gain 2.5 def          (same as  2.5 :gain)",
+      "",
+      "If n is already defined in that dictionary, '\"n\" has already been defined!'",
+      "is printed and execution stops, unless the name begins with a colon, which",
+      "forces redefinition. The new word takes the current Private or Public",
+      "setting and is remembered for lastdefinition."
+    ],
+    "stack": {
+      "in": "n a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Value to give the word"
+      },
+      {
+        "type": "name",
+        "name": "n",
+        "text": "Name of the word"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:Def": {
+    "doc": [
+      "Define or redefine a word. Works as def does, with the name n beneath the",
+      "value a, except that an existing definition of n in the current dictionary",
+      "is replaced instead of causing an error. The word is not recorded for",
+      "lastdefinition."
+    ],
+    "stack": {
+      "in": "n a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Value to give the word"
+      },
+      {
+        "type": "name",
+        "name": "n",
+        "text": "Name of the word"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:default": {
+    "doc": [
+      "Place the name default on the stack. It is used as a key in the list given",
+      "to switch (or to a list indexed by a string): an entry whose key is default",
+      "matches any value."
+    ],
+    "stack": {
+      "in": "",
+      "out": "default"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "name",
+        "name": "default",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:defo": {
+    "doc": [
+      "Define a word inside an object instead of in the current dictionary. Works",
+      "as def does, with the name n beneath the value a, but the definition is",
+      "installed in the dictionary through which defo itself was found, that is the",
+      "object the command was addressed to. Nothing is done when that dictionary is",
+      "the base (root or user) dictionary."
+    ],
+    "stack": {
+      "in": "n a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Value to give the word"
+      },
+      {
+        "type": "name",
+        "name": "n",
+        "text": "Name of the word"
+      }
+    ],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:dpi": {
+    "doc": [
+      "Plot resolution in dots per inch (default 600.). Entered alone it returns",
+      "the current value; after a store, as in 300. => dpi, it sets the value,",
+      "which must be a real. The value scales plot coordinates and sets how finely",
+      "signals and vectors are reduced when plotted."
+    ],
+    "stack": {
+      "in": "d",
+      "out": "d"
+    },
+    "inputs": [
+      {
+        "type": "real",
+        "name": "d",
+        "text": "New value; only when storing with =>"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "d",
+        "text": "Current value; only when not storing"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:editsoff": {
+    "doc": [
+      "Turn off the application of edits when data files are read. While off,",
+      "mustread ignores the edits (.e) file and returns the data as recorded.",
+      "Aftermath also remembers that edits have been off at some time during the",
+      "session. See editson."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:editson": {
+    "doc": [
+      "Turn on the application of edits when data files are read. This is the",
+      "default. mustread then replaces the samples listed in the edits (.e) file",
+      "that goes with a data file and records them in the rejects vector. See",
+      "editsoff."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:end": {
+    "doc": [
+      "Close the definitions opened by begin. Visibility is set back to Public, the",
+      "current dictionary returns to the base dictionary (root or user), and the",
+      "context pushed by begin is removed from the context stack."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:eq": {
+    "doc": [
+      "Test whether two items are equal. Both are removed and a boolean is",
+      "returned. Reals are equal when they differ by less than epsilon; strings and",
+      "names are equal when their text matches. Items of different types are never",
+      "equal, so an int does not equal a real of the same value."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:eu": {
+    "doc": [
+      "Select engineering units for data read from file. This is the default. Later",
+      "reads apply the calibration polynomial P0, P1, ... from the file header,",
+      "scaled by I1 and offset by I0 where the header supplies them. The setting",
+      "stays in force until eun, volts or counts is used."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:eun": {
+    "doc": [
+      "Select engineering units without the I0 and I1 adjustment for data read from",
+      "file. Later reads apply the calibration polynomial P0, P1, ... from the file",
+      "header exactly as given. The setting stays in force until eu, volts or",
+      "counts is used."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:exec": {
+    "doc": [
+      "Execute the item on top of the stack. A function is removed and run; if the",
+      "item beneath it is an object or class, that item is removed too and the",
+      "function runs in its context. A name is removed and the word of that name is",
+      "executed as if it had been typed. Any other type of item gives a stack",
+      "error.",
+      "",
+      "    2. { sqrt } exec       $pi exec"
+    ],
+    "stack": {
+      "in": "a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "xlist",
+        "name": "func",
+        "text": "Form a: a function to run"
+      },
+      {
+        "type": "name",
+        "name": "n",
+        "text": "Form b: the name of a word to execute"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:exit": {
+    "doc": [
+      "Stop reading the current Aftermath input file. The file is closed and input",
+      "resumes in the file that loaded it, or at the keyboard if there is none."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:false": {
+    "doc": [
+      "Place the boolean value false on the stack."
+    ],
+    "stack": {
+      "in": "",
+      "out": "false"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "false",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:fence": {
+    "doc": [
+      "Return the fence counter, a running count kept by the interpreter of its",
+      "stack fence operations. It is incremented each time an item is popped, each",
+      "time ; is used and each time a function is entered or left. Of diagnostic",
+      "interest only."
+    ],
+    "stack": {
+      "in": "",
+      "out": "fencecount"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "fencecount",
+        "text": ""
+      }
+    ],
+    "confidence": "medium"
+  },
+  "any:function?": {
+    "doc": [
+      "Test whether the top item on the stack is a function, that is an executable",
+      "list written with { }. The item is removed and a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:ge": {
+    "doc": [
+      "Test whether a1 is greater than or equal to a2. Both items are removed and a",
+      "boolean is returned. Items are compared as in cmp. If the two are of",
+      "different types the result is false, unless a1 is a boolean and a2 is not."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:getstore": {
+    "doc": [
+      "Restore the store flag saved by putstore. The pair protects a pending store",
+      "(=>) while other words are executed. The lexer wraps an index expression",
+      "name( ... ) in this pair, so that the store applies to the indexed element",
+      "and not to the words inside the parentheses."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:gt": {
+    "doc": [
+      "Test whether a1 is greater than a2. Both items are removed and a boolean is",
+      "returned. Items are compared as in cmp. If the two are of different types",
+      "the result is false, unless a1 is a boolean and a2 is not."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:here": {
+    "doc": [
+      "Return a memory address as an int. Eight bytes are allocated, their address",
+      "is returned, and the block is freed again. Of diagnostic interest only (a",
+      "rough indication of where newly allocated memory currently lands)."
+    ],
+    "stack": {
+      "in": "",
+      "out": "n"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Address of a freshly allocated block"
+      }
+    ],
+    "confidence": "medium"
+  },
+  "any:in": {
+    "doc": [
+      "Read the next line from the input text file opened with infile, or from the",
+      "keyboard if no file is open, and return it as a string. For a line read from",
+      "a file the end of line and any trailing control characters are removed. At",
+      "the end of the file nothing is returned and the input error flag is set;",
+      "test it with ioerror. A successful read clears the flag."
+    ],
+    "stack": {
+      "in": "",
+      "out": "s"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "The line read"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:inparse": {
+    "doc": [
+      "Read the next line from the input text file, or from the keyboard if no file",
+      "is open, and split it into words as parse does. Any character in the",
+      "delimiter string separates words and a run of delimiters counts as one. The",
+      "words are left on the stack as strings, in order, and their number is",
+      "recorded as the result (use = to place it on the stack). At the end of the",
+      "file no words are returned and the input error flag tested by ioerror is",
+      "set."
+    ],
+    "stack": {
+      "in": "delimiter",
+      "out": "s1 ... sn"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "delimiter",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "One string for each word, first word deepest"
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Word count; recorded as the last result but not pushed (use =)"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:inparse1": {
+    "doc": [
+      "Read the next line from the input text file, or from the keyboard if no file",
+      "is open, and split it into fields, treating each single delimiter character",
+      "as a field boundary so that empty fields are kept. A line that begins or",
+      "ends with a delimiter gives an empty first or last field. Each field is",
+      "stripped of leading and trailing white space. The fields are left on the",
+      "stack as strings, in order, and their number is recorded as the result (use",
+      "= to place it on the stack). At the end of the file the input error flag",
+      "tested by ioerror is set."
+    ],
+    "stack": {
+      "in": "delimiter",
+      "out": "s1 ... sn"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "delimiter",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "One string for each field, first field deepest"
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Field count; recorded as the last result but not pushed (use =)"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:inparsecsv": {
+    "doc": [
+      "Read the next line of a comma separated (CSV) file from the input text file,",
+      "or from the keyboard if no file is open, and split it into fields at the",
+      "commas. Text inside double quotes may contain commas; the quotes themselves",
+      "are removed. Empty fields are kept. Lines must end with a carriage return",
+      "(CR or CR LF). The fields are left on the stack as strings, in order, and",
+      "their number is recorded as the result (use = to place it on the stack); the",
+      "number is -1 when the end of the file was reached while reading the line.",
+      "Nothing is taken from the stack."
+    ],
+    "stack": {
+      "in": "",
+      "out": "s1 ... sn"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "One string for each field, first field deepest"
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Field count, or -1 at end of file; recorded as the last result but not pushed (use =)"
+      }
+    ],
+    "confidence": "medium"
+  },
+  "any:installededits": {
+    "doc": [
+      "Look for edits (.e) files alongside the data files they belong to, using the",
+      "full path of the data file. This is the default. See localedits."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:int?": {
+    "doc": [
+      "Test whether the top item on the stack is an int. The item is removed and a",
+      "boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:invisible": {
+    "doc": [
+      "Make the definitions that follow private. Private words work normally but",
+      "are left out of the lists produced by words. Same as Private. Undone by",
+      "visible or Public, and by end."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:ioerror": {
+    "doc": [
+      "Return the input error flag and clear it. The flag is true when the most",
+      "recent read (in, inparse or a read from a file) failed or reached the end of",
+      "the file. If the flag was set, the input text file is also marked as closed",
+      "for inclosed?.",
+      "",
+      "    in { ioerror not } { view in } while"
+    ],
+    "stack": {
+      "in": "",
+      "out": "ioerror"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "ioerror",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:lastc": {
+    "doc": [
+      "Return the character code of the last character read by readwrd on a file,",
+      "that is the delimiter that ended the most recent word (0 at the end of the",
+      "file). The value is 0 until readwrd has been used."
+    ],
+    "stack": {
+      "in": "",
+      "out": "lastc"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "lastc",
+        "text": "Ascii code"
+      }
+    ],
+    "confidence": "medium"
+  },
+  "any:lastdefinition": {
+    "doc": [
+      "Return the name of the word most recently defined with def or :name, as a",
+      "string. Returns \"nothing defined\" before the first definition."
+    ],
+    "stack": {
+      "in": "",
+      "out": "s"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "Name of the last word defined"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:le": {
+    "doc": [
+      "Test whether a1 is less than or equal to a2. Both items are removed and a",
+      "boolean is returned. Items are compared as in cmp. If the two are of",
+      "different types the result is false, unless a2 is a boolean and a1 is not."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:list?": {
+    "doc": [
+      "Test whether the top item on the stack is a list (as built with [ ]). The",
+      "item is removed and a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:localedits": {
+    "doc": [
+      "Look for edits (.e) files in the current working directory. The directory",
+      "part of the data file name is dropped when the name of the edits file is",
+      "formed. See installededits and copyedits."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:lt": {
+    "doc": [
+      "Test whether a1 is less than a2. Both items are removed and a boolean is",
+      "returned. Items are compared as in cmp. If the two are of different types",
+      "the result is false, unless a2 is a boolean and a1 is not."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:matrix?": {
+    "doc": [
+      "Test whether the top item on the stack is a matrix. The item is removed and",
+      "a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:name?": {
+    "doc": [
+      "Test whether the top item on the stack is a name. The item is removed and a",
+      "boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:ndisplay": {
+    "doc": [
+      "Number of lines displayed before output pauses with \"Type <CR> for next",
+      "block\" (default 30). Entered alone it returns the current value; after a",
+      "store, as in 22 => ndisplay, it sets the value, which must be an int."
+    ],
+    "stack": {
+      "in": "n",
+      "out": "n"
+    },
+    "inputs": [
+      {
+        "type": "int",
+        "name": "n",
+        "text": "New value; only when storing with =>"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Current value; only when not storing"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:ne": {
+    "doc": [
+      "Test whether two items are not equal. Both are removed and a boolean is",
+      "returned; the result is the opposite of eq. Items of different types are",
+      "always unequal."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:newread": {
+    "doc": [
+      "Set the count returned by zeroread? back to zero. See zeroread?."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:nfix": {
+    "doc": [
+      "Return the current number of digits used when real numbers are displayed, as",
+      "set by fix or sci. A negative value means scientific notation. The default",
+      "is 4."
+    ],
+    "stack": {
+      "in": "",
+      "out": "n"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "n",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:obj": {
+    "doc": [
+      "Create an object of a class. The class on top of the stack is removed and a",
+      "new object is made with that class as its parent. The create function of the",
+      "class is then executed with the new object as the current dictionary, so",
+      "that the words it defines become the object's own; any arguments create",
+      "needs are taken from the stack beneath the class. The object is left on the",
+      "stack, normally to be named at once, as in root obj :OB. The Private or",
+      "Public setting is restored afterwards."
+    ],
+    "stack": {
+      "in": "class",
+      "out": "object"
+    },
+    "inputs": [
+      {
+        "type": "class",
+        "name": "class",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "obj",
+        "name": "object",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:object?": {
+    "doc": [
+      "Return false. This is the root version of the test, reached for any item",
+      "that is not an object: the item is removed and false is returned. Objects",
+      "and classes answer through their own version of object?, which returns true."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:omatrix?": {
+    "doc": [
+      "Test whether the top item on the stack is an omatrix. The item is removed",
+      "and a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:ordered?": {
+    "doc": [
+      "Test whether three items are in order, that is a1 <= a2 <= a3. All three are",
+      "removed and a boolean is returned. Each pair is compared as in cmp. Note",
+      "that a pair of items of different types also passes the test in this",
+      "version."
+    ],
+    "stack": {
+      "in": "a1 a2 a3",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a3",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:over": {
+    "doc": [
+      "Copy the second item on the stack to the top, so that a1 a2 becomes a1 a2",
+      "a1. A stack error results if fewer than two items are present."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "a1 a2 a1"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:parse": {
+    "doc": [
+      "Split a string into words. Any character in the delimiter string separates",
+      "words, a run of delimiters counts as one, and non-printing characters are",
+      "dropped. The words are left on the stack as strings, in order. The number of",
+      "words is recorded as the result and can be placed on the stack with =.",
+      "",
+      "    \"12:30:05\" \":\" parse     (leaves \"12\" \"30\" \"05\")"
+    ],
+    "stack": {
+      "in": "text delimiter",
+      "out": "s1 ... sn"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "delimiter",
+        "text": ""
+      },
+      {
+        "type": "string",
+        "name": "text",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "One string for each word, first word deepest"
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Word count; recorded as the last result but not pushed (use =)"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:parse1": {
+    "doc": [
+      "Split a string into fields, treating each single delimiter character as a",
+      "field boundary, so that empty fields between delimiters are kept: \"a,,b\"",
+      "with \",\" gives \"a\", \"\" and \"b\". Each field is stripped of leading and",
+      "trailing white space. A single delimiter at the very start or end of the",
+      "string does not produce an empty field. The fields are left on the stack as",
+      "strings, in order, and their number is recorded as the result (use = to",
+      "place it on the stack)."
+    ],
+    "stack": {
+      "in": "text delimiter",
+      "out": "s1 ... sn"
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "delimiter",
+        "text": ""
+      },
+      {
+        "type": "string",
+        "name": "text",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "One string for each field, first field deepest"
+      },
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Field count; recorded as the last result but not pushed (use =)"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:Private": {
+    "doc": [
+      "Make the definitions that follow private. Private words work normally but",
+      "are left out of the lists produced by words. Same as invisible. Undone by",
+      "Public or visible, and by end."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:Public": {
+    "doc": [
+      "Make the definitions that follow public, so that they appear in the lists",
+      "produced by words. This is the default. Same as visible."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:putstore": {
+    "doc": [
+      "Save the state of the store flag (set by => and its relatives) and clear it,",
+      "so that the words which follow are read instead of written. getstore puts",
+      "the saved state back. Only one level is saved.",
+      "",
+      "    { putstore m getstore index } :index"
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:randomuold": {
+    "doc": [
+      "Produce a random number uniformly distributed on the interval [0,1], taken",
+      "directly from the original generator (ran1). randomu is built on the same",
+      "generator with an extra shuffling step. The sequence follows the variable",
+      "\"randomseed\"."
+    ],
+    "stack": {
+      "in": "",
+      "out": "r"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "real",
+        "name": "r",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:readcheckoff": {
+    "doc": [
+      "Turn off the check made after a signal is read from a data file. A read that",
+      "fails or returns an empty signal then returns quietly instead of printing",
+      "\"Unsuccessful read\" and stopping, and the program can test the length of the",
+      "signal itself. See readcheckon."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:readcheckon": {
+    "doc": [
+      "Turn on the check made after a signal is read from a data file. This is the",
+      "default. A read that fails or returns an empty signal prints an",
+      "\"Unsuccessful read\" message and stops. See readcheckoff."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:readingoff": {
+    "doc": [
+      "Set the interpreter's reading flag for the next word. If that word is an",
+      "object and a store (=>) is pending, the object is read instead of being",
+      "written to and the store is left pending for the word after it. The",
+      "interpreter compiles this word into a function itself when the flag is set;",
+      "it is not normally typed."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:real?": {
+    "doc": [
+      "Test whether the top item on the stack is a real. The item is removed and a",
+      "boolean is returned. An int is not a real; no conversion is attempted."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:return": {
+    "doc": [
+      "Leave the function that is being executed. return is meant for use inside",
+      "the function given to if or ifelse within a function definition: it ends",
+      "that inner function and the function containing it, and execution continues",
+      "in the caller.",
+      "",
+      "    { stats? { s_stats true return } if  ...  } :stats",
+      "",
+      "It always unwinds exactly two levels of function execution, so used directly",
+      "in the body of a function it also ends the function that called it."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:root": {
+    "doc": [
+      "Place the root class on the stack. The root class is the dictionary holding",
+      "the built-in commands that apply to every type. It is given as the parent",
+      "when a base class is built, as in { ... } root class :name, and can also be",
+      "handed to obj or words."
+    ],
+    "stack": {
+      "in": "",
+      "out": "d"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "class",
+        "name": "d",
+        "text": "The root class"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:rot": {
+    "doc": [
+      "Rotate the top three items on the stack, bringing the third item to the top,",
+      "so that a1 a2 a3 becomes a2 a3 a1. A stack error results if fewer than three",
+      "items are present."
+    ],
+    "stack": {
+      "in": "a1 a2 a3",
+      "out": "a2 a3 a1"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a3",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a3",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:rwriting?": {
+    "doc": [
+      "Test whether an object is being written to by a store that also returns the",
+      "result (=>> or -->>). True only while the function set off by such a store",
+      "to an object is executing; false at all other times, including during an",
+      "ordinary store. See writing?."
+    ],
+    "stack": {
+      "in": "",
+      "out": "b"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:setroot": {
+    "doc": [
+      "Make root the base dictionary. Top level definitions are stored in the root",
+      "dictionary, which also becomes the bottom entry of the context stack. This",
+      "is the state in which Aftermath starts. See setuser."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:setuser": {
+    "doc": [
+      "Make the user dictionary the base dictionary. Top level definitions that",
+      "follow are stored in the user dictionary, a child of root, instead of in",
+      "root itself, and the user dictionary becomes the bottom entry of the context",
+      "stack. Undo with setroot."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:showctx": {
+    "doc": [
+      "Display the context stack, from the most recent entry down to the base. Each",
+      "line gives the level and the address of the dictionary (object or class) at",
+      "that level."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:signal?": {
+    "doc": [
+      "Test whether the top item on the stack is a signal. The item is removed and",
+      "a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:stacksize": {
+    "doc": [
+      "Return the number of items on the stack, not counting the result itself. In",
+      "this version three debugging lines, \"getstksize-1\" to \"getstksize-3\", are",
+      "also printed each time the command is used."
+    ],
+    "stack": {
+      "in": "",
+      "out": "n"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "n",
+        "text": "Number of items on the stack"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:string?": {
+    "doc": [
+      "Test whether the top item on the stack is a string. The item is removed and",
+      "a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:swab?": {
+    "doc": [
+      "Byte swapping flag for binary files (default false). Entered alone it",
+      "returns the current boolean value; after a store, as in true => swab?, it",
+      "sets it. The commands that read and write binary data consult this flag to",
+      "decide whether to reverse the byte order of each value."
+    ],
+    "stack": {
+      "in": "ifswab",
+      "out": "ifswab"
+    },
+    "inputs": [
+      {
+        "type": "boolean",
+        "name": "ifswab",
+        "text": "New value; only when storing with =>"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "ifswab",
+        "text": "Current value; only when not storing"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:swap": {
+    "doc": [
+      "Exchange the top two items on the stack, so that a1 a2 becomes a2 a1. A",
+      "stack error results if fewer than two items are present."
+    ],
+    "stack": {
+      "in": "a1 a2",
+      "out": "a2 a1"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a2",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a1",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:thisclass": {
+    "doc": [
+      "Place the class of the current context on the stack, that is the parent of",
+      "the object or class at the top of the context stack. Inside a function that",
+      "belongs to an object this is the class of that object."
+    ],
+    "stack": {
+      "in": "",
+      "out": "c"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "class",
+        "name": "c",
+        "text": ""
+      }
+    ],
+    "confidence": "medium"
+  },
+  "any:time": {
+    "doc": [
+      "Return the current date and time as a 24 character string in the standard C",
+      "format, for example \"Thu Dec 24 23:43:01 2026\"."
+    ],
+    "stack": {
+      "in": "",
+      "out": "t"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "t",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:true": {
+    "doc": [
+      "Place the boolean value true on the stack."
+    ],
+    "stack": {
+      "in": "",
+      "out": "true"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "true",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:user": {
+    "doc": [
+      "Place the user class on the stack. The user class is a dictionary whose",
+      "parent is root; after setuser, definitions made at the top level are stored",
+      "in it instead of in root."
+    ],
+    "stack": {
+      "in": "",
+      "out": "d"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "class",
+        "name": "d",
+        "text": "The user class"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:vector?": {
+    "doc": [
+      "Test whether the top item on the stack is a vector. The item is removed and",
+      "a boolean is returned."
+    ],
+    "stack": {
+      "in": "a",
+      "out": "b"
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:version": {
+    "doc": [
+      "Return the Aftermath version number as a string, for example \"5.03\". An x is",
+      "added to the end when any part of the internal version number is negative."
+    ],
+    "stack": {
+      "in": "",
+      "out": "ver"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "ver",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:visible": {
+    "doc": [
+      "Make the definitions that follow public, so that they appear in the lists",
+      "produced by words. This is the default. Same as Public."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:volts": {
+    "doc": [
+      "Select volts as the units for data read from file. Later reads apply the",
+      "voltage calibration V0, V1, ... from the file header in place of the",
+      "engineering unit calibration (offset 0 and slope 1 if the header has none).",
+      "The setting stays in force until eu, eun or counts is used."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "any:vtime": {
+    "doc": [
+      "Return the current date and time as a string in the form \"December 24, 2026",
+      "11:43 pm\": month name, day and year, two spaces, then the time on a 12 hour",
+      "clock."
+    ],
+    "stack": {
+      "in": "",
+      "out": "t"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "t",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:words2": {
+    "doc": [
+      "List the public words defined directly in the dictionary of the top item on",
+      "the stack, that is for its own type or class only, without parent classes.",
+      "The item is removed. The names are run together on lines, two spaces apart,",
+      "in the internal order of the dictionary rather than alphabetically. See",
+      "words for the full sorted listing."
+    ],
+    "stack": {
+      "in": "a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:wordsx": {
+    "doc": [
+      "List the public words defined directly in the dictionary of the top item on",
+      "the stack, sorted alphabetically and arranged in columns. Unlike words, the",
+      "words of parent classes are not included. The item is removed."
+    ],
+    "stack": {
+      "in": "a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:writing?": {
+    "doc": [
+      "Test whether an object is being written to. True only while the writing",
+      "function (or other member word) set off by a store to an object, as in 5 =>",
+      "myobj, is executing; false at all other times. Lets a function find out",
+      "whether it was reached by a store. See rwriting?."
+    ],
+    "stack": {
+      "in": "",
+      "out": "b"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "boolean",
+        "name": "b",
+        "text": ""
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:zeroread?": {
+    "doc": [
+      "Return the count left by the most recent abread. When the file header gives",
+      "no point count, abread reads as much as the signal can hold and records here",
+      "the number of points the signal held beforehand; otherwise the value is 0.",
+      "newread sets it back to zero."
+    ],
+    "stack": {
+      "in": "",
+      "out": "zeroread"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "int",
+        "name": "zeroread",
+        "text": ""
+      }
+    ],
+    "confidence": "medium"
+  },
+  "name:docolon": {
+    "doc": [
+      "Define a word. This is the command behind the :name syntax: typing a :n",
+      "places the name n on the stack and executes docolon, which swaps the two",
+      "items and calls def. Writing ::n forces redefinition of a word that already",
+      "exists."
+    ],
+    "stack": {
+      "in": "a n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:bye": {
+    "doc": [
+      "Leave Aftermath. The program exits immediately with status 0. Same as quit."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:quit": {
+    "doc": [
+      "Leave Aftermath. The program exits immediately with status 0. Same as bye."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:sprompt": {
+    "doc": [
+      "Pause and wait for a line to be typed at the keyboard, ending with <return>,",
+      "and return the line on the stack as a string. Any pending paged output is",
+      "flushed first. Unlike prompt, the line is not interpreted."
+    ],
+    "stack": {
+      "in": "",
+      "out": "s"
+    },
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "string",
+        "name": "s",
+        "text": "The line entered"
+      }
+    ],
+    "confidence": "high"
+  },
+  "any:stop": {
+    "doc": [
+      "Stop execution and return to the keyboard prompt. This is the command behind",
+      "every error stop. If an input file is being interpreted, \"Aftermath error:",
+      "line n of file f\" is printed. All input files, the text input and output",
+      "files and any open plot, data or edits file are closed, pending stores and",
+      "the context stack are reset, and the interpreter returns to immediate mode",
+      "at the root dictionary. The stack is left as it is. When Aftermath is",
+      "running in the background it exits with status 1."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:dctree": {
+    "doc": [
+      "Display the dictionary of the top item on the stack as a tree, for",
+      "inspecting the internal red-black tree that holds its words. Each line shows",
+      "the path to an entry as a string of L and R, followed by the word; an",
+      "asterisk marks a red node. The item is removed."
+    ],
+    "stack": {
+      "in": "a",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "any:wordtree": {
+    "doc": [
+      "Display the entire table of names known to Aftermath as a tree. Each line",
+      "shows the path to a name as a string of L and R, followed by the name; an",
+      "asterisk marks a red node of the red-black tree. The listing is paged, and",
+      "execution stops if the paging prompt is answered with anything other than",
+      "<return>."
+    ],
+    "stack": {
+      "in": "",
+      "out": ""
+    },
+    "inputs": [],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "string:copyedits": {
+    "doc": [
+      "Copy the edits file for a data file into the current working directory and",
+      "switch to local edits. The system command \"rcp fnamein.e .\" is run, and",
+      "edits files are from then on looked for in the current directory, as after",
+      "localedits."
+    ],
+    "stack": {
+      "in": "fnamein",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "string",
+        "name": "fnamein",
+        "text": "Data file name, without the .e extension"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "name:doarrowleft": {
+    "doc": [
+      "Fetch the contents of a word without executing it. This is the command",
+      "behind the <name syntax, also written name, with a trailing comma. The word",
+      "n is looked up in the usual way and what it holds is placed on the stack as",
+      "it is: a function is returned as a function instead of being run, and an",
+      "object is returned without its reading function being called. Nothing is",
+      "returned if n is not found.",
+      "",
+      "    <parse1 :Parse          4 Scalex,setLog"
+    ],
+    "stack": {
+      "in": "n",
+      "out": "a"
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Current contents of \"n\""
+      }
+    ],
+    "confidence": "high"
+  },
+  "name:Doarrowright": {
+    "doc": [
+      "Make a word refer to the item on the stack without checking its type. Like",
+      "doarrowright (the >name syntax), except that the word n is pointed at the",
+      "item a whatever its type; the word keeps the type it had before. a is",
+      "removed. There is no special syntax for this form; it is called by name, as",
+      "in a $n Doarrowright."
+    ],
+    "stack": {
+      "in": "a n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "name:doarrowright": {
+    "doc": [
+      "Make a word refer to the item on the stack. This is the command behind the",
+      ">name syntax. The word n is looked up in the usual way and, if the item a is",
+      "of the same type as the present contents of the word, the word is pointed at",
+      "a and a is removed; no copy is made. If the types differ nothing happens and",
+      "a stays on the stack. It is typically used at the start of a function to",
+      "bind an argument held by reference (signal, vector, matrix, list, function",
+      "or object) to a local name:",
+      "",
+      "    { >v frequencies v copyx } :setFreq"
+    ],
+    "stack": {
+      "in": "a n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "name:doarrowup": {
+    "doc": [
+      "Execute a word as defined in a parent class. This is the command behind the",
+      "^name syntax. After the usual check of the type of the top item, the word n",
+      "is searched for starting from the parent of each dictionary on the context",
+      "stack instead of from the dictionary itself, and the first definition found",
+      "is executed. It is typically used inside the create function of a class,",
+      "where ^create runs the create function of the parent class."
+    ],
+    "stack": {
+      "in": "n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "medium"
+  },
+  "name:dohash": {
+    "doc": [
+      "Define a private word. Works as docolon does, with the value a beneath the",
+      "name n, but the definition is made with visibility switched to Private for",
+      "that one word, so that it is left out of the lists produced by words. The",
+      "Private or Public setting in force is then restored. It is called by name,",
+      "as in a $n dohash; in this version of the lexer the # character itself",
+      "begins a comment."
+    ],
+    "stack": {
+      "in": "a n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": ""
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  },
+  "name:explain": {
+    "doc": [
+      "Display the documentation for a word. This is the command behind the ?name",
+      "syntax. The name n is removed; the item beneath it is also removed and its",
+      "type selects the entry, so that the text shown is that for \"<type> n\". With",
+      "nothing beneath the name, entries for every type are shown. If no entry is",
+      "found, 'Documentation not available for \"<type> n\"' is displayed."
+    ],
+    "stack": {
+      "in": "a n",
+      "out": ""
+    },
+    "inputs": [
+      {
+        "type": "name",
+        "name": "n",
+        "text": ""
+      },
+      {
+        "type": "any",
+        "name": "a",
+        "text": "Selects the type"
+      }
+    ],
+    "outputs": [],
+    "confidence": "high"
+  }
+}

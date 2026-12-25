@@ -1,0 +1,162 @@
+"ClassDistributions" load
+"ClassSystem"        load
+"ClassDefaultplots"  load
+
+\ --------------------------------------------------------------
+\ --
+\ --  pdf ( size id ---        ) :create
+\ --      (         --- signal ) :reading
+\ --      (  signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+{ "pdffft" :classname
+  ^create
+
+  "" :Identify --> Identify
+
+  0  :nu
+  0. :width
+  0. :Dx
+  0. :rmin
+  0. :rmax
+  0. :sigma
+  1. :sfactor
+
+  true :calcwidth?
+
+  nu 30 gt{ "nu must be between 2 and 30 when creating a pdffft object" view
+            stop }if
+
+  nu pow2 :size2
+
+  Normal obj :NN
+
+  0 signal :xin
+
+  size2 signal :xx
+  size2 signal :yy
+  size2 signal :zz
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                          setXaxis  8 Scalex,setLin
+  <linyaxis                          setYaxis  8 Scaley,setLin
+  <linlingrid                        setGrid
+  { "z"                            } setXname
+  { "P(z)"                         } setYname
+  { "Probability Density Function" } setTitle
+  { plotnorm                       } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :pdffft pdffft begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+0. :rxmax
+0. :rxmin
+0  :nextra
+0  :nex1
+0  :nex2
+0  :nx
+0  :nx2
+
+0  :i
+0. :r
+
+\---------------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------------
+
+{ "<pdffft:" Identify + ">" + } :printing
+
+{ zz } :reading
+
+{ dup np xin --> mp --> xin
+  calcwidth?{
+      1. N,F xin quantile
+     -1. N,F xin quantile - 2. / --> sigma
+     xin np cnvr -.20 ** sigma * --> width
+     width sfactor *             --> width
+  }if
+  
+  getextra
+  buildxx
+  buildyy
+
+  xx t1 yy --> t1
+  xx dt yy --> dt
+
+  xx fft =
+  yy fft = -->> zz *
+  zz ifft
+  size2 cnvr zz *
+  rxmin zz --> t1
+  rmin Dx 2. / - rmax Dx 2. / + zz @truncate
+} :writing
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ --> rmax --> Dx --> rmin
+  rmax rmin - Dx / ln 2. ln / cnvi --> nu
+  nu 29 gt{ "nu must be less than 30 in pdffft."   view stop }if
+  nu  2 lt{ "nu must be greater than 1 in pdffft." view stop }if
+  nu pow2 --> size2
+  size2 xx --> mp
+  size2 yy --> mp
+  size2 zz --> mp
+} :setRange
+
+{ --> width 
+  width 0. le --> calcwidth? 
+} :setWidth
+
+{ --> sfactor } :setSfactor
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ xin min --> rxmin
+  xin max --> rxmax
+
+  rxmin rmin lt{ rxmin rmin - Dx / .999999 - cnvi cnvr Dx * rmin + }{ rmin }ifelse --> rxmin
+  rxmax rmax gt{ rxmax rmax - Dx / .999999 + cnvi cnvr Dx * rmax + }{ rmax }ifelse --> rxmax
+
+  rxmax rxmin - Dx / nint 1 + --> nx
+  nx ceiling2                 --> nx2
+  nx2 nx - @ 2 / -->> nex1  - --> nex2
+  rxmin nex1 cnvr Dx *      - --> rxmin
+  rxmax nex2 cnvr Dx *      + --> rxmax
+  nx2 size2 gt{
+     nx2 --> size2
+     size2 xx --> mp
+     size2 yy --> mp
+     size2 zz --> mp
+  }if
+} :getextra
+
+{ Dx rxmin size2 xx init
+  { --> r
+    r rxmin - Dx / nint --> i
+    xx[ i ] 1. + --> xx[ i ]
+    r
+  } xin functiony
+  1. xx sum / 
+  1. xx dt / * xx *
+} :buildxx
+
+{ rxmax rxmin - size2 cnvr / rxmax rxmin + 2. / size2 yy init
+  rxmin rxmax + 2. / NN,setMu
+  width              NN,setSigma
+  0 size2 2 / yy subset
+  { NN,f } yy functionx yy reset
+  size2 2 / @ yy subset
+  { rxmax rxmin - - NN,f } yy functionx yy reset
+  1. yy sum / yy *
+} :buildyy
+
+\---------------------------------------------------------------
+end
+

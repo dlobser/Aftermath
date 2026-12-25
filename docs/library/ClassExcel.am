@@ -1,0 +1,125 @@
+{ "" :Identify --> Identify
+
+  "" :Fname
+  0  :ntext
+
+  0 matrix :m
+  0 vector :v
+
+  [ ] :Text
+
+} root class :excel excel begin
+
+\---------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------
+
+"" :Fname2
+0  :nrow
+0  :ncol
+0  :i
+0  :j
+[ ] :Line
+
+\---------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------
+
+{ "<excel:" Fname + ">" + } :printing
+
+{ dup string?{ --> Fname }{
+    dup matrix?{ dup nr over nc * m --> mp --> m }{
+      dup vector?{ dup np 2 * m --> mp --> m       }{
+        dup signal?{ dup np v --> mp --> v v np 2 * m --> mp v --> m }{
+          !
+        }ifelse
+      }ifelse
+    }ifelse
+  }ifelse
+} :writing
+
+\---------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------
+
+{ --> ntext } :setNtext
+
+{ >Text Text length --> ntext } :setText
+
+{
+  "excel_am " Fname + system
+  Fname --> Fname2
+  Fname ".txt" find{
+     0 Fname length 4 - 1 - Fname cut ".xl" + --> Fname2
+  }{
+     Fname2 ".xl" + --> Fname2
+  }ifelse
+  Fname2 infile
+  in inumber --> nrow
+     inumber --> ncol !
+  nrow ntext - ncol * m --> mp
+ 
+  Text clear
+  0 1 ntext 1 - { --> i
+    [
+    0 1 ncol 1 - { --> j
+      in 
+    }for
+    ] --> Text
+    in!
+  }for
+ 
+  0 0. nrow ntext - ncol m init
+  0 1 nrow ntext - 1 - { --> i
+    0 1 ncol 1 - { --> j
+      in rnumber i j m --> index !
+    }for
+    in!
+  }for
+  closein
+} :read
+
+{ Fname --> Fname2
+  Fname ".txt" find{
+     0 Fname length 4 - 1 - Fname cut ".xl" + --> Fname2
+  }if
+  Fname2 outfile
+
+  Text length  --> ntext
+  m nr ntext + --> nrow
+  m nc         --> ncol
+
+  nrow cnvs " " + ncol cnvs + out
+
+  0 1 ntext 1 - { --> i
+    i Text index >Line
+    0 1 Line length ncol min 1 - { --> j
+      Line[ j ] out
+    }for
+    Line length ncol min 1 ncol 1 - { --> j
+      "" out
+    }for
+    "=====" out
+  }for
+
+  0 1 m nr 1 - { --> i
+    0 1 m nc 1 - { --> j
+      i j m index cnvs out
+    }for
+    "=====" out
+  }for
+  closeout
+ "am_excel " Fname2 + system
+} :write
+
+\---------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------
+
+{ " 	" / } :word
+{ word cnvi } :inumber
+{ word cnvr } :rnumber
+
+\---------------------------------------------------------
+end
+

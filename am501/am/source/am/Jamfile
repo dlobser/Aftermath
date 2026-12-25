@@ -1,0 +1,64 @@
+#
+
+CC   = gcc ;
+LINK = gcc ;
+
+CCFLAGS   += -O4 ;
+LINKFLAGS += -lm ;
+HDRS      += "/usr/include/malloc" ;
+HDRS      += "../../zlib" ;
+
+LinkLibraries am : "../../zlib/libz.a" ;
+
+INSTALL  = am ;
+EXEMODE  = 755 ;
+
+Main am :
+am.c
+ClassRoot.c
+ClassBoolean.c
+ClassClass.c
+ClassCmatrix.c
+ClassComplex.c
+ClassCsignal.c
+ClassExname.c
+ClassFileio.c
+ClassInt.c
+ClassList.c
+ClassMark.c
+ClassMatrix.c
+ClassName.c
+ClassObj.c
+ClassReal.c
+ClassSignal.c
+ClassString.c
+ClassUser.c
+ClassVector.c
+ClassVector2.c
+ClassXary.c
+abheader.c
+amfork.c
+amplots.c
+btable2.c
+dict2.c
+document.c
+eispack.c
+errormsg.c
+filter.c
+fitxy.c	
+forma.c
+global.c
+init.c
+interp.c
+mlfile.c
+mfile.c
+mfile_list.c
+must.c
+pkforma.c
+sspline.c
+ts.c
+wav.c
+wavelet.c
+;
+
+InstallBin ../../bin : am ;

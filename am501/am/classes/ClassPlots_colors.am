@@ -1,0 +1,559 @@
+\ -----------------------------------------------------------
+\ --
+\ -- color  ( red green blue --- ) :create
+\ --        ( --- red green blue ) :reading
+\ --
+\ -----------------------------------------------------------
+
+{
+  0. :blue   --> blue
+  0. :green  --> green
+  0. :red    --> red
+
+  0. :hue
+  0. :sat
+  0. :val
+
+  0. :rm
+  0. :rM
+  0. :chroma
+  0. :hp
+
+  260. :colormax
+
+  false :rgb?
+
+  7 signal :vr     7 signal :wr
+  7 signal :vg     7 signal :wg
+  7 signal :vb     7 signal :wb
+
+  13 vector :vdist
+    0.0   0.0 --> vdist
+   25.0  35.0 --> vdist
+   60.0  60.0 --> vdist
+  105.0  80.0 --> vdist
+  120.0 120.0 --> vdist
+  135.0 160.0 --> vdist
+  180.0 180.0 --> vdist
+  215.0 205.0 --> vdist
+  240.0 240.0 --> vdist
+  265.0 275.0 --> vdist
+  300.0 300.0 --> vdist
+  335.0 325.0 --> vdist
+  360.0 360.0 --> vdist
+
+  1. 1. 0. 0. 0. 1. 1. 7{ --> vr }repeat 0. --> vr,t1 60. --> vr,dt
+  0. 0. 0. 1. 1. 1. 0. 7{ --> vg }repeat 0. --> vg,t1 60. --> vg,dt
+  0. 1. 1. 1. 0. 0. 0. 7{ --> vb }repeat 0. --> vb,t1 60. --> vb,dt
+
+  calcHSV
+
+} root class :color color begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<color object>"        } :printing
+
+{ red   --> .colr
+  green --> .colg
+  blue  --> .colb         } :reading
+
+{ .colr --> red
+  .colg --> green
+  .colb --> blue  calcHSV } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ reading
+  3 fix
+  .colr cnvs   " "             +
+  .colg cnvs + " "             +
+  .colb cnvs + " setlinecolor" + plt             } :p
+{ red green blue true --> rgb?                   } :rgb
+{ hue sat   val                                  } :hsv
+{ --> val  --> sat   --> hue adjustHue calcRGB   } :setHSV
+{ --> blue --> green --> red calcHSV             } :setRGB
+{ 1. swap - val *                --> val calcRGB } :darken
+{ 1. swap - 1. val - * 1. swap - --> val calcRGB } :lighten
+{ 1. swap - sat *                --> sat calcRGB } :unsaturate
+{ 1. swap - 1. sat - * 1. swap - --> sat calcRGB } :saturate
+{ hue      + --> hue adjustHue           calcRGB } :hueplus
+{ hue swap - --> hue adjustHue           calcRGB } :hueminus
+{ --> val           calcRGB                      } :setV
+{ --> hue adjustHue calcRGB                      } :setH
+{ --> sat           calcRGB                      } :setS
+{ colormax * vdist lookup setH                   } :setDist
+{ @ lighten unsaturate                           } :fade
+{ @ darken  saturate                             } :intensify
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> dy3 --> dx3
+  --> dy2 --> dx2
+  --> dy1 --> dx1
+
+  vdist clear
+      0.0          0.0       --> vdist
+     30.0  dx1 -  30.0 dy1 + --> vdist
+     60.0         60.0       --> vdist
+     90.0  dx1 +  90.0 dy1 - --> vdist
+    120.0        120.0       --> vdist
+    150.0  dx2 - 150.0 dy2 + --> vdist
+    180.0        180.0       --> vdist
+    210.0  dx2 + 210.0 dy2 - --> vdist
+    240.0        240.0       --> vdist
+    270.0  dx3 - 270.0 dy3 + --> vdist
+    300.0        300.0       --> vdist
+    330.0  dx3 + 330.0 dy3 - --> vdist
+    360.0        360.0       --> vdist
+} :build_vdist
+
+{ hue 0.0 lt{
+     hue abs 360. /
+     cnvi 1 + cnvr 360. *
+     hue + --> hue
+  }if
+  hue 360. fmod --> hue
+} :adjustHue
+
+{ } ::adjustHue
+
+{ over over / cnvi cnvr * - } :fmod
+
+{ red green blue max max --> rM
+  red green blue min min --> rm
+  rM rm - --> chroma
+  chroma 0.0 eq{ 0.0 --> hp }{
+     rM red   eq{green blue  - chroma / 6. + 6. fmod --> hp }if
+     rM green eq{blue  red   - chroma / 2. +         --> hp }if
+     rM blue  eq{red   green - chroma / 4. +         --> hp }if
+  }ifelse
+  hp 60. *     --> hue
+  rM           --> val
+  chroma val / --> sat
+} :calcHSV
+
+{ vr --> wr
+  vg --> wg
+  vb --> wb
+
+  val    sat   * @ wr * @ wg * wb *
+  val 1. sat - * @ wr + @ wg + wb +
+
+  hue wr lookup --> red
+  hue wg lookup --> green
+  hue wb lookup --> blue
+} :calcRGB
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+   { ndisplay 60 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                             color Class'                              message
+     '---------------------------------------------------------------------' message
+     ' '                                                                     message
+     'A color object is used to define a single color, and it is typically'  message
+     'used to specify a color for subsequent plotting.'                      message
+     ' '                                                                     message
+     'Get additional help with "help" functions like: color_red,help_setHSV' message
+     ' '                                                                     message
+     '  Create:   0.898 0.149 0.090 color obj :color_red (RGB values on stack)' message
+     '  Reading:  color_red                           (Set current color)'   message
+     '  Writing:  color_red --> color_blue            (Copy a color)'        message
+     ' '                                                                     message
+     'Functions:'                                                            message
+     ' '                                                                     message
+     '  rgb         - Return current values for red, green, blue.'           message
+     '  hsv         - Return current values for hue, saturation, value.'     message
+     '  setHSV      - Set hue, saturation, and value.'                       message
+     '  setRGB      - Set red, green, and blue.'                             message
+     '  darken      - Decrease "value" and recalculate.'                     message
+     '  lighten     - Increase "value" and recalculate.'                     message
+     '  unsaturate  - Decrease "saturation" and recalculate.'                message
+     '  saturate    - Increase "saturation" and recalculate.'                message
+     '  hueminus    - Decrease "hue" and recalculate.'                       message
+     '  hueplus     - Increase "hue" and recalculate.'                       message
+     '  setH        - Set hue.'                                              message
+     '  setS        - Set saturation.'                                       message
+     '  setV        - Set value.'                                            message
+     '  setDist     - Set hue on a scale roughly from red to purple'         message
+     '  p           - (obsolete) print current color in the plot file.'      message
+     ' '                                                                     message
+     'Pre-defined colors:'                                                   message
+     ' '                                                                     message
+     'color_black      color_red      color_green   color_blue'              message
+     'color_orange     color_magenta  color_yellow  color_cyan'              message
+     'color_lightblue  color_purple'                                         message
+     'color_white      color_gray95   color_gray85  color_wheat'             message
+     ' '                                                                     message
+     'color_rr  color_ry -       red / orange'                               message
+     'color_yy  color_yg -    yellow / yellow green'                         message
+     'color_gg  color_gc -     green / zanzibar green'                       message
+     'color_cc  color_cb -      cyan / light blue'                           message
+     'color_bb  color_bm -      blue / purple'                               message
+     'color_mm  color_mr -   magenta / pink'                                 message
+     ' '                                                                     message
+     'color_00  color_11 -     black / dark gray'                            message
+     'color_22  color_33 -           .'                                      message
+     'color_44  color_55 -           .'                                      message
+     'color_66  color_77 -           .'                                      message
+     'color_88  color_99 -           / light gray'                           message
+     'color_ww           -     white'                                        message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,rgb'                                 message
+     '---------------------------------------------------------------------' message
+     '  Return current values for red, green, and blue.'                     message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_rgb
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,hsv'                                 message
+     '---------------------------------------------------------------------' message
+     '  Return current values for hue, saturation, and value'                message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_hsv
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                 c,setHSV'                             message
+     '---------------------------------------------------------------------' message
+     'Set values for hue, saturation, and value.'                            message
+     ' '                                                                     message
+     '   <hue> <saturation> <value> c,setHSV'                                message
+     ' '                                                                     message
+     'where hue        - color (0. - 360.) with examples:'                   message
+     '                          0. - red'                                    message
+     '                         60. - yellow'                                 message
+     '                        120. - green'                                  message
+     '                        180. - cyan'                                   message
+     '                        240. - blue'                                   message
+     '                        300. - magenta'                                message
+     ' '                                                                     message
+     '      saturation - amount of color (0.0 - 1.0) with examples:'         message
+     '                          0. - black'                                  message
+     '                          1. - white'                                  message
+     ' '                                                                     message
+     '      value      - brightness (0.0 - 1.0)'                             message
+     ' '                                                                     message
+     'Examples'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setHSV
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,setRGB'                              message
+     '---------------------------------------------------------------------' message
+     '  Set values for red, green, and blue.'                                message
+     ' '                                                                     message
+     '   <red> <green> <blue> c,setRGB'                                      message
+     ' '                                                                     message
+     'where red, green, and blue each are in the range (0.0,1.0).'           message
+     ' '                                                                     message
+     'Examples'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 0.90 0.15 0.09 c,setRGB'                                              message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setRGB
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,darken'                              message
+     '---------------------------------------------------------------------' message
+     'The "value" color component is in the range (0.0,1.0). This command'   message
+     'reduces it by the <fraction> amount between the current value and 0.0' message
+     ' '                                                                     message
+     '  <fraction> c,darken'                                                 message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 0.1            c,darken'                                              message
+     '                c,hsv     \ returns HSV = 4.44, 0.90, and 0.81'        message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_darken
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,lighten'                             message
+     '---------------------------------------------------------------------' message
+     'The "value" color component is in the range (0.0,1.0). This command'   message
+     'increases it by the <fraction> amount between the current value and'   message
+     '1.0'                                                                   message
+     ' '                                                                     message
+     '  <fraction> c,lighten'                                                message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 0.1            c,lighten'                                             message
+     '                c,hsv     \ returns HSV = 4.44, 0.90, and 0.91'        message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_lighten
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                              c,unsaturate'                            message
+     '---------------------------------------------------------------------' message
+     'The "saturation" color component is in the range (0.0,1.0). This'      message
+     'command reduces it by the <fraction> amount between the current value' message
+     'and 0.0'                                                               message
+     ' '                                                                     message
+     '  <fraction> c,unsaturate'                                             message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 0.1            c,unsaturate'                                          message
+     '                c,hsv     \ returns HSV = 4.44, 0.81, and 0.90'        message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_unsaturate
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                               c,saturate'                             message
+     '---------------------------------------------------------------------' message
+     'The "saturation" color component is in the range (0.0,1.0). This'      message
+     'command increases it by the <fraction> amount between the current'     message
+     'value and 1.0'                                                         message
+     ' '                                                                     message
+     '  <fraction> c,saturate'                                               message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 0.1            c,saturate'                                            message
+     '                c,hsv     \ returns HSV = 4.44, 0.91, and 0.90'        message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_saturate
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,hueminus'                            message
+     '---------------------------------------------------------------------' message
+     'The "hue" color component is in the range (0.0,360.0). This command'   message
+     'command reduces it by the <delta> amount. If the resulting hue is'     message
+     'less than zero, then it will wrap around to 360.0'                     message
+     ' '                                                                     message
+     '  <delta> c,hueminus'                                                  message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 10.0           c,hueminus'                                            message
+     '                c,hsv     \ returns HSV = 354.44, 0.90, and 0.90'      message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_hueminus
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,hueplus'                             message
+     '---------------------------------------------------------------------' message
+     'The "hue" color component is in the range (0.0,360.0). This command'   message
+     'command increases it by the <delta> amount. If the resulting hue is'   message
+     'greater than 360, then it will wrap around to 0.0'                     message
+     ' '                                                                     message
+     '  <delta> c,hueplus'                                                   message
+     ' '                                                                     message
+     'Example:'                                                              message
+     ' '                                                                     message
+     ' 0. 0. 0. color obj :c'                                                message
+     ' 4.44 0.90 0.90 c,setHSV'                                              message
+     ' 10.0           c,hueplus'                                             message
+     '                c,hsv     \ returns HSV = 14.44, 0.90, and 0.90'       message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_hueplus
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                 c,setH'                               message
+     '---------------------------------------------------------------------' message
+     'Set the "hue" color component. Hue is in the range (0.0,360.0).'       message
+     ' '                                                                     message
+     '  <hue> c,setH'                                                        message
+     ' '                                                                     message
+     'Examples of colors and their "hue" value are:'                         message
+     ' '                                                                     message
+     '                          0. - red'                                    message
+     '                         60. - yellow'                                 message
+     '                        120. - green'                                  message
+     '                        180. - cyan'                                   message
+     '                        240. - blue'                                   message
+     '                        300. - magenta'                                message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setH
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,setS'                                message
+     '---------------------------------------------------------------------' message
+     'Set the "saturation" color component.'                                 message
+     ' '                                                                     message
+     '  <saturation> c,setS'                                                 message
+     ' '                                                                     message
+     'Saturation ranges from zero (gray) to 1.0 (the strongest form of a'    message
+     'color).'                                                               message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setS
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                              c,setDist'                               message
+     '---------------------------------------------------------------------' message
+     'Set the hue based on a distribution from red to purple.'               message
+     ' '                                                                     message
+     '  <dist> c,setDist'                                                    message
+     ' '                                                                     message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setDist
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                c,setV'                                message
+     '---------------------------------------------------------------------' message
+     'Set the "value" color component.'                                      message
+     ' '                                                                     message
+     '  <value> c,setV'                                                      message
+     ' '                                                                     message
+     'Value ranges from zero (black) to 1.0 (the lightest form of a color).' message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_setV
+
+\===================================================================================
+
+   { ndisplay 50 --> ndisplay
+     '---------------------------------------------------------------------' message
+     '                                 c,p'                                  message
+     '---------------------------------------------------------------------' message
+     'Print the color to the currently open plot file.'                      message
+     '---------------------------------------------------------------------' message
+     --> ndisplay
+   } :help_p
+
+\===================================================================================
+end
+
+  1.00 0.00 1.00 color obj :color_magenta
+  0.90 0.15 0.09 color obj :color_red
+  1.00 0.50 0.00 color obj :color_orange
+  1.00 1.00 0.00 color obj :color_yellow
+  0.00 0.60 0.10 color obj :color_green
+  0.14 0.34 0.70 color obj :color_blue
+  0.00 1.00 1.00 color obj :color_cyan
+  0.54 0.82 1.00 color obj :color_lightblue
+  0.56 0.00 0.79 color obj :color_purple
+  1.00 1.00 1.00 color obj :color_white
+  0.00 0.00 0.00 color obj :color_black
+  0.95 0.95 0.95 color obj :color_gray95
+  0.85 0.85 0.85 color obj :color_gray85
+  0.96 0.87 0.70 color obj :color_wheat
+  1.00 0.97 0.86 color obj :color_cornsilk
+  0.60 0.40 0.20 color obj :color_brown
+  0.57 0.21 0.18 color obj :color_burgundy
+  1.00 0.84 0.00 color obj :color_gold
+  0.70 0.67 0.53 color obj :color_sage
+  0.53 0.81 0.92 color obj :color_skyblue
+  0.75 0.55 0.33 color obj :color_copper
+  0.54 0.20 0.14 color obj :color_burntumber
+  0.13 0.55 0.13 color obj :color_forestgreen
+  0.42 0.35 0.80 color obj :color_slateblue
+
+  0.00 0.00 0.00 color obj :color_rr    0.0 0.80 0.90 color_rr,setHSV
+  0.00 0.00 0.00 color obj :color_ry   30.0 1.00 1.00 color_ry,setHSV
+  0.00 0.00 0.00 color obj :color_yy   60.0 0.80 0.90 color_yy,setHSV
+  0.00 0.00 0.00 color obj :color_yg   80.0 0.80 0.90 color_yg,setHSV
+  0.00 0.00 0.00 color obj :color_gg  120.0 0.80 0.60 color_gg,setHSV
+  0.00 0.00 0.00 color obj :color_gc  150.0 0.80 0.95 color_gc,setHSV
+  0.00 0.00 0.00 color obj :color_cc  180.0 0.80 0.90 color_cc,setHSV
+  0.00 0.00 0.00 color obj :color_cb  210.0 0.80 1.00 color_cb,setHSV
+  0.00 0.00 0.00 color obj :color_bb  235.0 0.75 0.80 color_bb,setHSV
+  0.00 0.00 0.00 color obj :color_bm  270.0 0.80 0.90 color_bm,setHSV  -90.0 0.80 0.90 color_bm,setHSV
+  0.00 0.00 0.00 color obj :color_mm  300.0 0.80 0.90 color_mm,setHSV  -60.0 0.80 0.90 color_mm,setHSV
+  0.00 0.00 0.00 color obj :color_mr  340.0 0.60 1.00 color_mr,setHSV  -20.0 0.60 1.00 color_mr,setHSV
+  0.00 0.00 0.00 color obj :color_00
+  0.10 0.10 0.10 color obj :color_11
+  0.20 0.20 0.20 color obj :color_22
+  0.30 0.30 0.30 color obj :color_33
+  0.40 0.40 0.40 color obj :color_44
+  0.50 0.50 0.50 color obj :color_55
+  0.60 0.60 0.60 color obj :color_66
+  0.70 0.70 0.70 color obj :color_77
+  0.80 0.80 0.80 color obj :color_88
+  0.90 0.90 0.90 color obj :color_99
+  1.00 1.00 1.00 color obj :color_ww
+
+  [ <color_rr  <color_ry
+    <color_yy  <color_yg
+    <color_gg  <color_gc
+    <color_cc  <color_cb
+    <color_bb  <color_bm
+    <color_mm  <color_mr ] :colors
+ 

@@ -1,0 +1,42 @@
+\ title: Two tones in the noise
+\ tag: Signals
+\ blurb: Build a signal from two sine waves and random noise, then let a power spectral density pull the tones back out.
+\
+\ A signal is a time history: a start time, a time step and the samples.
+
+"ClassPlots" load
+"ClassPsd"   load
+1991 --> randomseed            \ the same "random" noise every run
+
+4096 signal :x
+.001 0. 4096 x init            \ dt, start time, points: 1000 samples a second
+{ ! randomg 0.5 * } x functionx
+1.0  50. 0. x sin              \ amplitude, frequency (hz), phase: added in
+0.3 120. 0. x sin
+
+3 fix
+"rms of the signal:   " x rms cnvs + view
+
+\ An autopsd object averages spectra. Write a signal into it with an arrow.
+8 512 "tones" autopsd obj :P   \ averages, transform size, a name
+x --> P
+"rms from the psd:    " P,overall cnvs + view
+
+\ The first fifth of a second, to look at
+200 signal :start
+0 200 x start truncate
+
+plotL12 subplot obj :top
+plotL22 subplot obj :bottom
+{ "Time (seconds)"         } top,setXname
+{ "Amplitude"              } top,setYname
+{ "Two tones in the noise" } top,setTitle
+
+"tones" StartPlot
+   mediumline color_slateblue start --> top
+   closeplot
+   P,plt --> bottom            \ the psd object brings its own axes and labels
+   mediumline color_burgundy P --> bottom
+   closeplot
+FinishPlot
+FinishPlots

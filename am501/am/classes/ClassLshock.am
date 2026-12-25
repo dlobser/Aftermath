@@ -1,0 +1,171 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  response (   Q relative size id ---        ) :create
+\ --           (                      --- vector ) :reading
+\ --           (          signal freq ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"response      ( Q id --- )" --> classes
+{ "response"   :classname
+               :Identify
+               ^create
+  0  :size           --> size
+  "" :Relative lower --> Relative
+  0. :Q              --> Q 
+  0. :Residual
+  1  :nri
+
+  false       :relative
+  Relative "relative" eq 
+  { true  --> relative } 
+  { false --> relative } ifelse
+
+  1.          :fn
+  size signal :xr
+  0    signal :r_xin
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis 8 Scalex,setLin
+  <linyaxis               setYaxis 8 Scaley,setLin
+  <linlingrid             setGrid
+  { "Time (seconds)"    } setXname
+  { "Response (g's)"    } setYname
+  { "Relative Response" } setTitle
+  { plotnorm            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :response
+
+response begin
+   0 :ntotal
+
+   { "<response: " Identify + ">" + } :printing
+   { drop "response" } :classname
+
+   { Q    cnvs   "  " + 
+     size cnvs +
+   } :showparams
+
+   { cnvr    --> Q        } :setQ
+   { cnvr    --> fn       } :setF
+   { true    --> relative } :setRelative
+   { false   --> relative } :setAbsolute
+   { cnvr    --> Residual } :setResidual
+   { cnvi    --> nri      } :setNri
+   { cnvi xr --> mp       } :setSize
+
+   { >r_xin --> fn
+     r_xin np xr np max xr --> mp
+     r_xin np Residual r_xin dt / nint + --> ntotal
+     ntotal xr --> mp
+     fn Q ntotal nri r_xin xr 
+     relative { rosc } { osc } ifelse
+   } :writing
+
+   { xr } :reading
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  Lshock (   Q fa fb nf id ---        ) :create
+\ --         (                 --- vector ) :reading
+\ --         (     signal freq ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"Lshock  ( Q fa fb nf id --- )" --> classes
+{ "Lshock"         :classname
+                   :Identify
+                  ^create
+  0  :size
+  0  :nf       --> nf
+  0. :fb       --> fb
+  0. :fa       --> fa
+  0. :Q        --> Q
+ [ ] :Spectra
+ [ ] :Parameters
+ [ ] :L
+ 0 vector :v
+  0. :ta
+  0. :tb
+  0. :tr
+
+  "relative" :Relative
+  true       :relative
+
+  {amax abs} :Process
+
+  Q Relative size Identify ".xr" + response obj :XR
+
+  Spectra { >L nf vector --> L } forall
+  Parameters length { nf vector --> Spectra } repeat
+
+  0 signal :xin
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis 8 Scalex,setLin
+  <linyaxis               setYaxis 8 Scaley,setLin
+  <linlingrid             setGrid
+  { "Frequency (hz)"    } setXname
+  { "Response (g's)"    } setYname
+  { "Relative Response" } setTitle
+  { plotnorm            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :Lshock
+
+Lshock begin
+
+  ""  :evname
+   0. :Max
+   0. :freq
+   0. :df
+   0  :i
+
+   { "<Lshock: " Identify + ">" + } :printing
+
+   { drop "Lshock" } :classname
+
+   "Lshock ( Q fa fb relative size nf id --- )" --> classes
+
+   { Q    cnvs   " " +
+     fa cnvs   + " " +
+     fb cnvs   + " " +
+     Relative  + " " +
+     size cnvs + " " +
+     nf cnvs   + 
+   } :showparams
+
+   {>Parameters     
+    Parameters length Spectra length -
+    { nf vector --> Spectra } repeat                         } :setParameters
+   {>Process                                                 } :setProcess
+   {--> Q Q XR,setQ                                          } :setQ
+   {"relative" --> Relative true  --> relative XR,setRelative} :setRelative
+   {"absolute" --> Relative false --> relative XR,setAbsolute} :setAbsolute
+   {dup XR mp le {--> size size XR,setSize}{!} ifelse        } :setSize
+   {cnvr --> fa                                              } :setF1
+   {cnvr --> fb                                              } :setF2
+   {cnvi --> nf Spectra { nf swap --> mp } forall            } :setNf
+
+   { >xin
+     Spectra{clear}forall
+     fb fa - nf 1 - cnvr / --> df 
+     fa --> freq
+     nf {
+        freq xin --> XR
+        0 --> i 
+        Parameters{ aload --> evname --> tr --> tb --> ta
+           Spectra[ i ] >v
+           ta tr + tb tr + XR subset= Process --> Max XR reset
+           freq Max v put
+           i 1 + --> i
+        }forall
+        freq df + --> freq
+     }repeat
+   } :writing
+
+   {Spectra} :reading
+
+end

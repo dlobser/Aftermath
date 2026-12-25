@@ -1,0 +1,439 @@
+\-----------------------------------------------------------
+\- Normal probability distribution
+\-
+\- When initially created the object is a stand normal
+\-   (mean=0, variance=1), but this can be changed.
+\-
+\- Commands
+\-
+\-    Normal obj :N              Create a normal object
+\-
+\-    F        : (x    >>> area) cumulative distribution (CDF)
+\-    Fi       : (area >>> x   ) inverse of the CDF
+\-    f        : (x    >>> f(x)) density function
+\-
+\-    setMu    :                 set a new value for mu (mean)
+\-    setSigma :                 set a new value for sigma
+\-                               (std deviation)
+\-
+\- Examples: (standard normal: mu=0, sigma=1 by default)
+\-
+\-     1.645 N,F   >>>  .9500
+\-    -1.645 N,F   >>>  .0500
+\-      .95  N,Fi  >>> 1.6449
+\-     0.    N,f   >>>  .3989
+\-     1.    N,f   >>>  .2420
+\-
+\- Examples: (nonstandard normal)
+\-
+\-     1.    N,setMu
+\-     2.    N,setSigma
+\-
+\-     1.645 N,F   >>>  .6265
+\-    -1.645 N,F   >>>  .0930
+\-      .95  N,Fi  >>> 4.2897
+\-     0.    N,f   >>>  .1760
+\-     1.    N,f   >>>  .1995
+\-
+\-----------------------------------------------------------
+{
+  0. :mu
+  1. :sigma
+  0. :x
+  0. :y
+  0. :x2
+  0. :y2
+  0. :last
+} root class :Normal Normal begin
+
+  { "<normal>"       } :printing
+  { last             } :reading
+  { --> sigma --> mu } :writing
+
+  { "Explain what????" view } :explain
+
+  { --> sigma } :setSigma
+  { --> mu    } :setMu
+
+  { mu - square sigma square / -2. / exp pi2 / sigma / -->> last } :f
+  { mu - sigma / F_std                                 -->> last } :F
+
+  { --> y 
+    10. y setX2
+    y .5 ge{ 10. y      setX2 mu x2 y      <F solve                }
+           { 10. 1. y - setX2 mu x2 1. y - <F solve mu swap - mu + }ifelse
+\   x2 -1. * x2 y <F solve
+    -->> last
+  } :Fi
+
+  { randomg sigma * mu + } :r
+
+
+\----- Support functions -----
+
+2. pi * sqrt :pi2
+{ dup * }    :square
+
+{ --> y2 --> x2
+  { x2 F y2 lt     }
+  { x2 2. * --> x2 } while
+} :setX2
+
+{ --> x 
+  .5 x dup * 2. / gammap 2. / 
+  x 0. gt
+  { .5 +      }
+  { .5 swap - }ifelse                       } :F_std
+
+{ --> x x dup * -2. / exp pi2 /             } :f_std
+
+{ --> x
+  x
+  x F_std y - 
+  x f_std / -
+  dup x - cnvs cnvr 0. eq not { getFi }if   } :getFi
+
+end
+
+Normal obj :N
+
+\-----------------------------------------------------
+\- Student's t distribution
+\-----------------------------------------------------
+
+{ 0. :df
+  0. :df2
+  0. :x
+  0. :y
+  0. :last
+
+} root class :student student begin
+
+  \-----  Class variables -----
+
+  0. :x2
+  0. :y2
+
+  \-----  Intrinsic functions -----
+
+  { cnvr --> df df 2. / --> df2 } :writing
+  { last                        } :reading
+  { "<student>"                 } :printing
+
+  \-----  Public functions -----
+
+  { cnvr --> df df 2. / --> df2 } :setdf
+
+  { --> x
+    df 1. + 2. / gammln
+    df 2. /      gammln - exp
+    pi df * sqrt /
+    1. x x * df / + df 1. + 2. / ** /
+    -->> last
+  } :f
+
+  { --> x
+    x 0. ge
+    { x calcF }{ 1. x calcF - }ifelse -->> last
+  } :F
+
+  { --> y 
+    10. y setX2
+    y .5 ge{ 10. y      setX2 0. x2 y      <calcF solve       }
+           { 10. 1. y - setX2 0. x2 1. y - <calcF solve -1. * }ifelse
+    -->> last
+  } :Fi
+
+  { randomu Fi -->> last } :r
+
+  \-----  Private functions  -----
+
+  { --> y2 --> x2
+    { x2 calcF y2 lt }
+    { x2 2. * --> x2 } while
+  } :setX2
+
+  { --> x
+    1.0 df2 .5 df x dup * df + /
+    betai 2. / -
+  } :calcF
+
+end
+
+student obj :t 1 --> t
+
+\-----------------------------------------------------
+\- F Distribution
+\-----------------------------------------------------
+
+{ 0. :df1
+  0. :df2
+  0. :x
+  0. :y
+  0. :last
+
+} root class :Fdist Fdist begin
+
+  \-----  Class variables -----
+
+  0. :x2
+  0. :y2
+
+  \-----  Intrinsic functions -----
+
+  { cnvr --> df2 cnvr --> df1 } :writing
+  { last                      } :reading
+
+  \-----  Public functions -----
+
+  { --> x
+    x 0. le
+    { 0. }
+    { df1 df2 + 2. / gammln
+      df1 2. /       gammln -
+      df2 2. /       gammln - 
+      df1 ln df1 2. / *     +
+      df2 ln df2 2. / *     +
+      x ln df1 2. - 2. / *  +
+      df2 df1 x * + ln df1 df2 + -2. / * +
+      exp
+    }ifelse
+    -->> last
+  } :f
+
+  { --> x
+    df2 2. /
+    df1 2. /
+    df2 x df1 * df2 + / betai
+    1. swap -
+    -->> last
+  } :F
+
+  { --> y 
+    10. y setX2
+    y .5 ge{ 10. y      setX2 0. x2 y      <F solve       }
+           { 10. 1. y - setX2 0. x2 1. y - <F solve -1. * }ifelse
+    -->> last
+  } :Fi
+
+  { --> y 
+    10. y setX2
+    0. x2 y <F solve
+    -->> last
+  } ::Fi
+
+  { randomu Fi -->> last } :r
+
+  \-----  Private functions  -----
+
+  { --> y2 --> x2
+    { x2 F y2 lt     }
+    { x2 2. * --> x2 } while
+  } :setX2
+
+end
+
+Fdist obj :F 1 2 --> F
+
+\-----------------------------------------------------
+\- Chi-square distribution
+\-----------------------------------------------------
+
+{ 0. :df
+  0. :df2
+  0. :x
+  0. :y
+  0. :last
+
+} root class :chisq chisq begin
+
+  \-----  Class variables -----
+
+  0. :x2
+  0. :y2
+
+  \-----  Intrinsic functions -----
+
+  { cnvr --> df } :writing
+  { last        } :reading
+
+  \-----  Public functions -----
+
+  { --> x
+    x 0. eq 
+    { 0.0 }
+    { .5 ln df 2. / *
+      df 2. / gammln      -
+      x ln df 2. / 1. - * +
+      x 2. /              -
+      exp
+    }ifelse
+    -->> last
+  } :f
+
+  { --> x
+    df 2. / x 2. / gammap
+    -->> last
+  } :F
+
+  { --> y 
+    df 10. * y setX2
+    1.e-20 x2 y <F solve
+    -->> last
+  } :Fi
+
+  { randomu Fi -->> last } :r
+
+  \-----  Private functions  -----
+
+  { --> y2 --> x2
+    { x2 F y2 lt     }
+    { x2 2. * --> x2 } while
+  } :setX2
+
+end
+
+chisq obj :chi 1 --> chi
+
+\-----------------------------------------------------
+\- Beta distribution
+\-----------------------------------------------------
+
+{ 1. :a
+  1. :b
+  0. :BB
+  0. :x
+  0. :y
+  0. :last
+
+  setBB
+
+} root class :Beta Beta begin
+
+  \-----  Intrinsic functions -----
+
+  { cnvr --> b --> a setBB } :writing
+  { last                   } :reading
+
+  \-----  Public functions -----
+
+  { --> x
+    x 0. lt x 1. gt or
+    { 0.0 }
+    { a 1. eq { 1.0 }{ x 0. eq { 0.0 }{    x   a 1. - ** }ifelse }ifelse
+      b 1. eq { 1.0 }{ x 0. eq { 0.0 }{ 1. x - b 1. - ** }ifelse }ifelse *
+      BB *
+    }ifelse
+    -->> last
+  } :f
+
+  { --> x a b x betai                } :F
+
+  { --> y 1. 0. y <F solve -->> last } :Fi
+
+  { randomu Fi                       } :r
+
+  { a a b + /                        } :Mean
+  { a b * a b + 1. + / a b + dup * / } :Var
+
+  \-----  Private functions  -----
+
+  { a b + gammln
+    a     gammln -
+    b     gammln - exp --> BB } :setBB
+
+end
+
+Beta obj :Be
+
+\-----------------------------------------------------
+\- Binomial distribution
+\-----------------------------------------------------
+
+{ 1. :n
+  1. :k
+  .5 :p
+  0. :x
+  0. :y
+  0. :last
+
+} root class :Binomial Binomial begin
+
+  \-----  Intrinsic functions -----
+
+  { cnvr swap cnvr over over max --> n min --> p } :writing
+  { last                                         } :reading
+
+  \-----  Public functions -----
+
+  { cnvr --> x
+    x 0. lt x n gt or
+    { 0.0 }
+    { n nint x nint combinations
+      p x ** *
+      1. p - n x - ** *
+    }ifelse
+    -->> last
+  } :f
+
+  { cnvr n 1. + min 0. max --> x 1. x n x - 1. + p betai - } :F
+
+  { --> y n 1. + 0. y <F solve -->> last } :Fi
+
+  { randomu Fi cnvi } :r
+
+  { n p *           } :Mean
+  { n p * 1. p - *  } :Var
+
+  \-----  Private functions  -----
+
+end
+
+Binomial obj :Bi
+
+\-----------------------------------------------------
+\- Exponential
+\-----------------------------------------------------
+
+{ 1. :lambda
+  1. :n
+  1. :k
+  .5 :p
+  0. :x
+  0. :y
+  0. :last
+
+} root class :exponential exponential begin
+
+  \-----  Intrinsic functions -----
+
+  { cnvr --> lambda } :writing
+  { last            } :reading
+
+  \-----  Public functions -----
+
+  { cnvr --> x
+    lambda -1. * x * exp lambda *
+    -->> last
+  } :f
+
+  { cnvr --> x
+    1. lambda -1. * x * exp - -->> last } :F
+
+  { cnvr --> x
+    1. x - ln lambda / -1. * -->> last } :Fi
+
+  { randomu Fi } :r
+
+  { 1. lambda /    } :Mean
+  { 1. lambda @* / } :Var
+
+  \-----  Private functions  -----
+
+end
+
+exponential obj :expon
+
+
+
+

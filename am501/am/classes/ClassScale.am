@@ -1,0 +1,193 @@
+"ClassSystem"       load
+
+\ --------------------------------------------------------------
+\ --
+\ --  scale (      id ---        ) :create
+\ --        (         --- vector ) :reading
+\ --        ( min max ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+\ "scale		( id --- )" --> classes
+
+{ "scale"  :classname
+           :Identify
+
+  true     :squeeze
+  0.001    :squeezefactor
+
+   1.e20   :Big
+  -1.e20   :Small
+  Big      :Min
+  Small    :Max
+
+  0.       :xlow
+  0.       :xhigh
+  0.       :ylow
+  0.       :yhigh
+
+  0.       :zo    0. :zzo
+  0.       :zd    0. :zzd
+  0.       :zm    0. :zzm
+
+  0. :ro
+  0. :rd
+  0. :rm
+  
+  0.	   :Major
+
+  10       :nd
+
+  0  signal :x
+  0  vector :v
+  0 omatrix :m
+  false    :LogAxis
+  true     :Auto
+
+} root class :scale
+scale begin
+
+   { "<scale: " Identify + ">" + } :printing
+
+   [
+   [ { signal? } { writesignal } ]
+   [ { vector? } { writevector } ]
+   [ { matrix? } { writematrix } ]
+   [ true        { writereal   } ] 
+   ] :ScaleCase
+
+   [
+   [ { drop LogAxis     } { nd logscale } ]
+   [ { drop Major 0. eq } { nd linscale } ]
+   [ { drop true        } { MajorScale  } ]
+   ] :ScaleCase2
+
+   { drop "scale" } :classname
+
+   { --> xhigh --> xlow                  } :setXrange
+   { --> yhigh --> ylow                  } :setYrange
+   { --> nd true  --> LogAxis            } :setLog
+   { --> nd false --> LogAxis            } :setLin
+   { --> Major                           } :setMajor
+   { --> zm --> zd --> zo false --> Auto } :setManual
+   { true  --> Auto                      } :setAuto
+   { --> squeezefactor                   } :setSqfactor
+   { --> squeeze                         } :setSqueeze
+
+   { Big   --> Min
+     Small --> Max } :clear
+
+   { Major linscale
+     --> zzm --> zzd --> zzo
+
+     nd 0 gt
+     zzm zzo - zzd / nint nd le
+     and not
+     { zzm zzd nd cnvr abs * - --> zzo } if
+
+     zzo zzd zzm
+   } :MajorScale
+
+   { 0. ScaleCase2 case } :Scale
+
+   { squeeze
+     squeezefactor
+     Major
+     Min
+     Max
+     xlow
+     xhigh
+     ylow
+     yhigh
+     nd
+     LogAxis
+     zo
+     zd
+     zm
+     Auto
+   } :get
+
+   { --> Auto
+     --> zm
+     --> zd
+     --> zo
+     --> LogAxis
+     --> nd
+     --> yhigh
+     --> ylow
+     --> xhigh
+     --> xlow
+     --> Max
+     --> Min
+     --> Major
+     --> squeezefactor
+     --> squeeze
+   } :put
+
+   { Auto
+     { squeeze
+       { Max Min - squeezefactor * dup Min + Max rot - }
+       { Min Max                                       } ifelse
+       over over ge
+       { drop drop 0. 0. 0. }
+       { Scale              } ifelse
+     }
+     { zo zd zm }
+     ifelse
+   } :Reading
+
+\  { Reading } :reading
+ 
+   { Reading --> rm --> rd --> ro
+     ro rm eq{
+       Min --> ro Max --> rm
+       LogAxis{
+         ro 0. le{
+            0.1 --> Min
+           10.0 --> Max
+         }{
+           ro  0.1 * --> Min
+           rm 10.0 * --> Max
+         }ifelse
+       }{
+         ro 0.1 - --> Min
+         rm 0.1 + --> Max
+       }ifelse
+     }if
+     Reading
+   } :reading
+ 
+   { >x
+     xlow xhigh ne ylow yhigh ne or
+     { xlow xhigh ylow yhigh x rangemax Max max --> Max
+       xlow xhigh ylow yhigh x rangemin Min min --> Min
+     }
+     { x max Max max --> Max
+       x min Min min --> Min
+     } ifelse
+   } :writesignal
+
+   { >v
+     xlow xhigh ne ylow yhigh ne or
+     { xlow xhigh ylow yhigh v rangemax Max max --> Max
+       xlow xhigh ylow yhigh v rangemin Min min --> Min
+     }
+     { v max Max max --> Max
+       v min Min min --> Min
+     } ifelse
+   } :writevector
+
+   { >m
+     xlow xhigh ne ylow yhigh ne or
+     { xlow xhigh ylow yhigh m rangemax Max max --> Max
+       xlow xhigh ylow yhigh m rangemin Min min --> Min
+     }
+     { m max Max max --> Max
+       m min Min min --> Min
+     } ifelse
+   } :writematrix
+
+   { Max max --> Max Min min --> Min } :writereal
+
+   { dup ScaleCase case reading !!! } :writing
+
+end

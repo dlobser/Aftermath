@@ -1,0 +1,193 @@
+0 :count
+
+{ "" :Identify --> Identify
+
+  0 signal :xin
+  0 signal :xout
+  0 signal :xremove
+  0 signal :xfers
+  0 signal :coef
+  0 signal :coef1
+  0 signal :coef2
+  0 vector :fschedule
+100 vector :vxfer
+
+  0  :ncoef
+  0  :ncoef2
+  0. :fw1
+  0. :fw1h
+  0. :fw0
+  0. :fw0h
+  0. :fc
+  0. :fc1
+  0. :trans
+  0. :factor
+
+  0. :Dt
+  0. :Df
+  0. :fchange
+  0. :flast
+
+  0  :npad
+
+  false :display?
+
+  100 signal :xfactors
+  100 signal :xfc
+  100 signal :xfw0
+  100 signal :xfw1
+
+  0 matrix :mirf
+
+} root class :notch notch begin
+
+\--------------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------------
+
+0  :i
+0  :k
+0. :t
+
+\--------------------------------------------------------------------
+\- Implicit functions
+\--------------------------------------------------------------------
+
+{ "<tracking:" Identify + ">" + } :printing
+
+{     dup np xin     --> mp --> xin
+  xin dup np xout    --> mp --> xout
+  xin dup np xremove --> mp --> xremove
+
+  xin dt --> Dt
+
+  -1. --> flast
+  ncoef2 --> k
+  xout clear
+  xin dt -->> Dt ncoef2 1 - cnvr * xin t1 + --> t
+
+  xfactors np 0 gt{Loop_multiple}{Loop_single}ifelse
+
+  xin dt ncoef2 cnvr * xout --> t1
+  xin dt               xout --> dt
+
+  ncoef2 xin np ncoef - xin @truncate
+  xin xout -->> xremove -
+
+} :writing
+
+{ xout } :reading
+
+{ { k xin np ncoef2 - lt }
+  { t fschedule lookup --> fc
+    fc flast - abs fchange gt{
+       fc buildxfer fc --> flast
+    }if
+    k ncoef2 - ncoef xin subset= coef dot --> xout
+    xin reset
+    k 1  + --> k
+    t Dt + --> t
+    display?{ k 1000 mod 0 eq{ k view }if }if
+  } while
+} :Loop_single
+
+{ { k xin np ncoef2 - lt }
+  { t fschedule lookup --> fc
+    fc flast - abs fchange gt{
+       xfc clear
+       0 1 xfactors np 1 - { xfactors index fc * --> xfc }for
+       xfc buildxferx
+       fc --> flast
+    }if
+    k ncoef2 - ncoef xin subset= coef dot --> xout
+    xin reset
+    k 1  + --> k
+    t Dt + --> t
+    display?{ k 1000 mod 0 eq{ k view }if }if
+  } while
+} :Loop_multiple
+
+\--------------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------------
+
+{ pow2 --> ncoef
+  ncoef 1 + coef  --> mp
+  ncoef 1 + coef1 --> mp
+  ncoef 1 + coef2 --> mp
+  ncoef 2 / --> ncoef2               } :setNcoef
+
+{ -->> fw1 2. / --> fw1h             } :setFw1
+{ -->> fw0 2. / --> fw0h             } :setFw0
+{ -->> fc buildxfer                  } :setFc
+{ -->  fchange                       } :setFchange
+{ --> Dt                             } :setDt
+{ dup fschedule --> mp --> fschedule } :setFschedule
+{ true  --> display?                 } :setDisplayOn
+{ false --> display?                 } :setDisplayOff
+
+{ xfactors clear
+  xfw0     clear
+  xfw1     clear } :clearMultipleNotch
+
+{ --> factor --> fw1 --> fw0
+  factor --> xfactors
+  fw0    --> xfw0
+  fw1    --> xfw1
+} :setMultipleNotch
+
+{ >mirf } :setMirf
+
+\--------------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------------
+
+{ --> npad
+  npad pow2 xfers --> mp
+  coef --> xfers
+  npad pow2 xfers pad= fft= polar= real
+  coef np cnvr xfers *
+} :buildSmoothXfer
+
+{ >xfc
+  vxfer clear
+  xfc[ 0 ] 1000. - 1. --> vxfer
+  0 1 xfc np 1 - { --> i
+    xfc[  i ]      --> fc1
+    xfw0[ i ] 2. / --> fw0h
+    xfw1[ i ] 2. / --> fw1h
+    fc1 fw1h - 1.   --> vxfer
+    fc1 fw0h - 0.   --> vxfer
+    fc1 fw0h + 0.   --> vxfer
+    fc1 fw1h + 1.   --> vxfer
+  }for
+  fc1 fw1h + 1000. + 1. --> vxfer
+  calcxfer
+\ "buildxferx: " count cnvs + view count 1 + --> count
+} :buildxferx
+
+{ --> fc1
+  vxfer clear
+  fc1 fw1h - 1000. - 1. --> vxfer
+  fc1 fw1h -         1. --> vxfer
+  fc1 fw0h -         0. --> vxfer
+  fc1 fw0h +         0. --> vxfer
+  fc1 fw1h +         1. --> vxfer
+  fc1 fw1h + 1000. + 1. --> vxfer
+  calcxfer
+} :buildxfer
+
+{ .5 Dt / ncoef2 cnvr / --> Df
+
+  Df 0. ncoef2 1 + coef1 init= --> coef2
+  vxfer coef1 interpxy
+  coef1 coef2 coef complex= ifft
+  0 ncoef2 coef coef1 truncate
+  ncoef2 dup coef coef truncate= coef1 append
+  1. ncoef cnvr / coef *
+} :calcxfer
+  
+
+\--------------------------------------------------------------------
+end
+

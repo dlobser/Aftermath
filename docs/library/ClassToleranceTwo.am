@@ -1,0 +1,62 @@
+"ClassDistributions" load
+
+{ "" :Identify --> Identify
+
+  0. :rk
+  0. :r
+  0. :rr
+  0. :rp
+  0. :pconf
+  0. :rn
+  0  :n
+
+} root class :tolerance2 tolerance2 begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<tolerance2:" Identify + ">" +  } :printing
+{ rk                               } :reading
+{ -->> n cnvr --> rn calck2 --> rk } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> rp    } :setP
+{ --> pconf } :setConfidence
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ --> r
+  n 1 - --> chi
+  n 1 - cnvr
+  1. pconf - chi,Fi /
+  sqrt
+  r *
+} :k2
+
+{ @* -2. / exp } :f
+
+{ --> r
+  1. rn sqrt / r + N,F 
+  1. rn sqrt / r - N,F -
+} :fr2
+
+{ 0. 10. rp <fr2 solve --> rr } :calc_rr
+{ calc_rr rr k2               } :calck2
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end
+

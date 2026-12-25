@@ -1,0 +1,106 @@
+
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassDistributions" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  qqplot ( {..} size id ---        ) :create
+\ --         (              --- signal ) :reading
+\ --         (       signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"qqplot 	( {..} size id --- )" --> classes
+{ "qqplot"  :classname
+  ""        :Identify  --> Identify
+            ^create
+  0 signal :xqq
+  0 vector :vqq
+  2 vector :vline
+  0.       :qq_mean
+  0.       :qq_sdev
+
+  { N,F } :Fcdf
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "Expected Level (Normal)"           } setXname
+  { "Observed Level"                    } setYname
+  { "Q-Q Plot"                          } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :qqplot qqplot begin
+
+  1001 :nphi
+
+  0. :rx1
+  0. :rx2
+  0. :rx1a
+  0. :rx2a
+  0.0000001 :rp
+
+  nphi signal :phi
+  nphi vector :Phinv
+
+  10. nphi cnvr 1. - / -5. nphi phi init !
+
+  1. pi 2. * / sqrt :pi2
+
+  { N,F } phi functionx= --> Phinv
+
+\ { dup * -2. / exp pi2 * } phi functionx= integrate --> Phinv 
+  .5 0. Phinv lookup - Phinv += swapxy
+
+  { Phinv lookup } :Z
+
+  { >Z } :setZ
+
+  { >Fcdf
+\   10. nphi cnvr 1. - / -5. nphi phi init !
+
+    -1. --> rx1 1. --> rx2
+    { rx1 Fcdf rp gt }{ rx1 10. * --> rx1 }while
+    { rx2 Fcdf rp lt }{ rx2 10. * --> rx2 }while
+    rx1 rx2 rp {Fcdf} solve --> rx1a
+
+    -1. --> rx1 1. --> rx2
+    { rx1 Fcdf 1. rp - gt }{ rx1 10. * --> rx1 }while
+    { rx2 Fcdf 1. rp - lt }{ rx2 10. * --> rx2 }while
+    rx1 rx2 1. rp - {Fcdf} solve --> rx2a
+
+    rx2a rx1a - nphi cnvr 1. - / rx1a nphi phi init 
+    { Fcdf } phi functionx= --> Phinv
+    Phinv swapxy
+  } :setF
+
+  0. :ri
+  0. :rd
+  0. :qqn
+
+  { >xqq
+    xqq mean    --> qq_mean
+    xqq sdev    --> qq_sdev
+    xqq np vqq  --> mp
+    xqq np cnvr --> qqn
+    xqq         --> vqq
+
+    vqq swapxy= sort= swapxy
+
+\   1. --> ri 2. 3. / qqn / --> ri 1. qqn / --> rd
+    1. --> ri 1. 2. / qqn / --> ri 1. qqn / --> rd
+    
+    { swap ! ri Z swap ri rd + --> ri } vqq functionxy !
+
+  } :writing
+
+  {  vline clear
+     vqq xmin dup qq_sdev * qq_mean + --> vline
+     vqq xmax dup qq_sdev * qq_mean + --> vline
+     vline
+  } :normal_line
+
+  {vqq} :reading
+  
+end

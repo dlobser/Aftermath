@@ -1,0 +1,76 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  noise  ( dt t1 size id ---        ) :create
+\ --         (               --- signal ) :reading
+\ --         (        vector ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+
+"noise  		( dt t1 size id --- )" --> classes
+{ "noise"   :classname
+  ""        :Identify --> Identify
+            ^create
+  0  :np --> np
+  0. :t1 --> t1
+  0. :dt --> dt
+  np ceiling2 :np2
+
+  { interpXY } :Interp
+
+  np2 signal  :xn
+  np2 signal  :xr
+  np2 signal  :xi
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                setXaxis  8 Scalex,setLin
+  <linyaxis                setYaxis  8 Scaley,setLin
+  <linlingrid              setGrid
+  { "Time (seconds)"     } setXname
+  { "Acceleration (g's)" } setYname
+  { "Raw Time History"   } setTitle
+  { plotnorm             } setPlot
+  \ ------------------------------------------------------------
+
+} pltclass class :noise
+noise begin
+
+{ "<noise: " Identify + ">" + } :printing
+
+0 vector :psd
+0.       :df
+0        :nphalf
+
+{ >psd
+  np2 2 / 1 +        --> nphalf
+  1. np2 cnvr dt * / --> df
+
+  df 0. nphalf xr init= --> xi
+
+  psd xr                          Interp
+  { 2. / df * sqrt              } xr functiony
+  { drop randomu 2. * pi * pi - } xi functionx
+  xr xi xn complex= rect=         ifft
+  0 np xn dup                     truncate=
+  t1 xn --> t1
+} :writing
+
+{ xn } :reading
+
+{ { interpxy } >Interp } :setLinLin
+{ { interpxY } >Interp } :setLinLog
+{ { interpXy } >Interp } :setLogLin
+{ { interpXY } >Interp } :setLogLog
+{ --> dt               } :setDt
+{ 1. swap / --> dt     } :setSr
+{ --> t1               } :setT1
+{ --> np
+  np ceiling2 --> np2  } :setNp
+
+end
+
+
+
+
+

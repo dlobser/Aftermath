@@ -1,0 +1,170 @@
+
+{ \========================================
+     Public
+  \========================================
+
+  "" :Identify --> Identify
+
+  0.       :intercept
+  0.       :slope
+  0.       :rintercept
+  0.       :rslope
+
+  0.   :xl 0. :yl
+  0.   :xm 0. :ym
+  0.   :xr 0. :yr
+
+  0.   :ryl
+  0.   :rym
+  0.   :ryr
+  100  :maxIterations
+
+  0 vector :vdata
+  0 signal :xdata
+  0 signal :ydata
+  0 signal :residuals
+  0 signal :x
+  0 signal :y
+
+  \========================================
+    Private
+  \========================================
+
+} root class :rrline rrline begin
+
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+0 :n
+0 :n1
+0 :n2
+0 :n3
+0 :iterations
+
+0 signal :xmed
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<rrline:" Identify + ">" + } :printing
+
+  { intercept slope } :reading
+
+  { @ np => vdata,mp => vdata
+    vdata,np @@ => xdata,mp => ydata,mp => residuals,mp
+    vdata calc_line
+
+    1 --> iterations
+    { rslope abs .0000001 gt iterations maxIterations lt and }
+    { 1 +> iterations iterate }while
+
+\    xdata clear
+\    0 1 vdata np 1 - {
+\       vdata index swap fx - => xdata
+\    }for
+\    xdata => residuals
+\    xdata median --> intercept
+\    intercept -1. * residuals + !
+  } :writing
+
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+{ --> maxIterations } :setMaxiterations
+
+{ slope * intercept + } :fx
+
+{ swap fx - } :residual
+
+{ 6 fix cnvs 15 justify " " + } :reportf
+
+\{ sort= dup np 1 + cnvr 2. / over t1 + 1. - swap lookup } :median
+{ @ np => xmed,mp => xmed 0.5 xmed quantile } :median
+
+{ => vdata
+
+  xdata     clear
+  ydata     clear
+  residuals clear
+
+  vdata np 3 / 1 + => x,mp
+  vdata np 3 / 1 + => y,mp
+
+  vdata sort
+
+  vdata xdata copyx
+  vdata ydata copyy
+
+  vdata np --> n
+  n 3 mod 0 eq
+  { n 3 / -->> n1 -->> n2 --> n3 }
+  { n 3 mod 1 eq 
+    { n 3 / -->> n1 -->> n3 1 + --> n2 }
+    { n 3 / -->> n2 1 + -->> n1 --> n3 }ifelse
+  }ifelse
+
+  0       n1 xdata x truncate= median --> xl
+  0       n1 ydata y truncate= median --> yl
+
+  n1      n2 xdata x truncate= median --> xm
+  n1      n2 ydata y truncate= median --> ym
+
+  n1 n2 + n3 xdata x truncate= median --> xr
+  n1 n2 + n3 ydata y truncate= median --> yr
+
+  yr yl - xr xl - /           => slope
+  ym intercept - slope / xm - => intercept
+
+  residuals clear 
+  0 1 vdata np 1 - {
+     vdata index residual --> residuals
+  }for
+  xdata,t1 => residuals,t1
+
+  residuals clear
+  0 1 vdata np 1 - {
+     vdata index swap xm - slope * intercept + - --> residuals
+  }for
+
+  0       n1 residuals y truncate= median --> ryl
+  n1      n2 residuals y truncate= median --> rym
+  n1 n2 + n3 residuals y truncate= median --> ryr
+
+   ryr ryl - xr xl - /         => rslope
+   xm ym intercept - slope / - => rintercept
+
+} :calc_line
+
+{ rslope     +> slope
+  rintercept +> intercept
+
+  residuals clear
+  0 1 vdata np 1 - {
+     vdata index swap slope * intercept + - => residuals
+  }for
+
+   0      n1 residuals y truncate= median --> yl
+  n1      n2 residuals y truncate= median --> ym
+  n1 n2 + n3 residuals y truncate= median --> yr
+  yr yl - xr xl - / --> rslope
+
+  yl rslope xl xm - * -
+  ym                    +
+  yr rslope xr xm - * - + 3. / --> rintercept
+
+} :iterate
+
+end
+
+\------------------------------------------
+end
+

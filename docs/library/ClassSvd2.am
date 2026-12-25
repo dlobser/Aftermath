@@ -1,0 +1,91 @@
+"ClassMatrix" load
+
+{ "" :Identity --> Identity
+
+  0 :kr
+  0 :kc
+
+  0 "X" Matrix obj :X
+  0 "U" Matrix obj :U
+  0 "V" Matrix obj :V
+  0 "W" Matrix obj :W
+
+  0 signal :xpart
+
+} root class :svd2 svd2 begin
+
+\-------------------------------------------------------------
+\- Class variables
+\-------------------------------------------------------------
+
+0 :i
+0 :n
+0 :max_kc
+
+\-------------------------------------------------------------
+\- Intrinsic functions
+\-------------------------------------------------------------
+
+{ "<svd:" Identity + ">" + } :printing
+
+{ X } :reading
+
+{ dup nr --> kr
+  dup nc --> kc
+
+  max_kc 0 le{ kc --> max_kc }if
+
+  kr kc      * X,setSize --> X
+
+  kr kc      * U,setSize
+  kr kc min @* W,setSize
+  kc kc kr min * V,setSize
+
+  kr kc gt{
+    W V X transpose= X *= svd --> U --> V --> W
+    { dup 0. gt{ sqrt }{ ! 0. }ifelse } W,m function
+    partitionSingularities
+    X V *= W inv= *= --> U
+  }{W V X X transpose= *= svd --> U --> V --> W
+
+    { dup 0. gt{ sqrt }{ ! 0. }ifelse } W,m function
+    partitionSingularities
+    X transpose= U *= W inv= *= --> V
+  }ifelse
+} :writing
+
+\-------------------------------------------------------------
+\- Public functions
+\-------------------------------------------------------------
+
+{ --> n
+  W,m nr n min --> n
+  xpart clear 0 1 n 1 - { cnvr --> xpart }for
+  xpart       U U,m partcols
+  xpart       V V,m partcols
+  xpart xpart W W,m partition
+  U W *= V transpose= *= --> X
+} :setPartition
+
+{ xpart clear { cnvr --> xpart }forall
+  xpart       U U,m partcols
+  xpart       V V,m partcols
+  xpart xpart W W,m partition
+  U W *= V transpose= *= --> X
+} :setPartitionList
+
+\-------------------------------------------------------------
+\- Private functions
+\-------------------------------------------------------------
+
+{ W,m nr xpart --> mp
+  xpart clear
+  0 --> i
+  { i W,m nr lt{ i i W,index 0. gt }{false}ifelse }
+  { i cnvr --> xpart i 1 + --> i                  }while
+  xpart       U U,m partcols
+  xpart       V V,m partcols
+  xpart xpart W W,m partition
+} :partitionSingularities
+
+end

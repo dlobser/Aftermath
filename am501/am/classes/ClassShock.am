@@ -1,0 +1,233 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  rshock ( Q f1 f2 nf ---        ) :create
+\ --         (            --- vector ) :reading
+\ --         (     signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"rshock		( Q f1 f2 nf id --- )" --> classes
+{ "rshock"   :classname
+             :Identify
+             ^create
+             :nf 
+             :f2 
+             :f1 
+             :Q    
+  -1         :PRM
+  1          :nri
+  nf vector  :data 
+  nf vector  :data_p
+  nf vector  :data_n
+  { shock2 } :doshock
+  10.        :npsw
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                        setXaxis 6 Scalex,setLin
+  <linyaxis                        setYaxis 6 Scaley,setLin
+  <linlingrid                      setGrid
+  { "Frequency (hz)"             } setXname
+  { "Response (g's)"             } setYname
+  { "Relative Response Spectrum" } setTitle
+  { 1 1 -5 -5                    } setGrid
+  { plotnorm                     } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :rshock
+
+rshock begin
+
+   { "<rshock: " Identify + ">" + } :printing
+   { drop "rshock" } :classname
+
+   { Q  cnvs   "  " + 
+     f1 cnvs + "  " + 
+     f2 cnvs + "  " + 
+     nf cnvs +        
+   } :showparams
+
+   { -1 --> PRM   } :setPrimary
+   {  1 --> PRM   } :setResidual
+   {  0 --> PRM   } :setMaximax
+   { cnvr --> Q   } :setQ
+   { cnvr --> f1  } :setF1
+   { cnvr --> f2  } :setF2
+   { cnvi --> nri } :setNri
+   { >doshock     } :setShock
+   { --> npsw     } :setNpsw
+
+   { cnvi      --> nf 
+     nf data   --> mp
+     nf data_p --> mp
+     nf data_n --> mp
+   } :setNf
+
+   { 1 PRM npsw Q f1 f2 nf nri 8 roll data_p data_n data doshock
+     drop drop drop } :writing
+
+   { data   } :reading
+   { data_p } :pos
+   { data_n } :neg
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  ashock ( Q f1 f2 nf ---        ) :create
+\ --         (            --- vector ) :reading
+\ --         (     signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"ashock		( Q f1 f2 nf id --- )" --> classes
+{ "ashock"   :classname
+             :Identify
+             ^create
+             :nf 
+             :f2 
+             :f1 
+             :Q    
+  -1         :PRM
+  1          :nri
+  nf vector  :data 
+  nf vector  :data_p
+  nf vector  :data_n
+  { shock2 } :doshock
+  8.         :npsw
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                        setXaxis 6 Scalex,setLin
+  <linyaxis                        setYaxis 6 Scaley,setLin
+  <linlingrid                      setGrid
+  { "Frequency (hz)"             } setXname
+  { "Response (g's)"             } setYname
+  { "Absolute Response Spectrum" } setTitle
+  { 1 1 -5 -5                    } setGrid
+  { plotnorm                     } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :ashock
+
+ashock begin
+
+   { "<ashock: " Identify + ">" + } :printing
+
+   { drop "ashock" } :classname
+
+   { Q  cnvs   "  " + 
+     f1 cnvs + "  " + 
+     f2 cnvs + "  " + 
+     nf cnvs +        } :showparams
+
+   { -1 --> PRM   } :setPrimary
+   {  1 --> PRM   } :setResidual
+   {  0 --> PRM   } :setMaximax
+   { cnvr --> Q   } :setQ
+   { cnvr --> f1  } :setF1
+   { cnvr --> f2  } :setF2
+   { cnvi --> nri } :setNri
+   { >doshock     } :setShock
+   { --> npsw     } :setNpsw
+
+   { cnvi      --> nf 
+     nf data   --> mp
+     nf data_p --> mp
+     nf data_n --> mp
+   } :setNf
+
+
+   { 0 PRM npsw Q f1 f2 nf nri 8 roll data_p data_n data doshock
+     drop drop drop } :writing
+
+   { data   } :reading
+   { data_p } :pos
+   { data_n } :neg
+
+end
+
+\ --------------------------------------------------------------
+\ --
+\ --  shock ( Q f1 f2 nf ---        ) :create
+\ --        (            --- vector ) :reading
+\ --        (     signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+
+"shock		( Q f1 f2 nf id --- )" --> classes
+{ "shock"    :classname
+             :Identify
+             ^create
+             :nf 
+             :f2 
+             :f1 
+             :Q    
+  -1         :PRM
+  0          :AbsRel
+  0          :Sign
+  1          :nri
+  nf vector  :data 
+  nf vector  :data_p
+  nf vector  :data_n
+  { shock2 } :doshock
+  8.         :npsw
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis               setXaxis 6 Scalex,setLin
+  <linyaxis               setYaxis 6 Scaley,setLin
+  <linlingrid             setGrid
+  { "Frequency (hz)"    } setXname
+  { "Response (g's)"    } setYname
+  { "Response Spectrum" } setTitle
+  { 1 1 -5 -5           } setGrid
+  { plotnorm            } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :shock
+
+shock begin
+
+   { "<shock: " Identify + ">" + } :printing
+
+   { drop "shock" } :classname
+
+   { Q  cnvs   "  " + 
+     f1 cnvs + "  " + 
+     f2 cnvs + "  " + 
+     nf cnvs +        } :showparams
+
+   {   -1 --> PRM    } :setPrimary
+   {    1 --> PRM    } :setResidual
+   {    0 --> PRM    } :setMaximax
+
+   {    0 --> AbsRel } :setAbsolute
+   {    1 --> AbsRel } :setRelative
+
+   {    1 --> Sign   } :setPositive
+   {    0 --> Sign   } :setPosNeg
+   {   -1 --> Sign   } :setNegative
+
+   { cnvr --> Q      } :setQ
+
+   { cnvi --> nri    } :setNri
+   { cnvr --> f1     } :setF1
+   { cnvr --> f2     } :setF2
+   { cnvi      --> nf 
+     nf data   --> mp
+     nf data_p --> mp
+     nf data_n --> mp
+   } :setNf
+   { >doshock     } :setShock
+   { --> npsw     } :setNpsw
+
+
+   { AbsRel PRM npsw Q f1 f2 nf nri 8 roll data_p data_n data doshock 
+     drop drop drop } :writing
+
+   [
+   [ { 0 gt } { data_p } ]
+   [ { 0 eq } { data   } ]
+   [ { 0 lt } { data_n } ]
+   ] :SignCase
+
+   { data   } :maximax
+   { data_p } :pos
+   { data_n } :neg
+
+   { Sign SignCase case } :reading
+
+end

@@ -1,0 +1,51 @@
+\----------------------------------------------------------------
+\- gmtimei - inverse of the "gmtime" function
+\----------------------------------------------------------------
+
+"JanFebMarAprMayJunJulAugSepOctNovDec"  :_Months
+[ ]                                     :_MonthDays
+[ 31 28 31 30 31 30 31 31 30 31 30 31 ] :_MonthDays3
+[ 31 29 31 30 31 30 31 31 30 31 30 31 ] :_MonthDaysLeap
+
+[ ] :_Scard
+[ ] :_L
+0   :_i
+0   :_iyr
+0   :_imonth
+0   :_iday
+0   :_ihr
+0   :_imin
+0   :_isec
+0   :_ndays
+0   :_nsecs
+
+{ >_L _Scard clear " " parse={ --> _Scard }repeat _Scard reverse } :get_Scard
+
+{ get_Scard
+  _Scard[1] _Months swap findi 3 / --> _imonth
+  _Scard[2] cnvi                   --> _iday
+  _Scard[3] ":" parse         cnvi --> _isec cnvi --> _imin cnvi --> _ihr
+  _Scard[4] cnvi                   --> _iyr
+
+  0
+  1970 1 _iyr 1 - { --> _i
+     _i 4 mod 0 eq{366}{365}ifelse +
+  }for
+  --> _ndays
+
+  _iyr 4 mod 0 eq { _MonthDaysLeap }{ _MonthDays3 }ifelse >_MonthDays
+  0 1 _imonth 1 - { --> _i
+    _MonthDays[_i] +> _ndays
+  }for
+
+  _iday 1 - +> _ndays
+
+  0 --> _nsecs
+  _ndays 86400 *  +> _nsecs
+  _ihr    3600 *  +> _nsecs
+  _imin     60 *  +> _nsecs
+  _isec           +> _nsecs
+  _nsecs
+
+} :gmtimeinv
+

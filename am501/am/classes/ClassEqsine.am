@@ -1,0 +1,144 @@
+"ClassSystem"       load
+"ClassShock"        load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  eqsine ( Q nf id ---        ) :create
+\ --         (         --- vector ) :reading
+\ --         (  vector ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"eqsine 	( nf id --- )" --> classes
+{ "eqsine"   :classname
+             :Identify
+             ^create
+  0. :Q --> Q
+
+  0. :fmin
+  0. :fmax
+  0. :fdel
+  0  :nf
+  0  :nsteps
+1000 :ncont
+
+  0 signal :xin
+
+    0 vector :vin
+    0 vector :vextrema
+    0 vector :spectrumES
+    0 vector :spectrumEdges
+ncont vector :spectrumCont
+
+   Q -1. 100. 100 "xshk" ashock obj :xshk
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                        setXaxis 6 Scalex,setLin
+  <linyaxis                        setYaxis 6 Scaley,setLin
+  <linlingrid                      setGrid
+  { "Frequency (hz)"             } setXname
+  { "Acceleration (g's)"         } setYname
+  { "Equivalent Sine Response"   } setTitle
+  { 1 1 -5 -5                    } setGrid
+  { plotnorm                     } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :eqsine eqsine begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+0  :i
+0  :j
+0. :Max
+0. :fa
+0. :fb
+0. :fc
+0. :fd
+0. :ya
+0. :yb
+0. :yc
+
+0 signal :g
+0 vector :vs
+
+\---------------------------------------------------------------
+\- Intrinsic functions
+\---------------------------------------------------------------
+
+{ "<eqsine:" Identify + ">" + } :printing
+
+{ spectrumES } :reading
+
+{ @ np xin --> mp -->> xin --> xshk
+  xshk np vin --> mp xshk --> vin
+
+  vin np g        --> mp
+  vin np vs       --> mp
+  vin np vextrema --> mp
+
+  0.            g vin sspline
+  spectrumEdges g vin ssplintxv
+  spectrumCont  g vin ssplintxv
+  vextrema      g vin ssplineextrema
+
+  0 1 spectrumES np 1 - { --> i
+    i     spectrumES  index ! --> fc
+    i     spectrumEdges index   --> ya --> fa
+    i 1 + spectrumEdges index   --> yb --> fb
+    fa vin xmin lt{ vin xmin --> fa fa g vin ssplintx --> ya }if
+    fb vin xmax gt{ vin xmax --> fb fb g vin ssplintx --> yb }if
+
+    ya yb max --> Max
+    fc Max --> spectrumES[ i ]
+    0 1 vextrema np 1 - { --> j
+      vextrema[ j ] swap fa fb within{ --> yc
+         spectrumES[ i ] yc max --> spectrumES[ i ]
+      }{!}ifelse
+    }for
+  }for
+  1. Q / spectrumES *
+
+} :writing
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ --> nsteps --> fmax --> fdel --> fmin
+
+  fmax fmin - fdel / nint nsteps * xshk,setNf
+  fmax                             xshk,setF2
+  fmin fdel nsteps cnvr / + -1. *  xshk,setF1
+                                   xshk,setPrimary
+
+  fmax fmin - fdel / nint --> nf
+  nf     spectrumES  --> mp spectrumES  clear
+  nf 1 + spectrumEdges --> mp spectrumEdges clear
+
+  fmax fmin - ncont 1 - cnvr / --> fd
+  0 1 ncont 1 - { --> i
+    i cnvr fd * fmin + 0. --> spectrumCont
+  }for
+
+  fmin 0. --> spectrumEdges
+  0 1 nf 1 - { --> i
+    i cnvr fdel * fmin +
+    @ fdel 2. / + 0. --> spectrumES
+    fdel +        0. --> spectrumEdges
+  }for
+
+} :setFrequencies
+
+{ --> Q } :setQ
+{ --> ncont 
+  ncont spectrumCont --> mp } :setNcont
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ 2 pick gt rot rot gt and } :within
+
+\---------------------------------------------------------------
+end

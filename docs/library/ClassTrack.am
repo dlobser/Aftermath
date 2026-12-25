@@ -1,0 +1,116 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassFilter"       load
+
+{ "tracking" :classname
+  ""         :Identify --> Identify
+  ^create
+
+    0 signal :xi
+    0 signal :g
+  100 vector :z
+    0 vector :z1
+
+  0.  :fa
+  1.  :fb
+  12  :nu1
+  13  :nu2
+  0.  :Dt
+  0.  :T1
+  0.  :y1
+  0.  :y2
+  0.1 :alpha
+
+  fa fb nu1 nu2 32 "xf" filter obj :xf
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  6 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time (seconds)"        } setXname
+  { "Frequency (hz)"        } setYname
+  { "Tracking Frequency"    } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :tracking tracking begin
+
+\-----------------------------------------------------------------------------
+\- Class variables
+\-----------------------------------------------------------------------------
+
+0 :i
+
+\-----------------------------------------------------------------------------
+\- Implicit functions
+\-----------------------------------------------------------------------------
+
+{ "<tracking:" Identify + ">" + } :printing
+{ z1                            } :reading
+
+{ >xi
+  xi np @ --> xf,size xf,fout --> mp
+
+  xi --> xf
+
+  z clear
+  xi dt   --> Dt
+  xi t1   --> T1
+  0.      --> y1
+
+  0 --> i
+  { xf[ i ] --> y2 y1 y2 * 0. ge }{ i 1 + --> i y2 --> y1 }while
+
+  i cnvr Dt * T1 + --> x1
+  0. y1 - y2 y1 - / Dt * x1 + Dt - --> x1 y2 --> y1
+  i 1 + --> i
+  
+  i 1 xf np 1 - { --> i
+    xf[ i ] --> y2
+    y2 y1 * 0. lt{
+       i cnvr Dt * T1 + --> x2
+       0. y1 - y2 y1 - / Dt * x2 + Dt - --> x2
+       x2 1. x2 x1 - 2. * / within{ pushz }if
+       x2 --> x1
+    }if
+    y2 --> y1
+  }for
+  z np z1 --> mp z --> z1
+  z np g  --> mp
+  alpha g z1 sspline
+
+} :writing
+
+\-----------------------------------------------------------------------------
+\- Public functions
+\-----------------------------------------------------------------------------
+
+{ --> fa  fa  xf,setF1  } :setF1
+{ --> fb  fb  xf,setF2  } :setF2
+{ --> nu1 nu1 xf,setNu1 } :setNu1
+{ --> nu2 nu2 xf,setNu2 } :setNu2
+{ --> alpha             } :setAlpha
+
+{ z1 } :smoothed
+{ z  } :unsmoothed
+
+\-----------------------------------------------------------------------------
+\- Private functions
+\-----------------------------------------------------------------------------
+
+{ z np z mp ge{
+    z np z1 --> mp z --> z1
+    z mp 2 * z --> mp
+    z1 --> z
+  }if
+  --> z
+} :pushz
+
+{ dup --> fc
+  fc fa ge fc fb le and
+  { true }
+  { !! false }ifelse
+} :within
+
+\-----------------------------------------------------------------------------
+end
+

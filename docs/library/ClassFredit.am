@@ -1,0 +1,178 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassPsd"          load 
+
+\ --------------------------------------------------------------
+\ --
+\ --  fredit ( f1 f2 nu size  ---        ) :create
+\ --         (                --- signal ) :reading
+\ --         (         signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"fredit		( nu size id --- )" --> classes
+{ "fredit"            :classname
+                      :Identify
+                      ^create
+                      :size
+  0                   :nu --> nu
+  0.                  :f2 --> f2
+  0.                  :f1 --> f1
+  0.                  :fpa
+  0.                  :fpb
+  0                   :nu1 nu      --> nu1
+  0                   :nu2 nu1 1 + --> nu2
+  false               :copyphase?
+  1 signal            :fx                   \ input signal
+  nu2 pow2 signal     :tf                   \ transfer function
+  nu2 pow2 2 * signal :xb                   \ buffer (for "filter")
+  size signal         :fout                 \ output signal
+  { interpxY }        :Interpolation
+  true                :Line?
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                   setXaxis  8 Scalex,setLin
+  <linyaxis                   setYaxis  8 Scaley,setLin
+  <linlingrid                 setGrid
+  { "Time (seconds)"        } setXname
+  { "Acceleration (g's)"    } setYname
+  { "Filtered Time History" } setTitle
+  { plotnorm                } setPlot
+  \ ------------------------------------------------------------
+
+1 vector :reg
+  
+} pltclass class :fredit fredit begin
+
+   { "<fredit: " Identify + ">" + } :printing
+
+   1 signal :xt      xt  :xp
+   1 signal :yt      yt  :xpr
+   1 signal :yt1     yt1 :xpi
+   1 signal :yt2     yt2 :xpi2
+   1 signal :xbuff
+   1 vector :v1
+   1 vector :v2
+  10 vector :v
+
+   0  :i
+   0  :np1
+   0  :np2
+   0  :ns
+   0. :factor
+   5. :fband
+   0. :T1
+   0. :Sdev
+   3  :order
+
+  1 1 "gxx" autopsd obj :gxx
+         10 matrix      :coef1
+         10 matrix      :coef2
+
+  { drop "fredit" } :classname
+
+  { nu   cnvs + "  " + 
+    size cnvs +        } :showparams
+
+  { { interpxy } >Interpolation                       } :setLinLin
+  { { interpxY } >Interpolation                       } :setLinLog
+  { { interpXy } >Interpolation                       } :setLogLin
+  { { interpXY } >Interpolation                       } :setLogLog
+  { true  --> Line?                                   } :setStraightLine
+  { false --> Line?                                   } :setRegression
+  { --> fband                                         } :setFband
+  { --> order                                         } :setOrder
+  { cnvi --> nu1                                      } :setNu
+  { nu                                                } :getNu
+  { --> fpa f2 f1 - fpa + --> fpb true --> copyphase? } :setCopyphase
+
+  { >fx fx t1 --> T1
+    nu      --> nu1 nu1 pow2 --> np1
+    nu1 1 + --> nu2 nu2 pow2 --> np2
+
+    fx np np1 + 
+    dup xbuff --> mp 
+    fx dt 0. np1 2 / xbuff init fx append pad drop 
+    buildtf
+    nu1   nu2 
+    xb    tf 
+    xbuff fout filter drop
+    copyphase? { fout copyphase drop } if
+    T1 fout --> t1
+  } :writing
+
+  { fout } :reading
+
+  { reg } :regression
+
+  { order f1 fband - f1 yt1 subset coef1 regression drop yt1 reset drop
+    order f2 f2 fband + yt1 subset coef2 regression drop yt1 reset drop
+    v clear
+    f1 f1 coef1 poly v put
+    f2 f2 coef2 poly v put
+    f1 f2 yt1 subset drop
+    v yt1 zero Interpolation reset yt2 yt complex rect drop
+  } :editFft
+
+  { f1 fband - f1 yt1 subset np yt1 reset drop
+    f2 f2 fband + yt1 subset np yt1 reset drop
+    dup v1 --> mp + v --> mp
+
+    f1 fband - f1 yt1 subset --> v  yt1 reset drop
+    f2 f2 fband + yt1 subset --> v1 yt1 reset drop
+
+    v v1 append drop
+
+    order v coef1 regression drop
+
+    f1 fband - f2 fband + yt1 subset np reg --> mp yt1 --> reg 
+    yt1 reset drop
+    { coef1 poly dup * } reg functionx drop
+
+    { coef1 poly } f1 f2 yt1 subset functionx reset drop
+    yt1 yt2 yt complex rect drop
+  } :editFftRegression
+
+  { np2 xt  --> mp
+    np2 yt  --> mp
+    np2 yt1 --> mp
+    np2 yt2 --> mp
+
+    fx np cnvr xbuff np cnvr / sqrt --> factor
+
+    xbuff np np1 / --> ns ns gxx,setNavg
+
+    xbuff --> gxx 
+    { sqrt } gxx functiony --> xt --> yt1 --> yt2 zero drop
+    xt yt2 xt complex rect drop
+    Line? { editFft } { editFftRegression } ifelse
+
+    2. nu2 yt xt / ifft mpad * fft --> tf drop
+    factor tf * drop
+
+  } :buildtf
+
+  { >xp
+
+    xp np   --> NP
+    xp sdev --> Sdev
+
+\   NP ceiling2 xp   --> mp
+    NP ceiling2 xpr  --> mp
+    NP ceiling2 xpi  --> mp
+    NP ceiling2 xpi2 --> mp
+
+    NP ceiling2 xp zeropad fft polar  dup
+    --> xpr real                      drop
+    --> xpi imaginary --> xpi2        ;
+    f1  f2  xpi  subset               ;
+    fpa fpb xpi2 subset --> xpi       ;
+    xpi  reset                        ;
+    xpi2 reset                        ;
+    xpr xpi xp complex rect ifft      ;
+    0 NP xp xp truncate               ;
+    Sdev xp sdev / xp *               
+  } :copyphase
+  
+
+end
+

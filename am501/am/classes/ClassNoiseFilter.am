@@ -1,0 +1,78 @@
+"ClassFilter" load
+
+{ "" :Identify --> Identify
+
+  0  :Np --> Np
+  .0 :Dt   --> Dt
+  0. :df
+  0  :nphalf
+
+  0 signal :xnoise
+  0 vector :gxx
+
+  0. 10. 12 13 Np 2 * "xf" filter obj :xf
+
+  13 pow2 signal :xr
+  13 pow2 signal :xi
+  13 pow2 signal :tf
+
+  { interpXY } :Interp
+
+} root class :noisefilter noisefilter begin
+
+\---------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------
+
+0 :n
+
+\---------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------
+
+{ "<noisefilter:" Identify + ">" + } :printing
+
+{ xnoise } :reading
+
+{ dup np gxx --> mp --> gxx
+  buildTf tf xf,setTf
+  xf,nu2 pow2 xf,nu1 pow2 - Np + --> n
+  n xnoise --> mp
+  xnoise clear n{ randomg --> xnoise }repeat
+  -1. xnoise --> t1
+  Dt  xnoise --> dt
+  1. xnoise dt / 2. / sqrt xnoise *
+  xnoise --> xf xf --> xnoise
+  0. xnoise --> t1
+} :writing
+
+\---------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------
+
+{ dup np gxx --> mp --> gxx } :setSpectrum
+{ { interpxy } >Interp      } :setLinLin
+{ { interpxY } >Interp      } :setLinLog
+{ { interpXy } >Interp      } :setLogLin
+{ { interpXY } >Interp      } :setLogLog
+{ --> Np Np xf,setSize      } :setNp
+
+\---------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------
+
+{ xf,nu1 pow2 1 +            --> nphalf
+  1. xf,nu2 pow2 cnvr Dt * / --> df
+  df 0. nphalf xr init=      --> xi
+  gxx xr Interp  
+  { @ 0. lt{ ! 0. }if sqrt } xr functiony
+  xr xi tf complex
+  0. tf --> t1
+  df tf --> dt
+} :buildTf
+
+
+\---------------------------------------------------------
+end
+
+

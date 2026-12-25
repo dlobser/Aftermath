@@ -1,0 +1,260 @@
+"ClassFreqresponse" load
+
+\-----------------------------------------------------------------------------
+\- Program Description
+\- 
+\-----------------------------------------------------------------------------
+
+{ ""         :identity --> identity
+
+          0  :i
+          0  :i1
+          0  :i2
+          0  :iedit
+          0  :j
+          0  :k
+          0  :nc
+          0  :nc1
+          0  :nrho
+          0  :nspec
+          0. :editLevel
+          0. :hi
+          0. :lo
+          0. :mu
+          0. :muvar
+          0. :var
+          0. :x1
+          0. :x2
+       false :standardize?
+
+    0 signal :residuals
+    0 signal :rho
+    0 signal :rho2
+    0 signal :x
+    0 signal :xdum
+    0 signal :xe
+    0 signal :xraw
+    0 signal :y
+
+    0 matrix :R
+    0 matrix :RI
+    0 matrix :r
+
+    0 signal :xespec
+    0 signal :xspec
+    0 signal :yspec
+
+ 100000 vector :Rejects
+
+  50000 "frf" freqresponse obj :frf 2 frf,setNavg "Hanning" frf,setWindow
+
+    0 signal :MAspectrum
+
+   100 signal :coef
+   100 signal :Model
+
+
+} root class :TS TS begin
+
+\-----------------------------------------------------------------------------
+\- Implicit functions
+\-----------------------------------------------------------------------------
+
+  { "<TS:" identity + ">" + } :printing
+
+  { y                       } :reading
+
+  { Forecast                } :writing
+
+\-----------------------------------------------------------------------------
+\- Public functions
+\-----------------------------------------------------------------------------
+
+  { --> nrho nrho nc + rho --> mp   } :setNrho
+  { --> nc nc 1 - --> nc1           } :setNc
+  { over over max --> hi min --> lo } :setTrigger
+  { true  --> standardize?          } :setStandardizeResidualsOn
+  { false --> standardize?          } :setStandardizeResidualsOff
+  { --> x2 --> x1                   } :setRange
+
+  {    dup np x  --> mp -->  x       
+    x  dup np xe --> mp -->> xe zero } :setX
+
+  { Rejects clear
+    xe      clear 
+    0. --> editLevel
+    0. --> x1
+    0. --> x2         } :clear
+
+  { >xraw
+
+    xraw np xe --> mp
+    xe np xraw np ne { xraw -->> xe zero 0. --> editLevel }if
+    nc xe ars_acfsize setNrho
+    nrho xe xraw rho autocor
+  } :calcACF
+
+  { >xraw
+    xraw np xe --> mp
+    xe np xraw np ne { xraw --> xe zero 0. --> editLevel }if
+\   nc xe ars_acfsize setNrho
+    nrho xe xraw rho autocor
+  } :calcACF2
+
+  { >xraw
+    xraw np xe --> mp
+    xe np xraw np ne { xraw -->> xe zero 0. --> editLevel }if
+    2050 rho  --> mp
+    2050 rho2 --> mp
+    rho clear
+    0 xe xraw rho autocor ! 2 rho --> np
+    "AMPATH" getenv "/lowpass.wtp" +
+    "rho" "N2048" rho2 rtape
+    rho rho2 append
+  } :getACF
+
+  { >xraw
+    xraw np x         --> mp
+    xraw np y         --> mp
+    xraw np residuals --> mp
+    xraw np xe        --> mp
+    xraw              --> x
+
+    xe x np ne{ x np xe --> np }if
+
+    nc rho xe x y ars_forecast
+    y x -->> residuals -
+    0. xe residuals ars_set
+    0 1 nc 1 - { 0. swap residuals --> index }for
+    residuals np nc - 1 residuals np 1 - { 0. swap residuals --> index }for
+\   nc residuals np nc 2 * - residuals @truncate
+    standardize?{
+      1. residuals sdev / residuals *
+    }if
+  } :Forecast
+
+  { >xraw
+    xraw np x --> mp xraw --> x
+    x np y         --> mp
+    x np residuals --> mp
+    x np xe        --> mp
+x --> xe 0. xe *
+    nc rho xe x ars_edit
+    xe xraw Rejects ars_rejects
+    x
+  } :Edit
+
+  {Edit} :Edit2
+
+  {
+    >xraw
+    xraw np x --> mp xraw --> x
+    x np y         --> mp
+    x np residuals --> mp
+    x np xe        --> mp
+    lo hi lt{
+       1. editLevel + --> editLevel
+       x1 x2 eq{
+          0 x np editLevel lo hi x xe ars_trigger 
+       }{
+          x1 x2  editLevel lo hi x xe ars_trigger
+       }ifelse
+    }if
+  } :Trigger
+
+  { >xraw
+    xraw np x --> mp xraw --> x
+    x np y         --> mp
+    x np residuals --> mp --> residuals
+    x np xe        --> mp
+    lo hi lt{
+       1. editLevel + --> editLevel
+       x1 x2 eq{
+          0 x np editLevel nc lo hi x residuals xe ars_residualtrigger 
+       }{
+          x1 x2  editLevel nc lo hi x residuals xe ars_residualtrigger
+       }ifelse
+    }if
+  } :TriggerResidual
+
+  { editLevel 1. + --> editLevel
+    residuals imax residuals imin abs rot abs gt { swap! }{ ! }ifelse --> iedit
+    iedit editLevel swap xe --> index
+    nc -1 * 1 nc { iedit + residuals 0. rot rot --> index }for
+  } :getMaxResidual
+
+\-----------------------------------------------------------------------------
+\- Spectrum by simulation
+\-----------------------------------------------------------------------------
+
+  { --> nspec frf,setNavg
+    nspec xespec --> mp
+    nspec xspec  --> mp
+    nspec yspec  --> mp
+    xspec np nspec lt{
+       nspec xspec --> mp
+       1. 0. nspec xspec  init
+       { !randomg} xspec  functiony
+    }{
+       xspec np nspec gt{ nspec xspec --> np }if
+    }ifelse
+    1. 0. nspec xespec init
+    x dt xspec --> dt
+
+    nc rho xespec xspec yspec ars_forecast
+    xspec yspec --> frf
+    
+  } :calcSpectrum
+
+  { frf } :spectrum
+
+\-----------------------------------------------------------------------------
+\- Spectrum by analysis
+\-----------------------------------------------------------------------------
+
+  { Model clear
+    1 1 nc{      cnvr --> Model }for
+    1 1 nc{ -1 * cnvr --> Model }for
+    Model rho xe x coef ars_coefficients
+  } :coefficients
+
+  { setX
+    x calcACF
+\   x getACF
+    coefficients
+    coef
+  } :calcCoef
+
+0. :RHO
+0. :re
+0. :im
+0. :freq
+2. pi * :pi2
+
+  { --> nspec
+    nspec MAspectrum --> mp
+    1. x dt / 2. / nspec 1 - cnvr / 0. nspec MAspectrum init
+    coefficients
+    { --> freq
+      0. --> re
+      0. --> im
+      0 1 nc 2 * 1 - { --> i
+         i Model index freq * pi2 * 400. / dup cos i 1 + coef index * re + --> re
+                                               sin i 1 + coef index * im + --> im
+      }for
+\     1. re + --> re
+\     re re * im im * + rho[ 1 ] *
+      re re * im im * + sqrt
+    } MAspectrum functionx
+    MAspectrum
+  } :SpectrumX
+    
+\-----------------------------------------------------------------------------
+\- Private functions
+\-----------------------------------------------------------------------------
+
+end
+
+
+
+

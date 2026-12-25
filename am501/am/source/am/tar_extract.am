@@ -1,0 +1,44 @@
+\-------------------------------------------------------------------
+\- Get the am401.tar file from the Edison.
+\- This will make a copy of the current am401 directory
+\- as am401_old, deleting the previous copy if necessary. It will
+\- then extract the contents of the tar file and then deleted the
+\- tar file.
+\-------------------------------------------------------------------
+
+\-------------------------------------------------------------------
+
+"am.tar" file? not{
+   "Need to get the am.tar file first. Stopping." view
+   stop
+}if
+
+\-------------------------------------------------------------------
+
+"../am_old" file?{
+   "Deleting the am_old directory."               view
+   "rm -rf ../am_old" system
+}if
+
+\-------------------------------------------------------------------
+
+"Saving a copy of the current am into ../am_old." view
+"../am_old" file?{
+   "rm -rf ../am_old"   system
+}if
+"mkdir ../am_old"       system
+"mv * ../am_old"        system
+"mv ../am_old/am.tar ." system
+
+\-------------------------------------------------------------------
+
+"Extracting the contents of the new am.tar file." view
+"tar xvf  am.tar"       system
+
+\-------------------------------------------------------------------
+
+"Deleting the tar file."                             view
+"rm       am.tar" system
+
+\-------------------------------------------------------------------
+

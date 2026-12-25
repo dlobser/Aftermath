@@ -1,0 +1,12 @@
+
+    matrix :mat1
+    matrix :mat2
+100 signal :x
+
+10 6 zeroes => mat1
+{randomg +} mat1 function =>> mat1 => mat2
+
+x clear 0 1 19{ cnvr 100. + => x}for
+
+4 x mat2 copyc
+2 x mat2 copyr

@@ -1,0 +1,25 @@
+\-------------------------------------------------------------------
+\- Create a new tar file for the am401 directory after having made
+\- edits to the code so that the tar file can be copied over the the
+\- Edison computer for compilation.
+\-
+\- This will make a copy of the current am401 directory
+\- as am401_old, deleting the previous copy if necessary. It will
+\- then extract the contents of the tar file and then deleted the
+\- tar file.
+\-------------------------------------------------------------------
+
+\-------------------------------------------------------------------
+
+"am.tar" file? {
+   "Deleting the existing am.tar file." view
+   "rm am.tar" system
+}if
+
+\-------------------------------------------------------------------
+
+"Creating the new am.tar file."         view
+"tar cvf  am.tar ." system
+
+\-------------------------------------------------------------------
+

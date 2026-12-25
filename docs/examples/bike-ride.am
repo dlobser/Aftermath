@@ -1,0 +1,74 @@
+\ title: Where you are, there you go
+\ tag: Mountain bike
+\ blurb: Eight seconds of a rocky descent from a handlebar accelerometer: the ride itself, its spectrum, and the shock spectrum of the rock strikes.
+\
+\ The data here is synthetic, built to look like a handlebar accelerometer
+\ on a mountain descent: pedalling, trail chatter, a rock garden, three
+\ square-edged hits and one drop. Swap in a real recording with "aread".
+
+"ClassPlots" load
+"ClassPsd"   load
+"ClassShock" load
+1066 --> randomseed
+
+8192 signal :ride
+.001 0. 8192 ride init         \ 1000 samples a second, a bit over 8 s
+
+\ ---- trail chatter, rougher in the rock garden from 3 to 5.5 seconds
+{ dup 3. gt swap 5.5 lt and { 1.6 }{ 0.45 }ifelse randomg * } ride functionx
+
+\ ---- the rider pumping at about 2 hz
+0.4 2.2 0. ride sin
+
+\ ---- a square-edged hit rings the fork at 38 hz and dies away
+0. :t0
+0. :amp
+{ --> amp --> t0
+  { swap t0 -
+    dup 0. lt { ! }{ dup -18. * exp swap 238.76 * sin * amp * + }ifelse
+  } ride functionxy
+} :strike
+
+3.2  9. strike
+3.9 14. strike
+4.6  7. strike
+
+\ ---- the drop at 6.5 seconds: an 11 g half-sine, 30 ms long
+{ swap 6.5 -
+  dup 0. ge over .03 lt and { 104.72 * sin 11. * + }{ ! }ifelse
+} ride functionxy
+
+\ ---- the numbers
+8 1024 "ride" autopsd obj :P
+ride --> P
+
+10. 5. 450. 90 "ride" ashock obj :S
+ride --> S
+
+2 fix
+"Hardest hit:        " ride amax cnvs + " g" + view
+"Overall level:      " P,overall cnvs + " g rms" + view
+"Worst-case response " S max cnvs + " g (Q = 10)" + view
+
+\ ---- one page: the ride on top, spectrum and shock spectrum underneath
+plotL12 subplot obj :top
+plotL34 subplot obj :left
+plotL44 subplot obj :right
+{ "Time (seconds)"     } top,setXname
+{ "Acceleration (g's)" } top,setYname
+{ "Where you are, there you go" } top,setTitle
+
+3 S,Scalex,setLog
+2 S,Scaley,setLog
+
+"ride" StartPlot
+   thinline color_forestgreen ride --> top
+   closeplot
+   P,plt --> left
+   mediumline color_slateblue P --> left
+   closeplot
+   S,plt --> right
+   thickline color_burgundy S --> right
+   closeplot
+FinishPlot
+FinishPlots

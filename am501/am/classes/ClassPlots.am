@@ -1,0 +1,660 @@
+true  :ClassPlots?
+
+"ClassDefaultplots"  load
+"ClassScale"         load
+"ClassPlots_env"     load
+"ClassPlots_eps"     load
+"ClassPlots_fonts"   load
+"ClassPlots_frame"   load
+"ClassPlots_lines"   load
+"ClassPlots_colors"  load
+"ClassPlots_subplot" load
+"ClassPlots_tags"    load
+"ClassPlots_manage"  load
+setupManagePlots
+
+\ ***************************************************
+\ *
+\ * "plt" words use values from the database variables
+\ * and write to the postscript plot file
+\ *
+\ ***************************************************
+
+{ $C   } :C
+{ $L   } :L
+{ $R   } :R
+{ $C0  } :C0
+{ $L0  } :L0
+{ $R0  } :R0
+{ $CN  } :CN
+{ $-   } :_
+{ $--  } :__
+{ $--- } :___
+{ $|   } :|
+{ $||  } :||
+{ $||| } :|||
+
+{ "land" plt } :pltland
+{ "port" plt } :pltport
+
+{ "1 -1 1 setjustify"             plt
+  " 0.0 0.05 .003 false setTable" plt
+  "[ [ 8 "                        plt
+  "(" swap + ")" +                plt
+  "] ] "                          plt
+  .landmode
+  { "10.7 .3 textbox" }
+  { " 8.2 .3 textbox" } ifelse plt
+  closeplot                                         } :pltlrstamp
+
+\ pltsetframe   ( --- )
+{ 5 fixin
+  .fx1 cnvs plt
+  .fy1 cnvs plt
+  .fx  cnvs plt
+  .fy  cnvs plt
+  .frame?{ 1 }{ 0 }ifelse cnvs " point setframe" + plt fixout } :pltsetframe
+
+\ pltdrawframe  ( --- )
+{ .frame? {
+    .opaque? 
+    { "drawFrame" }
+    { "drawframe" }ifelse plt
+  }if                                               } :pltdrawframe
+
+{ "Helvetica" plt                                   } :pltHelvetica
+{ "Roman" plt                                       } :pltRoman
+
+{ 3 fixin
+  .lthick  cnvs plt
+  .ldash   cnvs plt
+  .lgray   cnvs plt
+  .symbol  cnvs plt
+  .symsize cnvs plt
+  .symfill cnvs plt
+  "setline"     plt fixout
+  .shapes?   { "shapes " .lgray 4 fix cnvs + " PlotDict begin /dbpolygray Store end" + plt } if
+  .sticks?   { "sticks"         plt } if
+  .polygons? { "cpolygons"      plt } if            } :pltsetline
+
+\ pltsetjust    ( jx jy jj --- )
+{ .jx cnvs plt
+  .jy cnvs plt
+  .jj cnvs plt
+  "setjustify" plt                                  } :pltsetjustify
+
+\ pltsetaxes    ( --- )
+{ -5 fixin
+  .xo cnvs plt
+  .xd cnvs plt
+  .xm cnvs plt
+  .yo cnvs plt
+  .yd cnvs plt
+  .ym cnvs plt
+  "setaxes" plt fixout                              } :pltsetaxes
+
+\ pltdrawaxes   ( --- )
+{ "PlotDict begin /ihgt " .ihgt cnvs + " point store end"  + plt
+  .axes? { "drawaxes" plt } if                      } :pltdrawaxes
+
+{ pltsetaxes "drawaxes" plt                         } :pltredrawaxes
+
+\ pltsetgrid    ( --- )
+{ .xmajor cnvs plt
+  .ymajor cnvs plt
+  .xminor cnvs plt
+  .yminor cnvs plt
+  "setgrid"    plt                                  } :pltsetgrid
+
+\ plttextblock  
+\ ( [ [ size string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  pltsetjustify  4 fixin
+  "0 " .Tborder cnvs +  " 0 false setTable" + plt
+  write
+  .xtext cnvs    plt
+  .ytext cnvs    plt
+  " tableblock"  plt fixout                         } :plttextblock
+
+\ plttextblockccw  
+\ ( [ [ size string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  pltsetjustify  4 fixin
+  "0 " .Tborder cnvs +  " 0 false setTable" + plt
+  write
+  "90 setAngle"   plt
+  .xtext cnvs     plt
+  .ytext cnvs     plt
+  " tableblock"   plt fixout
+} :plttextblockccw
+
+\ plttextblockcw  
+\ ( [ [ size string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  pltsetjustify  4 fixin
+  "0 " .Tborder cnvs +  " 0 false setTable" + plt
+  write
+  "270 setAngle"   plt
+  .xtext cnvs     plt
+  .ytext cnvs     plt
+  " tableblock"   plt fixout
+} :plttextblockcw
+
+\ plttextblock  
+\ ( [ [ size string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  rePort180
+  11.0 .xtext - 
+       .ytext   --> .xtext --> .ytext
+  pltsetjustify  4 fixin
+  "0 " .Tborder cnvs +  " 0 false setTable" + plt
+  write
+  .xtext cnvs    plt
+  .ytext cnvs    plt
+  " tableblock"  plt fixout
+  reLand                                            } :plttextblock90
+
+\ plttextblock  
+\ ( [ [ size string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  reLand
+  8.1 .xtext + 5.0 .ytext + --> .xtext --> .ytext  \ Don't understand, temporary kludge
+  pltsetjustify  4 fixin
+  "0 " .Tborder cnvs +  " 0 false setTable" + plt
+  write
+  .xtext cnvs    plt
+  .ytext cnvs    plt
+  " tableblock"  plt fixout
+  rePort180                                         } :plttextblock90p
+
+{ >.Tdefaults true setTdefaults?                    } :setTdefaults
+{ --> .Tdefaults?                                   } :setTdefaults?
+
+\ plttable  ( [ [ size string ] .. ] x y --- )
+{ 
+  --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+  .Tframe? cnvs + " " +
+  "setTable"    + plt
+  .Tdefaults? 
+    { "true setTdefaults?"  plt
+      .Tdefaults write " setTdefaults" plt
+    }
+    { "false setTdefaults?" plt
+    } ifelse
+  write
+   .xtext cnvs    plt
+   .ytext cnvs    plt
+   " tableblock"  plt 
+   fixout                                           } :plttable
+
+\ plttable  ( [ [ size string ] .. ] x y --- )
+{ 
+  --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+  .Tframe? cnvs + " " +
+  "setTable"    + plt
+  .Tdefaults? 
+    { "true setTdefaults?"  plt
+      .Tdefaults write " setTdefaults" plt
+    }
+    { "false setTdefaults?" plt
+    } ifelse
+  write
+  "270 setAngle"  plt
+   .xtext cnvs    plt
+   .ytext cnvs    plt
+   " tableblock"  plt 
+   fixout                                           } :plttablecw
+
+{ 
+  --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+  .Tframe? cnvs + " " +
+  "setTable"    + plt
+  .Tdefaults? 
+    { "true setTdefaults?"  plt
+      .Tdefaults write " setTdefaults" plt
+    }
+    { "false setTdefaults?" plt
+    } ifelse
+  write
+  "90 setAngle"  plt
+   .xtext cnvs    plt
+   .ytext cnvs    plt
+   " tableblock"  plt 
+   fixout                                           } :plttableccw
+
+\pltsetTdefaults 
+{ write " setTdefaults" plt
+  "true setTdefaults?" plt                          } :pltsetTdefaults
+
+\pltsetTdefaults?
+{ cnvs " setTdefaults?" plt                         } :pltsetTdefaults? 
+
+\ plttable  ( [ [ size string ] .. ] x y --- )
+
+{ --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+\ .Tframe? cnvs + " setTable" + plt
+  true     cnvs + " setTable" + plt
+  write
+  .xtext cnvs " " + .ytext cnvs +  " tableblock"  + plt fixout
+} :plttextbox
+
+{ --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+\ .Tframe? cnvs + " setTable" + plt
+  true     cnvs + " setTable" + plt
+  write
+  "270 setAngle" plt
+  .xtext cnvs " " + .ytext cnvs +  " tableblock"  + plt fixout
+} :plttextboxcw
+
+{ --> .ytext --> .xtext
+  pltsetjustify 4 fixin
+  .Tmargin cnvs   " " + 
+  .Tborder cnvs + " " + 
+  .Tfthick cnvs + " " +
+\ .Tframe? cnvs + " setTable" + plt
+  true     cnvs + " setTable" + plt
+  write
+  "90 setAngle" plt
+  .xtext cnvs " " + .ytext cnvs +  " tableblock"  + plt fixout
+} :plttextboxccw
+
+\ pltlegbox  ( [ [ lt ld lg s ss sf string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  .legtitle "" ne{
+     "PlotDict begin"                      plt
+     "/legtitle (" .legtitle + ") store" + plt
+     "end"                                 plt
+  }if
+  4 fix
+  .Tborder cnvs " setTborder" + plt
+  .Tfthick cnvs " setTfthick" + plt
+  pltsetjustify
+  4 fixin
+  "[" plt
+  { aload
+    "[ " 
+    7 roll nplus
+    6 roll nplus
+    5 roll nplus
+    4 roll nplus
+    3 roll nplus
+    2 roll nplus
+    " ("  + 
+    swap  + 
+    ") ]" + plt
+  } forall
+  "] "        plt
+  4 fix
+  .xtext cnvs plt
+  .ytext cnvs plt
+  " legbox"   plt fixout                         } :pltlegbox
+
+\ pltcolorlegbox  ( [ [ r g b lt ld lg s ss sf string ] .. ] x y --- )
+{ --> .ytext --> .xtext
+  .legtitle "" ne{
+     "PlotDict begin"                      plt
+     "/leghgt " .leghgt cnvs + " store"  + plt
+     "/legtitle (" .legtitle + ") store" + plt
+     "end"                                 plt
+  }if
+  4 fix
+  .Tborder cnvs " setTborder" + plt
+  .Tfthick cnvs " setTfthick" + plt
+  pltsetjustify
+  4 fixin
+  "[" plt
+  { aload
+    "[ " 
+   10 roll nplus
+    9 roll nplus
+    8 roll nplus
+    7 roll nplus
+    6 roll nplus
+    5 roll nplus
+    4 roll nplus
+    3 roll nplus
+    2 roll nplus
+    " ("  + 
+    swap  + 
+    ") ]" + plt
+  } forall
+  "] "        plt
+  4 fix
+  .xtext cnvs plt
+  .ytext cnvs plt
+  " colorlegbox"   plt fixout                    }  :pltcolorlegbox
+{ pltcolorlegbox                                 } ::pltlegbox
+
+{ "unclip" plt                                   } :pltunclip
+
+{ .clip? { "clipframe" plt } if                  } :pltclip
+
+{ "PlotDict begin /thgt " .thgt cnvs + " point store end"  + plt
+  "(" .plottitle + ") title"      + plt          } :plttitle
+
+{ "PlotDict begin /nhgt " .nhgt cnvs + " point store end"  + plt
+  "(" .plotxname + ") xname"      + plt          } :pltxname
+
+{ "PlotDict begin /nhgt " .nhgt cnvs + " point store end"  + plt
+  "(" .plotyname + ") yname"      + plt          } :pltyname
+
+{ .fx
+  1. .y3d - .fy *
+  .yangle pi * 180. / tan / - .fx /              } :x3d
+
+{ "PlotDict begin /nhgt " .nhgt cnvs + " point store end"  + plt
+  1. x3d 2. / - .fx * dpi * cnvi cnvs
+  " (" + .plotxname + ") xname3d" + plt          } :pltxname3d
+
+{ "PlotDict begin /nhgt " .nhgt cnvs + " point store end"  + plt
+  1. .y3d - .fy *
+  .yangle pi * 180. / tan /
+  2. / dpi * cnvi cnvs " " +
+  1. .y3d - 2. / .fy * dpi *
+  cnvi cnvs + " " +
+  .yangle cnvi cnvs + " " +
+  "(" + .plotyname + ") yname3d" + plt           } :pltyname3d
+
+{ "PlotDict begin /nhgt " .nhgt cnvs + " point store end"  + plt
+  2. .y3d - 2. / .fy * dpi * cnvi cnvs " " +
+  "(" + .plotzname + ") zname3d" + plt           } :pltzname3d
+
+{ "PlotDict begin /thgt " .thgt cnvs + " point store end"  + plt
+  x3d 2. / .fx * dpi * cnvi cnvs " " +
+  "(" + .plottitle + ") title3d" + plt           } :plttitle3d
+
+[ ] :tempList
+
+{ dup 2 * 3 + 4 sci tempList clear
+  { cnvs --> tempList }repeat
+  tempList length {tempList pop plt}repeat
+  "drawPoly" plt
+} :pltdrawPoly
+
+{ dup 2 * 3 + 4 sci tempList clear
+  { cnvs --> tempList }repeat
+  tempList length {tempList pop plt}repeat
+  "plotpoly" plt
+} :pltplotPoly
+
+{ newpage newplot                                } :openplot
+{ newpage new3dplot                              } :open3dplot
+
+{ .openplot not
+  { .margins?
+    { .marFill .marThick
+      LL .marLeft  Lt .marBottom Dn
+      LR .marRight Rt .marBottom Dn
+      UR .marRight Rt .marTop    Up
+      UL .marLeft  Lt .marTop    Up 4 pltdrawPoly
+    }if
+    .xlabels?{ "setxlabelson" }{ "setxlabelsoff" }ifelse plt
+    .ylabels?{ "setylabelson" }{ "setylabelsoff" }ifelse plt
+    pltsetframe pltdrawframe
+    "0 0 0 0 setgrid" plt
+    pltsetaxes  pltdrawaxes
+    pltsetgrid
+    pltclip
+    pltdrawaxes
+    "unclip"    plt
+    .plottitle "" ne { plttitle } if
+    pltxname pltyname 
+    true --> .openplot
+  } if                                           } :newplot
+
+{ .fx .fy
+  .xo .xd .xm
+  .yo .yd .ym
+  .zo .zd .zm
+  .y3d .yangle                                   } :AxesParams
+
+{ .openplot not
+  { pltsetframe
+    dup vector?
+      { pltsetline AxesParams
+        13 roll rightwall     }
+      { drop                  } ifelse
+    dup vector? 
+      { pltsetline AxesParams
+        13 roll backwall      }
+      { drop                  } ifelse
+    AxesParams grid3d
+\   "clipframe" plt
+\   "unclip"    plt
+    .plottitle "" ne { plttitle3d } if
+    pltxname3d pltyname3d pltzname3d
+    true --> .openplot
+  } if                                           } :new3dplot
+
+{ .openpage not
+  { .dottedgrids
+    { "PlotDict begin /dottedgrids 1 store end" plt }
+    { "PlotDict begin /dottedgrids 0 store end" plt }ifelse
+    .landmode
+    { "land" plt }
+    { "port" plt } ifelse
+    true --> .openpage
+    $pltheader defined? { pltheader }if
+  } if                                           } :newpage
+
+{ endplot 
+  false --> .openplot                            } :closeplot
+
+{ endpage
+  pltclose 
+  false --> .openplot
+  false --> .openpage                            } :closepage
+
+{ "endpage" plt
+  false --> .openplot
+  false --> .openpage                            } :Closepage
+
+\ ***************************************************
+\ *
+\ * "plot" words open a new page and/or subplot if necessary,
+\ * and draw a curve.
+\ *
+\ ***************************************************
+
+{ OUT vdraw                                       } :draw
+{ .xo .xd .xm .fx OUT resolve                     } :resolveout
+
+{ .xo .xd .xm 
+  .yo .yd .ym
+  .fx .fy OUT norm                                } :normalizeout
+
+{ openplot pltclip
+  saveaxes
+  resolveout
+  normalizeout 
+  setaxes pltsetaxes
+  pltsetline
+  0 fixin vdraw fixout 
+  restoreaxes 
+                                    } :plotnorm
+
+{ openplot pltclip
+  saveaxes
+  normalizeout 
+  setaxes pltsetaxes
+  pltsetline
+  0 fixin vdraw fixout 
+  restoreaxes                                     } :plotpixels
+
+{ openplot pltclip pltsetline draw                } :plot
+
+{ .xo --> save.xo  .xd --> save.xd
+  .xm --> save.xm  .yo --> save.yo
+  .yd --> save.yd  .ym --> save.ym
+  .fx --> save.fx  .fy --> save.fy                } :saveaxes
+
+{ save.xo --> .xo  save.xd --> .xd
+  save.xm --> .xm  save.yo --> .yo
+  save.yd --> .yd  save.ym --> .ym
+  save.fx --> .fx  save.fy --> .fy                } :restoreaxes
+
+\ ***************************************************
+\ *
+\ * "set" words set the database variables and do not affect 
+\ * the plot file directly.
+\ *
+\ ***************************************************
+
+{ " " swap cnvs + " " + +                         } :nplus
+{ nfix --> .savefix fix                           } :fixin
+{ .savefix fix                                    } :fixout
+
+{ geth drop drop drop 
+  swap drop 1. swap /                             } :getsr
+
+{ --> .ndiv swap drop
+  .bdiv / cnvi cnvr .bdiv * .bdiv +
+  dup .bdiv .ndiv * - swap
+  .bdiv swap                                      } :bscale
+{ OUT min OUT max 5. bscale setyaxis              } :scaleybands
+
+{                   .lthick .ldash .lgray .symbol .symsize .symfill } :lineparams
+{ .colr .colg .colb .lthick .ldash .lgray .symbol .symsize .symfill } :lineparameters
+
+{ true  --> .dottedgrids                          } :dottedgrids
+{ false --> .dottedgrids                          } :solidgrids
+
+{ cnvs --> .legtitle                              } :setLegendTitle
+{      --> .leghgt                                } :setLegHeight
+
+{      --> .ihgt                                  } :setLabelHeight
+{      --> .nhgt                                  } :setLabelNameHeight
+{      --> .thgt                                  } :setTitleHeight
+
+{ --> .fy1 --> .fx1
+  --> .fy  --> .fx                                } :setframe
+{ --> .xyadjust                                   } :setadjust
+{ --> .box?                                       } :setbox?
+
+{ --> .xm --> .xd --> .xo                         } :setxaxis
+{ --> .ym --> .yd --> .yo                         } :setyaxis
+{ --> .zm --> .zd --> .zo                         } :setzaxis
+{ setyaxis setxaxis                               } :setaxes
+
+{ --> .margins?
+  --> .marBottom --> .marTop
+  --> .marRight  --> .marLeft
+  --> .marThick  --> .marFill                     } :setplotmargins
+
+{ --> .plottitle                                  } :settitle
+{ --> .plotxname                                  } :setxname
+{ --> .plotyname                                  } :setyname
+{ --> .plotzname                                  } :setzname
+
+{ --> .yminor --> .xminor
+  --> .ymajor --> .xmajor                         } :setgrid
+{ --> .jj --> .jy --> .jx                         } :setjustify
+{     --> .Tframe?                                } :setTframe?
+{ dup --> .Tborder --> .bmargin                   } :setTborder
+{     --> .Tmargin                                } :setTmargin
+{ dup --> .Tfthick --> .boxthick                  } :setTfthick
+{ setTfthick setTborder                           } :setbox
+{ setTframe? setTfthick setTborder setTmargin     } :setTable
+
+{ dup geth 2 roll 6 roll -
+  2 roll 2 roll 5 roll 
+  puth drop                                       } :setref 
+                                                  \ ( tref signal --- )
+
+\ ***************************************************
+\ *
+\ * Some words for positioning text and legend blocks
+\ * relative to the current subplot frame.  For example,
+\ * "LR" returns the coordinates of the lower right corner
+\ * of the subplot.
+\ *
+\ ***************************************************
+
+{ "rePort"    plt } :rePort
+{ "reLand"    plt } :reLand
+{ "rePort180" plt } :rePort180
+{ "reLand180" plt } :reLand180
+
+{ .yd 0. eq { .yo / ln .ym .yo / ln / } { .yo - .ym .yo - / } ifelse swap
+  .xd 0. eq { .xo / ln .xm .xo / ln / } { .xo - .xm .xo - / } ifelse 
+  .fx * .fx1 + swap
+  .fy * .fy1 +
+} :locate
+
+{ .fy1 - .fy / swap
+  .fx1 - .fx /
+  .xd 0. eq { .xm .xo / ln * exp .xo * }{ .xm .xo - * .xo + }ifelse swap
+  .yd 0. eq { .ym .yo / ln * exp .yo * }{ .ym .yo - * .yo + }ifelse
+} :locateinv
+
+{ .fx1 .fy1 .fx1 .fx + .fy1 .fy +  } :LLUR
+
+{ .fy1 .fy + max --> .fy
+  .fx1 .fx + max --> .fx
+  .fy1       min --> .fy1
+  .fx1       min --> .fx1
+  .fy .fy1 -     --> .fy
+  .fx .fx1 -     --> .fx           } :combinePlots
+
+{ .fx1 .fy1                        } :LL
+{ .fx1 .fx 2. / + .fy1             } :LC
+{ .fx1 .fx + .fy1                  } :LR
+{ .fx1 .fy1 .fy 2. / +             } :CL
+{ .fx1 .fx 2. / + .fy1 .fy 2. / +  } :CC
+{ .fx1 .fx + .fy1 .fy 2. / +       } :CR
+{ .fx1 .fy1 .fy +                  } :UL
+{ .fx1 .fx 2. / + .fy1 .fy +       } :UC
+{ .fx1 .fx + .fy1 .fy +            } :UR
+
+{ +                                } :Up
+{ -                                } :Dn
+{ 2 roll + swap                    } :Rt
+{ 2 roll swap - swap               } :Lt
+
+{ "Ll" plt                         } :RLL
+{ "Lc" plt                         } :RLC
+{ "Lr" plt                         } :RLR
+{ "Cl" plt                         } :RCL
+{ "Cc" plt                         } :RCC
+{ "Cr" plt                         } :RCR
+{ "Rl" plt                         } :RUL
+{ "Rc" plt                         } :RUC
+{ "Rr" plt                         } :RUR
+
+{ cnvs " Up" + plt                 } :RUp
+{ cnvs " Dn" + plt                 } :RDn
+{ cnvs " Rt" + plt                 } :RRt
+{ cnvs " Lt" + plt                 } :RLt
+
+{ drop rot + 2. / swap             } :middle
+
+\ ***************************************************
+\ *
+\ * Define Line, Plotframe, and XYplot "Objects"
+\ *
+\ ***************************************************
+
+visible
+
+\ plotL11vg
+

@@ -1,0 +1,155 @@
+"ClassTS" load
+
+"T" TS obj :T 3 T,setNc
+
+[
+\ [ "Build Model"         { docalcACF2    } ]
+  [ "Forecast"            { doforecast    } ]
+  [ "Edit Residual"       { doselect2     } ]
+  [ "Edit Time history"   { doeditar2     } ]
+  [ "Write edits"         { writeedits    } ]
+  [ "X:Forecast"          { doforecast_w  } ]
+  [ "X:Edit Residual"     { doselect2_w   } ]
+  [ "X:Edit Time history" { doeditar2_w   } ]
+] :ARmenu
+
+{ >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+   --> xplot_yb
+   --> xplot_tb
+   --> xplot_ya
+   --> xplot_ta
+  true --> ExecuteObject?
+  T,clear
+  1 th1,p data index T,calcACF
+} :docalcACF
+
+{ 0. 0. 0. 0. 4 roll 5 roll exec } :Rubber
+
+{ { docalcACF  } swap! th1,p Rubber } :docalcACF2
+{ { doselect   } swap! th2,p rubber } :doselect2
+{ { doeditar   } swap! th1,p rubber } :doeditar2
+{ { doselect_w } swap! th2,p rubber } :doselect2_w
+{ { doeditar_w } swap! th1,p rubber } :doeditar2_w
+
+{ >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+    T,clear
+    1 th1,p data index T,calcACF
+    1 th1,p data index --> T
+  [ 0 th1,p data index
+    1 th1,p data index
+    over 4 eq { 1 }{ 4 }ifelse
+    T
+  ] --> th1 
+
+  [ 1 T,residuals ] --> th2
+} :doforecast
+
+{ >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+    T,clear
+    1 th1,p data index T,getACF
+    1 th1,p data index --> T
+  [ 0 th1,p data index
+    1 th1,p data index
+    over 4 eq { 1 }{ 4 }ifelse
+    T
+  ] --> th1 
+
+  [ 1 T,residuals ] --> th2
+} :doforecast_w
+
+{ false --> savebackup?
+  >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+   --> xplot_yb
+   --> xplot_tb
+   --> xplot_ya
+   --> xplot_ta
+  true --> ExecuteObject?
+
+  xplot_ta xplot_tb T,setRange
+  xplot_ya xplot_yb T,setTrigger
+
+  1 th2,p data index
+  1 th1,p data index
+  T,TriggerResidual
+
+  1 th1,p data index T,calcACF
+  1 th1,p data index T,Edit !
+
+  T,x --> T
+  [ 1 T,x         ] --> th1
+  [ 1 T,residuals ] --> th2
+
+  true --> savebackup?
+} :doselect
+
+{ false --> savebackup?
+  >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+   --> xplot_yb
+   --> xplot_tb
+   --> xplot_ya
+   --> xplot_ta
+  true --> ExecuteObject?
+
+  xplot_ta xplot_tb T,setRange
+  xplot_ya xplot_yb T,setTrigger
+
+  1 th2,p data index
+  1 th1,p data index
+  T,TriggerResidual
+
+  1 th1,p data index T,getACF
+  1 th1,p data index T,Edit !
+
+  T,x --> T
+  [ 1 T,x         ] --> th1
+  [ 1 T,residuals ] --> th2
+
+  true --> savebackup?
+} :doselect_w
+
+0 signal :xxed
+{ false --> savebackup?
+  >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+   --> xplot_yb
+   --> xplot_tb
+   --> xplot_ya
+   --> xplot_ta
+  true --> ExecuteObject?
+
+  xplot_ta xplot_tb T,setRange
+  xplot_ya xplot_yb T,setTrigger
+  1 th1,p  data index T,Trigger
+  1 th1,p data index T,calcACF
+  1 th1,p data index T,Edit !
+
+  [ 1 T,x ] --> th1
+
+  true --> savebackup?
+} :doeditar
+
+{ false --> savebackup?
+  >xplot_xplot
+   xplot_xplot owner --> xplot_owner
+   --> xplot_yb
+   --> xplot_tb
+   --> xplot_ya
+   --> xplot_ta
+  true --> ExecuteObject?
+
+  xplot_ta xplot_tb T,setRange
+  xplot_ya xplot_yb T,setTrigger
+  1 th1,p  data index T,Trigger
+  1 th1,p data index T,getACF
+  1 th1,p data index T,Edit !
+
+  [ 1 T,x ] --> th1
+
+  true --> savebackup?
+} :doeditar_w
+

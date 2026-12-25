@@ -1,0 +1,190 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassAcfPsd"       load
+
+\===============================================================
+\= Classes:
+\= 
+\=    acfsplbands
+\=    acfpsdbands
+\=
+\===============================================================
+
+
+\ --------------------------------------------------------------
+\ --
+\ --  acfsplbands ( b1 b2       ---        ) :create
+\ --              (             --- vector ) :reading
+\ --              (      signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"acfsplbands	( b1 b2 id --- )" --> classes
+{ "acfsplbands"                             :classname
+                                            :Identify
+                                            ^create
+                                            :b2
+                                            :b1
+  3                                         :Bpo
+  1                                         :navg
+  1 signal                                  :x
+  0 vector                                  :vout
+    navg      Identify ".gxx" + acfpsd  obj :gxx 
+  0.                                        :oaspl 
+  \ ---------------- Object Plot Parameters --------------------
+-5  Scaley,setLin
+
+  <logxaxis                                      setXaxis -3  Scalex,setLog
+  <linyaxis                                      setYaxis 10. Scaley,setMajor
+  { 1 1 -1 -10                                 } setGrid
+  { "Frequency (hz)"                           } setXname
+  { "Sound Pressure Level (dB re: 2.9e-9 psi)" } setYname
+  { "One Third Octave Band Spectrum"           } setTitle
+  { plotnorm                                   } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :acfsplbands acfsplbands begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<acfsplbands: " Identify + ">" + } :printing
+
+{ Bpo --> bpo
+  b2 b1 - 1 + vout --> mp
+  dup
+  [
+  [ { signal? } { >x x --> gxx 
+                  b1 b2 gxx  vout bands 
+                  VectorOaspl --> oaspl               } ]
+  [ { vector? } { --> vout vout VectorOaspl --> oaspl } ]
+  ] case
+} :writing
+
+{ vout } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ b1   cnvs   "  " + 
+  b2   cnvs + "  " +        } :showparams
+
+{ --> Bpo Bpo --> bpo       } :setBpo
+{ --> navg navg gxx,setNavg } :setNavg
+{ gxx,setWindow             } :setWindow
+{ oaspl                     } :overall
+{ drop "acfsplbands"        } :classname
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ 20. / exp10 2.9e-9 * } :dbi 
+ 
+0 vector :vdummy
+{ >vdummy 0. 
+  0 1 vdummy geth drop 1 - {
+    1 vdummy fetch swap drop dbi dup * +
+  } for sqrt spl
+} :VectorOaspl
+
+end
+
+\===============================================================
+
+\ --------------------------------------------------------------
+\ --
+\ --  acfpsdbands ( b1 b2       ---        ) :create
+\ --              (             --- vector ) :reading
+\ --              (      signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"acfpsdbands		( b1 b2 id ---)" --> classes
+{ "acfpsdbands"                             :classname
+                                            :Identify
+                                            ^create
+                                            :b2
+                                            :b1
+  3                                         :Bpo
+  0                                         :b
+  0.                                        :oagrms
+  1                                         :navg
+  1 signal                                  :x
+  0 vector                                  :vout
+    navg      Identify ".gxx" + acfpsd  obj :gxx 
+
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                       setXaxis 4 Scalex,setLog
+  <logyaxis                       setYaxis 4 Scaley,setLog
+  <logloggrid                     setGrid
+  { "Frequency (hz)"            } setXname
+  { "g**2/hz"                   } setYname
+  { "One Third Octave Band PSD" } setTitle
+  { plotnorm                    } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :acfpsdbands acfpsdbands begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0 vector :vdummy
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<acfpsdbands: " Identify + ">" + } :printing
+{ Bpo --> bpo
+  b2 b1 - 1 + vout --> mp
+  dup
+  [
+  [ { signal? } { >x 
+                  x --> gxx
+                  b1 b2 gxx vout pbands 
+                  VectorOagrms --> oagrms               } ]
+  [ { vector? } { --> vout vout VectorOagrms --> oagrms } ]
+  ] case
+} :writing
+
+{ vout } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ b1   cnvs   "  " + 
+  b2   cnvs + "  " +        } :showparams
+
+{ --> Bpo Bpo --> bpo       } :setBpo
+{ --> navg navg gxx,setNavg } :setNavg
+{ gxx,setWindow             } :setWindow
+{ oagrms                    } :overall
+{ drop "acfpsdbands"        } :classname
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ >vdummy 0. 
+  b1 1 b2 { --> b
+    b b1 - 1 vdummy fetch swap drop
+    b bandfu b bandfl - * +
+  } for sqrt
+} :VectorOagrms
+
+\------------------------------------------
+end
+

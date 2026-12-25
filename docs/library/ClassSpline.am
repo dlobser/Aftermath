@@ -1,0 +1,120 @@
+{ "" :identify --> identify
+  0  :n        --> n
+
+  0  :last
+  2  :nwrap
+  0. :t
+
+  0 vector :vin
+  0 vector :vx
+  0 vector :vy
+
+  0 vector :vxin
+  0 vector :vyin
+
+  n signal :x
+  n vector :v
+  n vector :vxout
+  n vector :vyout
+
+} root class :Spline Spline begin
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0 :i
+0 :j
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<Spline:" identify + ">" + } :printing
+
+{ v } :reading
+
+{ >vin
+
+  vin np 1 - --> last
+
+  vin[ 0 ] vin[ last ] rot eq rot rot eq and
+  {
+     vin np nwrap 2 * + vx --> mp
+     vin np nwrap 2 * + vy --> mp
+     vin np nwrap 2 * + x  --> mp
+
+     vx clear
+     vy clear
+     0. --> t
+
+     nwrap -1 1 { --> i
+        last i - --> j
+        { j 0 lt }{ j vin np 1 - + --> j }while
+        j vin index pushxy
+     }for
+
+     0 1 vin np 1 - { vin index pushxy }for
+
+     1 1 nwrap{ --> i i vin np 1 - mod --> j vin[ j ] pushxy }for
+
+     vx xmax vx xmin - n 1 - cnvr / vx xmin n x init= --> vxout
+     vy xmax vy xmin - n 1 - cnvr / vy xmin n x init= --> vyout
+
+     vxout vx splint
+     vyout vy splint
+
+     1. vin np cnvr vxout @truncate vxout[ 0 ] --> vxout
+     1. vin np cnvr vyout @truncate vyout[ 0 ] --> vyout
+
+     vyout x copyy= v copyy
+     vxout x copyy= v copyx
+
+  }{
+     vin np vx  --> mp
+     vin np vy  --> mp
+     vin np x   --> mp
+
+     vin x copyx= 1. over --> dt .0 over --> t1 --> vx
+     vin x copyy= 1. over --> dt .0 over --> t1 --> vy
+
+     vx xmax vx xmin - n 1 - cnvr / vx xmin n x init= --> vxout
+     vy xmax vy xmin - n 1 - cnvr / vy xmin n x init= --> vyout
+
+     vxout vx splint
+     vyout vy splint
+
+     vyout x copyy= v copyy
+     vxout x copyy= v copyx
+
+  }ifelse
+
+} :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> n
+  n x     --> mp
+  n v     --> mp
+  n vxout --> mp
+  n vyout --> mp
+} :setN
+
+{ --> nwrap } :setNwrap
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ t 1. + --> t } :inc
+
+{ t swap --> vy t swap --> vx inc } :pushxy
+
+end
+

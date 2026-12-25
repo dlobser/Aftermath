@@ -1,0 +1,951 @@
+"ClassSystem"        load
+"ClassMatrix"        load
+"ClassDistributions" load
+
+"anova ( id --- )" --> classes
+{ "anova"  :classname
+  "" :Identify   --> Identify
+  0  :maxsamples --> maxsamples
+
+  ^creating
+
+  "" :S
+  "" :S1
+  "" :Seffect
+  "" :Seffects
+  "" :Sinteract
+  "" :Id
+  0. :rfratio
+  0  :doferr
+  0  :neffects
+  0  :neq
+  0  :neqmain
+  0  :nf \ # factors
+  0  :ns \ # samples
+  0  :totalMainEffects
+  0  :nxcol
+  0  :nxcol1
+  0  :nxcol0
+  0  :nieq
+  0  :ninteract
+  0  :maincol
+
+  false :first?
+  false :closed?
+ 
+  0 "Xdata"  Matrix obj :Xdata
+  0 "Ydata"  Matrix obj :Ydata
+  0 "Ydata1" Matrix obj :Ydata1
+  0 "Xi"     Matrix obj :Xi
+  0 "X1"     Matrix obj :X1
+  0 "Y1"     Matrix obj :Y1
+  0 "YM"     Matrix obj :YM
+  0 "X"      Matrix obj :X
+  0 "Y"      Matrix obj :Y
+  0 "A"      Matrix obj :A
+  0 "B"      Matrix obj :B
+  0 "M"      Matrix obj :M
+  0 "Mss"    Matrix obj :Mss   \ Sum of squares
+  0 "Mms"    Matrix obj :Mms   \ Mean squares
+  0 "Mmms"   Matrix obj :Mmms  \ Mean square error of the mean
+  0 "Mm"     Matrix obj :Mm    \ The Mean
+
+  0 matrix :mat
+
+  100000 signal :xdata
+  100000 signal :ydata
+  100000 signal :zdata
+  100000 signal :xsserr
+       0 signal :xmserr
+       0 signal :xms
+       0 signal :xm
+       0 signal :xss
+       0 signal :xssi
+       0 signal :xssn
+       0 signal :xmsi
+    1000 signal :xsamples
+      10 signal :xfactors
+      10 signal :yfactors
+      10 signal :zfactors
+       0 matrix :residuals
+
+   100 vector :vjump
+   100 signal :xjump
+   100 signal :xsss
+
+  [ ] :FactorIds
+  [ ] :nlevels
+  [ ] :cumlevels
+  [ ] :Lmodel
+  [ ] :Lmain
+  [ ] :MainEffectSwitch
+  [ ] :EffectColumns
+  [ ] :EffectColumns1
+  [ ] :ifactors
+  [ ] :jfactors
+  [ ] :mainfactors
+  [ ] :Interaction
+  [ ] :Interactions
+  [ ] :Li
+  [ ] :La
+  [ ] :Lb
+  [ ] :L1
+  [ ] :L2
+  [ ] :L3
+  [ ] :L4
+  [ ] :Lp
+  [ ] :InteractionList
+  [ ] :InteractionList1
+
+  [ ] :Ids
+  [ ] :Idnames
+  [ ] :EffectNameList1
+  [ ] :EffectNameList
+  [ ] :EffectNameListAll
+  [ ] :EffectNames
+  [ ] :MainEffectNames
+  [ ] :InteractionNames
+  [ ] :InteractionNames1
+
+  100 signal :ipart
+  100 signal :jpart
+
+  false :vectors?
+  false :data?
+
+  0 :iix 
+  0 :i
+  0 :j
+  0 :k
+  0 :ji
+  0 :ki
+  0 :m
+  0 :n
+  0 :nrow
+  0 :ncol
+  0 :idata1
+  0 :jdata1
+  0 :Iinteraction
+  true :match?
+
+} root class :anova anova begin
+
+\---------------------------------------------------------------
+\- Class variables
+\---------------------------------------------------------------
+
+  0   :k1
+  0   :k2
+  0   :kk
+  0   :i1
+  0   :ii
+  0   :i2
+  0   :n1
+  0   :n2
+  0   :nit
+  0   :ni
+  0   :nj
+  0   :nrows
+  0   :ncols
+  0.  :ry
+  0.  :r
+
+  0 signal :xx 
+  0 signal :yy
+  0 signal :xin
+  0 signal :yin
+  0 signal :zin
+  0 signal :xpart
+  0 signal :xpart1
+  0 signal :ypart
+ 
+  0 matrix :m1
+  0 matrix :m2
+
+\---------------------------------------------------------------
+\- Implicit functions
+\---------------------------------------------------------------
+
+{ "<anova:" Identify + ">" +            } :printing
+{ dup signal?{ addSignal}{ addReal}ifelse } :writing
+
+\---------------------------------------------------------------
+\- Public functions
+\---------------------------------------------------------------
+
+{ getdof } :dof
+
+{ xsserr np 1 eq
+  { 0 xsserr index }
+  {   xsserr       }ifelse } :sse
+
+{ xmserr np 1 eq
+  { 0 xmserr index }
+  {   xmserr       }ifelse } :mse
+
+{ 0 --> ns
+  0 0 Xdata,setDim
+  0 0 Ydata,setDim } :clear
+
+{ 0 -->> nxcol -->> nxcol1 --> nieq } :setZeroInteractions
+
+{ FactorIds clear { --> FactorIds }forall
+  ifactors    clear
+  jfactors    clear
+  mainfactors clear
+} :setFactorIds
+
+{ "setNlevels-start" 2 BugIn
+  [ swap aload ] >nlevels
+  nlevels length --> nf
+  cumlevels clear
+  0 --> cumlevels
+  0
+  0 1 nf 1 - { --> i
+    i nlevels index + @ --> cumlevels
+  }for
+\ drop
+\ cumlevels pop 1 + -->> nxcol -->> nxcol1 --> nxcol0
+  cumlevels pop 1 + --> totalMainEffects
+  true --> first?
+  maxsamples totalMainEffects * Xdata,setSize maxsamples totalMainEffects Xdata,setDim
+  "setNlevels-end" 2 BugOut
+} :setNlevels
+
+{ Idnames clear { --> Idnames }forall } :setIdnames
+
+{ "setModel-start" 2 BugIn
+  rot setNlevels
+  >mat mat nr mat nc * Ydata,setSize mat --> Ydata
+  >mat mat nr mat nc * Xdata,setSize mat --> Xdata
+  EffectNameListAll clear { --> EffectNameListAll }forall
+  "setModel-end" 2 BugOut
+} :setModel
+
+{ "getModel-start" 2 BugIn
+  EffectNameListAll nlevels Xdata Ydata
+  "getModel-end" 2 BugOut
+} :getModel
+
+\---------------------------------------------------------------
+\- Main effects code
+\---------------------------------------------------------------
+
+{ cnvr vjump lookup nint } :Jump
+
+{ --> Seffects
+  "setMainEffects-start" 2 BugIn
+
+\  nxcol0 --> nxcol
+  maincol --> nxcol
+  InteractionList clear
+  
+  jfactors clear
+  nf pow2 1 - --> jfactors
+  mainfactors clear -1 --> mainfactors
+
+  \===================================================
+  \= Build the Lmain list of column numbers
+  \===================================================
+
+  Lmain             clear
+  xjump             clear
+  MainEffectSwitch  clear
+  EffectColumns clear [ "mean" [ 0 0 ] ] --> EffectColumns
+  1 --> ki
+  0 --> m
+  0 1 Seffects length 1 - { --> i
+    i i Seffects cut lower --> Seffect
+    Seffect ascii "a" ascii - --> ji
+    ki --> k1
+    [ nlevels[ ji ] { ki ki 1 + --> ki }repeat ] --> Lmain
+    ki 1 - --> k2
+    0 1 nlevels[ ji ] 1 - { cumlevels[ ji ] + cnvr --> xjump }for
+    [ Seffect m         ] --> MainEffectSwitch
+    [ Seffect [ k1 k2 ] ] --> EffectColumns
+    nlevels[ ji ]{ m pow2 --> jfactors    }repeat
+    nlevels[ ji ]{ m      --> mainfactors }repeat
+    m 1 + --> m
+  }for
+
+  1. xjump --> dt 0. xjump --> t1
+
+  \===================================================
+  \= Initialize the X matrix
+  \===================================================
+
+  Lmain length     --> neq
+  neq Xdata,m nr + --> nrow
+  ki               --> ncol
+  ki               --> maincol
+  nrow ncol * X,setSize
+  0 0. nrow ncol X,init
+  1. 0 X,m setcol
+  0 1 neq 1 - { 0. swap 0 --> X,index }for
+
+       nrow Ydata,m nc * Y,setSize
+  0 0. nrow Ydata,m nc   Y,init
+
+  \===================================================
+  \= Build the first rows of equations for the main
+  \= effects in the X matrix.
+  \===================================================
+
+  1 --> ki
+  0 1 Lmain length 1 - { --> i
+    0 1 Lmain[ i ] length 1 - { --> ji
+      1. i ji Lmain[ i ] index X,m --> index
+    }for
+  }for
+
+  \===================================================
+  \= Copy the data from Xdata into the X matrix.
+  \===================================================
+
+  1 --> ki
+  0 1 Seffects length 1 - { --> i
+    i i Seffects cut lower ascii "a" ascii - --> ji
+    cumlevels[ ji ] 1 over nlevels[ ji ] + 1 - { --> m
+       m Xdata,m xdata copyc
+       0 1 xdata np 1 - { --> n
+         xdata[ n ] n neq + ki X,m --> index
+       }for
+       ki 1 + --> ki
+    }for
+  }for
+
+  0 1 Ydata,m nr 1 - { --> n
+    n Ydata,m ydata copyr
+    n neq + ydata Y,m copyr
+  }for
+
+\ Xdata,m nc --> jdata1
+  maincol --> jdata1
+
+  neq --> neqmain
+
+  buildMainEffectNames
+
+  "setMainEffects-end" 2 BugOut
+} :setMainEffects
+
+{ "buildMainEffectNames-start" 2 BugIn
+  MainEffectNames clear
+  [ "mean" ] --> MainEffectNames
+  0 1 Seffects length 1 - { --> i
+    i i Seffects cut --> S
+    S lower ascii "a" ascii - --> ki
+    1 1 nlevels[ ki ]{ cnvs S swap + [ swap ] --> MainEffectNames }for
+  }for
+  EffectNames clear MainEffectNames{ --> EffectNames }forall
+  EffectNameList clear EffectNames{ 0 swap index --> EffectNameList }forall
+  "buildMainEffectNames-end" 2 BugOut
+} :buildMainEffectNames
+
+{ "buildInteractionNames-start" 2 BugIn
+  InteractionNames clear
+  InteractionList{
+    [ swap { 1 + MainEffectNames index 0 swap index }forall ] --> InteractionNames
+  }forall
+  EffectNames clear
+  MainEffectNames{  --> EffectNames }forall
+  InteractionNames{ --> EffectNames }forall
+  EffectNameList clear
+  MainEffectNames{ 0 swap index --> EffectNameList       }forall
+  InteractionNames{ "" swap {+}forall --> EffectNameList }forall
+  "buildInteractionNames-end" 2 BugOut
+} :buildInteractionNames
+
+{ "buildInteractionNames1-start" 2 BugIn
+  InteractionNames1 clear
+  InteractionList1{
+    [ swap { 1 + MainEffectNames index 0 swap index }forall ] --> InteractionNames1
+  }forall
+\ EffectNames clear
+\ MainEffectNames{  --> EffectNames }forall
+\ InteractionNames{ --> EffectNames }forall
+\ EffectNameList clear
+\ MainEffectNames{ 0 swap index --> EffectNameList       }forall
+\ InteractionNames{ "" swap {+}forall --> EffectNameList }forall
+  "buildInteractionNames1-end" 2 BugOut
+} :buildInteractionNames1
+
+{ ascii "0" ascii - @ 0 ge swap 9 le and } :number?
+{ EffectColumns1 clear
+  EffectNameList{ --> S
+     "" 0 1 S length 1 - { @ S cut --> S1 S1 number? not{ S1 + }if }for --> S
+     S --> EffectColumns1
+  }forall
+  EffectColumns clear
+  EffectColumns1[ k ] --> S k --> i1 i1 1 + --> k
+  { k EffectColumns1 length lt }{
+    EffectColumns1[ k ] --> S1
+    S S1 ne{
+       k 1 - --> i2
+       [ S [ i1 i2 ] ] --> EffectColumns
+       k  --> i1
+       S1 --> S
+    }if
+    k 1 + --> k
+  }while
+
+  k 1 - --> i2
+  [ S [ i1 i2 ] ] --> EffectColumns
+  k  --> i1
+  S1 --> S
+
+} :buildEffectColumns
+
+\---------------------------------------------------------------
+\- Interaction code
+\---------------------------------------------------------------
+
+{ "addInteraction-start" 2 BugIn
+  --> Sinteract
+
+  "addInteraction-1: nxcol nxcol1 maincol = " nxcol cnvs + " " + nxcol1 cnvs + " " + maincol cnvs + 2 Bug
+
+  0 --> nieq
+  nxcol 0 eq{ maincol }{ nxcol }ifelse --> nxcol1
+\ nxcol --> nxcol1
+\ maincol --> nxcol1
+
+  "addInteraction-2: nxcol nxcol1 maincol = " nxcol cnvs + " " + nxcol1 cnvs + " " + maincol cnvs + 2 Bug
+
+  \===================================================
+  \= Convert the interaction string to a list.
+  \===================================================
+ 
+  Interaction clear nlevels length{ 0 --> Interaction }repeat
+  0 1 Sinteract length 1 - { --> i
+    i i Sinteract cut lower ascii "a" ascii - --> ji
+    1 ji Interaction --> index
+  }for
+
+  \===================================================
+  \= Build the list of interactions (InteractionList).
+  \===================================================
+
+  0 0 1 Interaction length 1 - { --> i
+    i Interaction index 0 ne{ i pow2 or }if
+  }for --> Iinteraction
+
+  xfactors clear
+  yfactors clear
+  0 1 Interaction length 1 - { --> i1
+    Interaction[ i1 ] 0 ne{
+       i1 nlevels   index cnvr @ --> xfactors ln --> yfactors
+    }{ 0.0 --> xfactors 0.0 --> yfactors }ifelse
+  }for
+  yfactors sum exp --> r
+  zfactors clear
+  0 1 xfactors,np 1 - { --> i
+    xfactors[ i ] epsilon gt{
+      r xfactors[ i ] / --> zfactors
+    }{ 0.0 --> zfactors }ifelse
+  }for
+  zfactors sum nint nieq + --> nieq
+  "addInteraction: nieq = " nieq cnvs + 3 Bug
+
+  [ Id [ Interaction aload ] ] --> Interactions
+  1
+  0 1 nf 1 - { --> i
+    Interaction[ i ] 0 ne{ i nlevels index }{ 1 }ifelse *
+  }for --> nit
+\ nxcol nit + --> nxcol
+  "addInteraction-3: nxcol nxcol1 maincol = " nxcol cnvs + " " + nxcol1 cnvs + " " + maincol cnvs + 2 Bug
+\ maincol nit + --> nxcol
+\ nxcol nit + --> nxcol
+  nxcol 0 eq{ maincol }{ nxcol }ifelse nit + --> nxcol
+  "addInteraction-4: nxcol nxcol1 maincol = " nxcol cnvs + " " + nxcol1 cnvs + " " + maincol cnvs + 2 Bug
+  [
+    0 1 Interaction length 1 - { --> iix
+      Interaction[ iix ] 0 ne {
+        nlevels[   iix ]
+        cumlevels[ iix ]
+      }if
+    }for
+  ] buildInteractions
+  Interactions length --> ninteract
+
+  [ Sinteract [ nxcol1 nxcol 1 - ] ] --> EffectColumns
+
+  \===================================================
+  \= Add the interactions to the design matrix.
+  \===================================================
+
+  buildInteractionNames
+  buildInteractionNames1
+  initializeInteractions
+
+  "addInteraction-end" 2 BugOut
+} :addInteraction
+
+{ "initializeInteractions-start" 2 BugIn
+  X,m nr --> nrows
+  X,m nc --> ncols
+
+  "initializeInteractions-1 nxcol nrows nieq = " nxcol cnvs + " " + nrows cnvs + " " + nieq cnvs + 2 Bug
+
+  nxcol nrows nieq + *        X1,setSize
+        nrows nieq + Y,m nc * Y1,setSize
+  0 0.  nrows nieq + nxcol    X1,init   
+  0 0.  nrows nieq + Y,m nc   Y1,init   
+
+  "initializeInteractions-11 X X1 = " X,m cnvs + " " + X1,m cnvs + 2 Bug
+  X,m X1,m copyMatrixSubset                 
+  Y,m Y1,m copyMatrixSubset           
+
+  "initializeInteractions-2" 3 Bug
+        X,m nr nieq +       Y,setSize 
+  nxcol X,m nr nieq + *     X,setSize 
+
+  "initializeInteractions-3" 3 Bug
+  neq nieq + Xdata,m nr + xpart --> mp xpart clear
+  0 1 neq 1 - { cnvr --> xpart }for
+  nieq{ 0. --> xpart }repeat
+  0 1 Xdata,m nr 1 - { neq + cnvr --> xpart }for
+
+  "initializeInteractions-4" 3 Bug
+  xpart np X1,m nc * X,setSize
+  xpart np Y1,m nc * Y,setSize
+  xpart X1,m X,m partrows
+  xpart Y1,m Y,m partrows
+
+  "initializeInteractions-5" 3 Bug
+  X,m nc jfactors length - {0 --> jfactors }repeat
+  X,m nr ifactors length - {0 --> ifactors }repeat
+
+  "initializeInteractions-6" 3 Bug
+  0 1 InteractionList length 1 - { --> i
+  "initializeInteractions-61: i  = " i cnvs + 3 Bug
+    0
+    0 1 0 InteractionList index length 1 - { --> ji
+  "initializeInteractions-62: ji = " ji cnvs + 3 Bug
+       ji i InteractionList index index 1 + mainfactors index pow2 or
+    }for
+  "initializeInteractions-63: i jdata1 = " i cnvs + " " + jdata1 cnvs + 3 Bug
+    i jdata1 + jfactors --> index
+  }for
+
+  \===== Interactions =====
+
+  "initializeInteractions-7" 3 Bug
+  addInteractionEquations
+
+  \=============================================
+  \= Add interaction terms to the data rows of 
+  \= the design matrix.
+  \=============================================
+
+  "initializeInteractions-8" 3 Bug
+  neq 1 X,m nr 1 - { --> i
+    i X,m xdata copyr
+
+    jdata1 1 xdata np 1 - { --> ji
+      true --> match?
+      ji jdata1 - InteractionList index{
+        1 + xdata index .5 lt{ false --> match? }if
+      }forall
+      match?{ 1. ji xdata --> index }if
+    }for
+    i xdata X,m copyr
+  }for
+
+ "initializeInteractions-end: X,m nr = " X,m nr cnvs + 2 BugOut
+} :initializeInteractions
+
+{ >Lb >La
+  Lb clear
+  La{ --> Lb }forall
+} :Lcopy
+
+{ >Lb >La
+  Lb clear
+  La{ 0 swap index --> Lb }forall
+} :L1copy
+
+{ >L1
+  [ "" L1{ "." swap + + }forall 1 1000 rot cut ]
+} :Lconcat
+
+{ "addInteractionEquations-start" 2 BugIn
+
+  nxcol1                  --> n1
+  InteractionList1 length --> n2
+  n1 n2 + --> xin,mp
+
+  0 InteractionNames1 index length --> ni
+  0 --> kk
+  0 1 ni 1 - { --> ii
+    L1 clear
+    L2 clear
+    0 1 InteractionNames1 length 1 - { --> i
+      i InteractionNames1 index L1 Lcopy
+      ii L1 remove !
+      L1 Lconcat --> L2
+    }for
+
+    L2 union= L3 Lcopy     \ Unique names
+    L2        L4 L1copy
+    L4        L2 Lcopy     \ All names with index
+
+    0 1 L3 length 1 - { --> ji
+      L3[ ji ] --> S
+      1. 0. n1 n2 + xin init
+      0 1 L4 length 1 - { --> i
+        L4[ i ] S eq{ 1. n1 i + xin --> index }if
+      }for
+      kk neq + xin X,m copyr
+      kk 1 + --> kk
+    }for
+  }for
+
+  X,m nr --> idata1
+  neq nieq + --> neq
+
+  "addInteractionEquations-end: neq nieq = " neq cnvs + " " + nieq cnvs + 2 BugOut
+} :addInteractionEquations
+
+{ "buildInteractionList-start" 2 BugIn
+  L4 fpush L3 fpush L2 fpush L1 fpush
+  0 L3 index length 0 gt{
+    0 L2 index 1 over 0 L1 index + 1 - {
+      [ 0 L4 index aload ] push =
+      0 0 L3 index index                   swap
+      1 0 L3 index index                   swap
+      [ 0 L3 index aload ] @ fpop! @ fpop! swap
+      buildInteractionList
+    }for
+  }{
+    0 L2 index 1 over 0 L1 index + 1 - {
+      [ 0 L4 index aload ] push = @ --> InteractionList --> InteractionList1
+    }for
+  }ifelse
+    L1 fpop!
+    L2 fpop!
+    L3 fpop!
+    L4 fpop!
+  "buildInteractionList-end" 2 BugOut
+} :buildInteractionList
+
+{ "buildInteractions-start" 2 BugIn
+  >Lp
+  "buildInteractions-1: nxcol = " nxcol cnvs + 2 Bug
+  InteractionList1 clear
+  InteractionList length --> ki
+  [ Lp aload ] @fpop swap @fpop swap [ ] buildInteractionList
+
+  "buildInteractions: InteractionList = " InteractionList cnvs + 3 Bug
+  ki 1 InteractionList length 1 - { --> i
+    0 1 InteractionList[ i ] length 1 - { --> ji
+      ji i InteractionList index index \ Jump
+      ji i InteractionList index --> index
+    }for
+  }for
+  "buildInteractions-end" 2 BugOut
+} :buildInteractions
+
+\---------------------------------------------------------------
+\- Private functions
+\---------------------------------------------------------------
+
+{ "addSignal-start" 3 BugIn
+  @ np ydata --> mp --> ydata
+
+  dup list?{ dup length xin --> mp xin clear { cnvr --> xin }forall }
+           { dup np     xin --> mp --> xin                          }ifelse
+  first?{ maxsamples ydata,np * Ydata,setSize maxsamples ydata,np Ydata,setDim }if
+  false --> first?
+  Xdata,m nc zin --> mp
+  1. 0. Xdata,m nc zin init
+  0 1 nf 1 - { --> i
+    1. i xin index nint i cumlevels index + zin --> index
+  }for
+  ns zin   Xdata,m copyr
+  ns ydata Ydata,m copyr
+  ns 1 + --> ns
+  true  --> data?
+  true  --> vectors?
+  false --> closed?
+  "addSignal-end" 3 BugOut
+} :addSignal
+
+{ "addReal-start" 3 BugIn
+  1 ydata --> mp ydata clear cnvr -->> ydata addSignal
+  "addReal-end" 3 BugOut
+} :addReal
+
+\---------------------------------------------------------------
+\- Private utility functions
+\---------------------------------------------------------------
+
+{ >m2 >m1
+  0 1 m1 nr 1 - { --> i
+    0 1 m1 nc 1 - { --> ji
+      i ji m1 index i ji m2 --> index
+    }for
+  }for
+} :copyMatrixSubset
+
+{ Xdata,m nr 1 + xpart --> mp
+  xpart clear
+  0 1 Xdata,m nr 1 - { cnvr --> xpart }for
+  0. --> xpart
+} :buildXpart
+
+{ "deleteZeroColumns-start" 2 BugIn
+  X,m nc ypart --> mp ypart clear
+  X,m nr xpart --> mp xpart clear
+  neq 1 X,m nr 1 - { cnvr --> xpart }for
+  xpart np X,m nc * X1,setSize
+  xpart X,m X1,m partrows  
+  xsamples clear
+
+  EffectNameList1 clear
+  0 1 X1,m nc 1 - { --> i
+    i X1,m xdata copyc
+    xdata max .5 gt{ i cnvr --> ypart EffectNameListAll[ i ] --> EffectNameList1
+                     xdata sum --> xsamples
+                   }if
+  }for
+  ypart np X,m nc lt {
+    ypart X,m X1 partcols= --> X
+  }if
+  EffectNameList clear EffectNameList1{ --> EffectNameList }forall
+"deleteZeroColumns-end" 2 BugOut
+} :deleteZeroColumns
+
+{ "addRowXY-start" 3 BugIn
+  Xdata,m nr 1 + Xdata,m nc * X1,setSize
+  Ydata,m nr 1 + Ydata,m nc * Y1,setSize
+  buildXpart
+  xpart Xdata,m X1,m partrows
+  xpart Ydata,m Y1,m partrows
+  Xdata,m nr 1 + Xdata,m nc * Xdata,setSize
+  Ydata,m nr 1 + Ydata,m nc * Ydata,setSize
+  X1,m --> Xdata
+  Y1,m --> Ydata
+  "addRowXY-end" 3 BugOut
+} :addRowXY
+
+{ printing ",close-start" + 2 BugIn
+  closed? not{
+     0 ns 1 - Xdata Xdata,m partrows
+     0 ns 1 - Ydata Ydata,m partrows
+     true --> closed?
+  }if
+  printing ",close-end" + 2 BugOut
+} :close
+
+\---------------------------------------------------------------
+\- Calculate degrees of freedom
+\---------------------------------------------------------------
+
+{ "dof1-start" 2 BugIn
+  neq ipart --> mp
+  X,m nc jpart --> mp
+  ipart clear nf      1 neq  1 - { cnvr --> ipart }for
+  jpart clear neqmain 1 X,m nc 1 - { cnvr --> jpart }for
+  ipart np 0 gt jpart np 0 gt and{
+     ipart np jpart np * A,setSize
+     ipart jpart X A,m partition
+     A,m nr A,m nc gt{
+        A A A            svd !! --> A
+     }{
+        A A A transpose= svd !! --> A
+     }ifelse
+     A,m nr
+     0
+     0 1 A,m nr 1 - { --> i
+       i i A,m index abs epsilon gt{ 1 + }if
+     }for
+     -
+  }{
+     0
+  }ifelse
+  "dof1-end" 2 BugOut
+} :dof1
+
+{ X,m nr X,m nc - dof1 -} :getdof
+
+\---------------------------------------------------------------
+\- Report the design matrix
+\---------------------------------------------------------------
+
+{ "anova.out" outfile
+X view
+  0 1 neq 1 - { --> i
+    ""
+    0 1 X,m nc 1 - { --> ji
+      i ji X,index nint cnvs 2 justify +
+    }for
+@view
+    out
+  }for
+  "--------------------" @view out
+  neq 1 X,m nr 1 - { --> i
+    ""
+    0 1 X,m nc 1 - { --> ji
+      i ji X,index nint cnvs 2 justify +
+    }for
+    @view
+    out
+  }for
+  closeout
+} :report
+
+\---------------------------------------------------------------
+\- F-test of a full model compared to a reduced model
+\-  [reduced] [full] Test
+\---------------------------------------------------------------
+
+{ "calcSSn-start" 2 BugIn
+  EffectNameList length --> neffects
+  neffects --> xssi,mp xssi clear
+  neffects --> xssn,mp xssn clear
+  neffects --> xmsi,mp xmsi clear
+  X,m nr @ --> xx,mp --> yy,mp
+  neffects X,m nr * Xi,setSize
+  Ydata,m nr Ydata,m nc * Ydata1,setSize
+  Ydata,m nc @ --> xms,mp --> xm,mp
+
+  EffectNameList length Y,m nc * Mms,setSize
+  EffectNameList length Y,m nc * Mmms,setSize
+  EffectNameList length Y,m nc * Mm,setSize
+
+  "calcSSn-1" 3 Bug
+  0 0. EffectNameList length Ydata,m nc Mms,init = @ --> Mmms --> Mm
+  "calcSSn-2" 3 Bug
+  0 1 neffects 1 - { --> i
+    neq X,m nr 1 - i i X,m Xi,m partition
+    Xi,m -->> xx sum --> xssn
+    xx --> xpart
+    xx,np --> xpart1,mp 1. 0. xx,np xpart1 init {} xpart1 functionx
+    xpart xpart1 *
+    xpart clear { @ 0.0 gt{ @ --> xpart }if } xpart1 functiony
+    xpart Ydata,m Ydata1,m partrows
+    xms clear
+    xm  clear
+    0 1 Ydata1,m nc 1 - { --> j
+      j Ydata1,m yy copyc yy mean --> xm yy sdev --> xms
+    }for
+    i xms Mms,m copyr
+    i xm  Mm,m  copyr
+    1.0 xssn[ i ] sqrt / xms *
+    i xms Mmms,m copyr
+  }for
+  "calcSSn-3" 3 Bug
+  updateUnbalancedEquations
+  "calcSSn-end" 2 BugOut
+} :calcSSn
+
+{ "updateUnbalancedEquations-start" 2 BugIn
+  0 1 neq 1 - { --> i
+    0 1 xssn,np 1 - { --> j
+      i j X,index .5 gt{
+        xssn[ j ] i j X,m --> index
+      }if
+    }for
+  }for
+  "updateUnbalancedEquations-start" 2 BugOut
+} :updateUnbalancedEquations
+
+{ "calcSS-start" 2 BugIn
+  EffectColumns length 1 + --> xss,mp
+  0 0. EffectColumns length 1 + Ydata,m nc Mss,init
+  xss clear
+  0 1 EffectColumns length 1 - { --> i
+    1 i EffectColumns index index aload --> i2 --> i1
+    i1 i2 X1 X1 partcols =
+    i1 i2 M  M  partrows = *= @ nc over nr * B,setSize --> B
+
+    B transpose= B *= --> B
+    B B diagonal= transpose= --> xsss
+    xsss sum --> xss
+    i xsss Mss,m copyr
+
+\   B,m nr --> x,mp B,m --> x
+\   x x dot --> xss
+  }for
+  EffectColumns length --> i
+
+  residuals --> B
+  B transpose= B *= --> B
+  B B diagonal= transpose= --> xsss
+  xsss sum --> xss
+  i xsss Mss,m copyr
+
+  "calcSS-end"   2 BugOut
+} :calcSS
+
+{ "calcModel-start" 2 BugIn
+  deleteZeroColumns
+  buildEffectColumns
+  EffectNameList length Y,m nc * Mms,setSize
+  EffectNameList length Y,m nc * Mmms,setSize
+  EffectNameList length Y,m nc * Mm,setSize
+  Y,m nr Y,m nc * Mss,setSize
+  Y,m nr Y,m nc * YM,setSize
+  X transpose= X *= inv= X transpose= *= Y *= @ nr over nc * M,setSize --> M
+  X M *= --> YM
+  "calcModel-end" 2 BugOut
+} :calcModel
+
+{ "testvector-start" 2 BugIn
+  calcModel
+  Y,m nc zdata --> mp xsserr clear
+       Y,m nr neq - Y,m nc * residuals --> mp
+  0 0. Y,m nr neq - Y,m nc   residuals init
+  0 1 Y,m nc 1 - { --> i
+    i Y,m  xdata copyc
+    i YM,m ydata copyc
+    xdata ydata -
+    neq ydata np ydata @truncate
+    i ydata residuals copyc
+    ydata ydata dot --> xsserr
+  }for
+  1. xsserr --> dt 0. xsserr --> t1
+  getdof --> doferr
+
+  xsserr np xmserr --> mp xsserr --> xmserr
+  1. doferr cnvr / xmserr *
+
+  xsserr
+  doferr
+  "testvector-end" 2 BugOut
+} :testvector
+
+{ testvector } :testmodel
+
+{ "getf-start" 2 BugIn
+  >Lfull >Lreduced
+  Lfull    testmodel cnvr           --> dfe --> sse
+  Lreduced testmodel cnvr dfe - abs --> dfm --> ssy
+  sse       dfe / --> mse
+  ssy sse - dfm / --> msr
+  dfm dfe --> F
+  .95 F,Fi  --> rcritical
+  msr mse / --> rfratio
+  "getf-end" 2 BugOut
+} :getf
+
+{           testmodel cnvr       --> dfe --> sse
+  [ 0 0 0 ] testmodel cnvr dfe - --> dfm --> ssy
+  sse       dfe / --> mse
+  ssy sse - dfm / --> msr
+  dfm dfe --> F
+  msr mse / F,F
+  1. swap -
+} :pval
+
+{ "Test-start" 2 BugIn
+  getf
+  "Critical value = " rcritical 2 fix cnvs + Out
+  "F-ratio        = " rfratio   2 fix cnvs + Out
+  "p-value        = " msr mse / F,F 1. swap - 4 fix cnvs + Out
+  "Test-end" 2 BugOut
+} :Test
+
+\---------------------------------------------------------------
+end

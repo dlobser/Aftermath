@@ -1,0 +1,90 @@
+#
+# Run this script with the command:  source Build.src
+#
+
+rm -rf ./bin
+mkdir bin
+mkdir bin/delete
+
+#====================================================================
+#= Build the Z-lib compression library for Matlab compatibility.
+#====================================================================
+
+cd zlib
+rm *.o
+rm libz.a
+./configure
+make libz.a
+rm *.o
+cd ..
+
+#====================================================================
+#= Compile the Aftermath executable.
+#====================================================================
+
+cd source/am
+make clean
+make new
+make install
+make clean
+cd ../..
+
+#setenv AMPATH `pwd`/classes
+#~/bin/am build_src
+#source ~/bin/am401.src
+
+#====================================================================
+#= Compile the Postscript bundlers.
+#====================================================================
+
+cd source/ps
+make all
+make install
+make clean
+cd ../..
+
+#====================================================================
+#= Compile the software for online help and install the help library.
+#====================================================================
+
+cd source/help
+make new
+make install
+make clean
+cd ../..
+
+#====================================================================
+#= Compile the nscript program for producing listings.
+#====================================================================
+
+cd source/nscript
+make
+make install
+make clean
+cd ../..
+
+#====================================================================
+#= Compile the ahead program for displaying must file headers.
+#====================================================================
+
+cd source/ahead
+make
+make install
+make clean
+cd ../..
+
+#====================================================================
+#= Compile the dumph program for producing Hex dumps.
+#====================================================================
+
+cd source/dumph
+make
+make install
+make clean
+cd ../..
+
+#====================================================================
+#= Set up the environment
+#====================================================================
+
+rm -rf ./bin/delete

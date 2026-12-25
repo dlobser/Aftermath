@@ -1,0 +1,83 @@
+\ -----------------------------------------------------------
+\ --
+\ -- line  ( thick dash gray sumbol size fill --- ) :create
+\ --       ( contents into database variables )     :reading
+\ --
+\ -----------------------------------------------------------
+
+{ false :line_sticks?
+  false :line_shapes?
+  false :line_polygons?
+        :line_symfill 
+        :line_symsize 
+        :line_symbol 
+  cnvr  :line_lgray 
+        :line_ldash 
+        :line_lthick } root class :line
+
+line begin
+
+{ "<line object>" } :printing
+
+{ line_sticks?   --> .sticks?
+  line_shapes?   --> .shapes?
+  line_polygons? --> .polygons?
+  line_lthick    --> .lthick
+  line_ldash     --> .ldash
+  line_lgray     --> .lgray
+  line_symbol    --> .symbol
+  line_symsize   --> .symsize
+  line_symfill   --> .symfill } :reading
+
+{ true --> line_shapes?   false --> line_polygons? false --> line_sticks? } :setShapes?
+{ true --> line_sticks?   false --> line_polygons? false --> line_shapes? } :setSticks?
+{ true --> line_polygons? false --> line_sticks?   false --> line_shapes? } :setPolygons?
+
+end
+
+0.0001     0 0.  0 0.0   0 line obj :hairline
+0.003      0 0.  0 0.0   0 line obj :thinline
+0.01       0 0.  0 0.0   0 line obj :midline
+0.01       0 0.  0 0.0   0 line obj :mediumline
+0.02       0 0.  0 0.0   0 line obj :thickline
+0.04       0 0.  0 0.0   0 line obj :dblthickline
+0.01      21 0.  0 0.0   0 line obj :dottedline
+0.01      22 0.  0 0.0   0 line obj :dashedline
+0.01      26 0.  0 0.0   0 line obj :longdashline
+0.01    2226 0.  0 0.0   0 line obj :chaindashline
+0.01  222228 0.  0 0.0   0 line obj :chaindashline2
+0.02       0 0.  1 0.04 10 line obj :solidcircles
+0.0        0 0.  1 0.04 01 line obj :opencircles
+0.0        0 0.  4 0.01 00 line obj :squaredots
+0.0        0 0.  1 0.01 00 line obj :circledots
+0.01       0 0.  1 0.04 01 line obj :circles
+0.04       0 -.9 0 0.0   0 line obj :grayline
+0.007      0 -.9 0 0.0   0 line obj :grayhairline
+0.0        0 -.9 0 0.0   0 line obj :grayshape       grayshape,setShapes?
+0.0        0 -.9 0 0.0   0 line obj :graybox         graybox,setPolygons?
+
+[ { dottedline    } \ 0
+  { thinline      } \ 1
+  { mediumline    } \ 2
+  { dashedline    } \ 3
+  { dottedline    } \ 4
+  { chaindashline } \ 5
+  { longdashline  } \ 6
+  { grayline      } \ 7
+  { opencircles   } \ 8
+  { thickline     } \ 9
+ ] :Lines
+
+{ "The following line types are used for"   message
+  "hard copy plots. The numbers correspond" message
+  "to the colors displayed on the screen."  message
+  "---------------------------------------" message
+  "7: solidcircles"
+  "6: longdashline"
+  "5: chaindashline"
+  "4: dottedline"
+  "3: dashedline"
+  "2: mediumline"
+  "1: thinline"
+  7{message}repeat
+} :ShowLines

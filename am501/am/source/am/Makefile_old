@@ -1,0 +1,486 @@
+#
+
+# SHELL	=	/bin/csh
+# Case 	=	d:\MinGw\lib\libm.a
+# 
+# ### Linux flags with gcc
+# 
+# PROGS	= am
+# CFLAGS  = -O4
+# LIBS    = -lm
+# CC      = cc
+
+SHELL	=	/bin/csh
+Case 	=	/usr/lib/libm.a
+
+### Linux flags with gcc
+
+PROGS	= am
+CFLAGS  = 
+LIBS    = -lm
+CC      = gcc
+
+########## Files ##########
+
+MAIN	=	am.o
+
+CLASS   =	ClassRoot.o	\
+		ClassBoolean.o	\
+		ClassClass.o	\
+		ClassCmatrix.o	\
+		ClassComplex.o	\
+		ClassCsignal.o	\
+		ClassExname.o	\
+		ClassFileio.o	\
+		ClassInt.o	\
+		ClassList.o	\
+		ClassMark.o	\
+		ClassMatrix.o	\
+		ClassName.o	\
+		ClassObj.o	\
+		ClassReal.o	\
+		ClassSignal.o	\
+		ClassString.o	\
+		ClassVector.o	\
+		ClassVector2.o	\
+		ClassXary.o
+
+DB	= 	dbmain.o	\
+		dbops.o		\
+		dbinit.o
+
+AM	= 	global.o	\
+		init.o		\
+		btable2.o	\
+		dict2.o		\
+		interp.o	\
+		document.o	\
+		filter.o	\
+		amplots.o	\
+		errormsg.o	\
+		abheader.o	\
+		pkforma.o	\
+                forma.o		\
+		amfork.o	\
+		fitxy.o		\
+                eispack.o	\
+		sspline.o	\
+		ts.o		\
+		must.o		\
+		wav.o		\
+		wavelet.o	\
+		mfile.o		\
+		mfile_list.o
+
+########## Programs ##########
+
+all:		$(PROGS)
+
+am: 		$(MAIN) $(AM) $(CLASS)
+		$(CC) $(CFLAGS) $(MAIN) $(AM) $(CLASS) $(LIBS) -o am
+
+dbw:		dbw.o $(DB)
+		$(CC) $(CFLAGS) dbw.o $(DB) -o dbw
+
+dbr:		dbr.o $(DB)
+		$(CC) $(CFLAGS) dbr.o $(DB) -o dbr
+
+########## Install ##########
+
+install:	
+		mv am     ../../bin
+		mv dbw    ../../bin
+		mv dbr    ../../bin
+
+
+##########  Dependencies  ##########
+
+am.o:	amtypes.h		\
+	    global.h		\
+	    am.h		\
+	    error.h		\
+	    ClassRoot.h		\
+	    ClassString.h	\
+	    ClassName.h		\
+	    ClassP.h
+
+ClassRoot.o:	errormsg.h	\
+	    error.h		\
+	    global.h		\
+	    ClassRootP.h	\
+	    ClassBoolean.h	\
+	    ClassClass.h	\
+	    ClassCmatrix.h	\
+	    ClassComplex.h	\
+	    ClassExname.h	\
+	    ClassInt.h		\
+	    ClassList.h		\
+	    ClassMark.h		\
+	    ClassMatrix.h	\
+	    ClassName.h		\
+	    ClassObj.h		\
+	    ClassReal.h		\
+	    ClassRoot.h		\
+	    ClassSignal.h	\
+	    ClassString.h	\
+	    ClassVector.h	\
+	    ClassXary.h		
+
+ClassBoolean.o:	errormsg.h	\
+	    ClassBooleanP.h
+
+ClassClass.o:	ClassClassP.h
+
+ClassCmatrix.o:	errormsg.h	\
+	    ClassCmatrixP.h	\
+	    ClassMatrix.h	\
+	    ClassBoolean.h	\
+	    ClassComplex.h	\
+	    ClassList.h		\
+	    ClassSignal.h	\
+	    eispack.h
+
+ClassComplex.o:	errormsg.h	\
+	    ClassComplexP.h
+
+ClassCsignal.o:	errormsg.h	\
+	    ClassComplex.h	\
+	    ClassCsignalP.h	\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassCmatrix.h
+
+ClassExname.o:	ClassExnameP.h	\
+	    ClassName.h
+
+ClassFileio.o:	errormsg.h	\
+	    ClassRoot.h		\
+	    ClassString.h	\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassFileioP.h	\
+	    ClassFileio.h	\
+	    ClassStringP.h	\
+	    amfork.h
+
+ClassInt.o:	errormsg.h	\
+	    ClassIntP.h
+
+ClassList.o:	errormsg.h	\
+	    ClassRoot.h		\
+	    ClassListP.h	\
+	    ClassMatrix.h	\
+	    ClassCmatrix.h
+
+ClassMark.o:	ClassMarkP.h	\
+	    ClassRoot.h
+
+ClassMatrix.o:	errormsg.h	\
+	    global.h		\
+	    ClassMatrixP.h	\
+	    ClassCmatrix.h	\
+	    ClassVector.h	\
+	    ClassSignal.h	\
+	    ClassRoot.h		\
+	    ClassList.h
+
+ClassName.o:	global.h	\
+	    ClassNameP.h	\
+	    ClassSignal.h
+
+ClassObj.o:	ClassObjP.h	\
+	    global.h
+
+ClassReal.o:	errormsg.h	\
+	    ClassRealP.h	\
+	    ClassComplex.h
+
+ClassSignal.o:	errormsg.h	\
+	    ClassInt.h		\
+	    ClassList.h		\
+	    ClassMatrix.h	\
+	    ClassSignalP.h	\
+	    ClassVector.h	\
+	    ClassComplex.h	\
+	    ClassString.h	\
+	    abheader.h		\
+	    wavelet.h
+
+ClassString.o:	errormsg.h	\
+	    amtypes.h		\
+	    ClassStringP.h	\
+	    ClassRoot.h		\
+	    pkforma.h
+
+ClassVector.o:	errormsg.h	\
+	    ClassVectorP.h	\
+	    ClassSignal.h	\
+	    ClassMatrix.h	\
+	    fitexy.h
+
+ClassVector2.o:	errormsg.h	\
+	    ClassVectorP.h	\
+	    ClassSignal.h
+
+ClassXary.o:	errormsg.h	\
+	    global.h		\
+	    ClassXaryP.h	\
+	    ClassList.h		\
+	    ClassRoot.h		\
+	    ClassVector.h	\
+	    fitexy.h
+
+global.o:	amtypes.h	\
+	    global.h
+
+init.o:	global.h		\
+	    ClassBoolean.h	\
+	    ClassClass.h	\
+	    ClassCmatrix.h	\
+	    ClassComplex.h	\
+	    ClassCsignal.h	\
+	    ClassFileio.h	\
+	    ClassInt.h		\
+	    ClassList.h		\
+	    ClassMatrix.h	\
+	    ClassName.h		\
+	    ClassReal.h		\
+	    ClassRoot.h		\
+	    ClassSignal.h	\
+	    ClassString.h	\
+	    ClassVector.h	\
+	    ClassXary.h		\
+	    amfork.h		\
+	    ts.h		\
+	    must.h		\
+	    ssplineP.h
+
+btable2.o:	amtypes.h	\
+	    global.h
+
+dict2.o:	global.h	\
+	    ClassRoot.h		\
+	    ClassName.h
+
+interp.o:	global.h	\
+	    ClassString.h	\
+	    ClassInt.h		\
+	    ClassReal.h		\
+	    ClassComplex.h	\
+	    ClassRoot.h
+
+document.o:	global.h
+
+filter.o:	errormsg.h	\
+	    ClassReal.h		\
+	    ClassInt.h		\
+	    ClassSignal.h	\
+	    ClassString.h	\
+	    ClassP.h
+
+amplots.o:	errormsg.h	\
+	    global.h		\
+	    ClassReal.h		\
+	    ClassInt.h		\
+	    ClassMatrix.h	\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassRoot.h
+
+errormsg.o:	global.h	\
+	    ClassString.h
+
+abheader.o:	abheader.h	\
+	    global.h		\
+	    error.h
+
+amdbmain.o:	global.h		\
+	    ClassString.h
+
+dbinit.o:	global.h	
+	    
+
+dbops.o:	global.h
+
+pkforma.o:	pkforma.h
+
+forma.o:	errormsg.h	\
+	    pkforma.h		\
+	    error.h		\
+	    amtypes.h		\
+	    ClassComplex.h	\
+	    global.h		\
+	    ClassString.h	\
+	    ClassCmatrix.h	\
+	    ClassMatrix.h	\
+	    ClassReal.h		\
+	    ClassInt.h		\
+	    ClassBoolean.h	\
+	    ClassList.h		\
+	    ClassName.h		\
+	    ClassXary.h		\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    forma.h
+
+amfork.o:	errormsg.h	\
+	    error.h		\
+	    global.h		\
+	    ClassRoot.h		\
+	    ClassList.h		\
+	    ClassInt.h		\
+	    ClassP.h		\
+	    amfork.h
+
+fitxy.o:	fitexy.h
+
+eispack.o:	errormsg.h	\
+	    ClassMatrix.h	\
+	    ClassCmatrix.h	\
+	    eispack.h
+
+sspline.o:	errormsg.h	\
+	    ClassP.h		\
+	    ClassInt.h		\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassMatrix.h	\
+	    global.h		\
+	    ssplineP.h
+
+ts.o:	errormsg.h		\
+	    global.h		\
+	    ClassP.h		\
+	    ClassInt.h		\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassMatrix.h	\
+	    tsP.h
+
+must.o:	errormsg.h		\
+	    ClassList.h		\
+	    ClassSignal.h	\
+	    ClassVector.h	\
+	    ClassString.h	\
+	    ClassReal.h		\
+	    ClassInt.h		\
+	    ClassRootP.h	\
+	    abheader.h		\
+	    global.h		\
+	    error.h		\
+	    must.h
+
+wav.o:	wav.h			\
+	    global.h		\
+	    error.h		\
+	    errormsg.h		\
+	    ClassSignal.h	\
+	    ClassString.h
+
+wavelet.o:	wavelet.h
+
+##########  Build Tar file  ##########
+
+tar:	
+	tar cvf jmake.tar	\
+ClassBoolean.c			\
+ClassBoolean.h			\
+ClassBooleanP.h			\
+ClassClass.c			\
+ClassClass.h			\
+ClassClassP.h			\
+ClassCmatrix.c			\
+ClassCmatrix.h			\
+ClassCmatrixP.h			\
+ClassComplex.c			\
+ClassComplex.h			\
+ClassComplexP.h			\
+ClassCsignal.c			\
+ClassCsignal.h			\
+ClassCsignalP.h			\
+ClassExname.c			\
+ClassExname.h			\
+ClassExnameP.h			\
+ClassFileio.c			\
+ClassFileio.h			\
+ClassFileioP.h			\
+ClassInt.c			\
+ClassInt.h			\
+ClassIntP.h			\
+ClassList.c			\
+ClassList.h			\
+ClassListP.h			\
+ClassMark.c			\
+ClassMark.h			\
+ClassMarkP.h			\
+ClassMatrix.c			\
+ClassMatrix.h			\
+ClassMatrixP.h			\
+ClassName.c			\
+ClassName.h			\
+ClassNameP.h			\
+ClassObj.c			\
+ClassObj.h			\
+ClassObjP.h			\
+ClassP.h			\
+ClassReal.c			\
+ClassReal.h			\
+ClassRealP.h			\
+ClassRoot.c			\
+ClassRoot.h			\
+ClassRootP.h			\
+ClassSignal.c			\
+ClassSignal.h			\
+ClassSignalP.h			\
+ClassString.c			\
+ClassString.h			\
+ClassStringP.h			\
+ClassVector.c			\
+ClassVector.h			\
+ClassVector2.c			\
+ClassVectorP.h			\
+ClassXary.c			\
+ClassXary.h			\
+ClassXaryP.h			\
+Makefile			\
+abheader.c			\
+abheader.h			\
+am.c				\
+am.h				\
+amdbmain.c			\
+amfork.c			\
+amfork.h			\
+amplots.c			\
+amtypes.h			\
+btable2.c			\
+dbinit.c			\
+dbops.c				\
+dict2.c				\
+document.c			\
+eispack.c			\
+eispack.h			\
+error.h				\
+errormsg.c			\
+errormsg.h			\
+filter.c			\
+fitexy.h			\
+fitxy.c				\
+forma.c				\
+forma.h				\
+global.c			\
+global.h			\
+init.c				\
+interp.c			\
+must.c				\
+must.h				\
+pkforma.c			\
+pkforma.h			\
+sspline.c			\
+ssplineP.h			\
+ts.c				\
+ts.h				\
+tsP.h				\
+wav.c				\
+wav.h				\
+wavelet.c			\
+wavelet.h

@@ -1,0 +1,1074 @@
+#include <stdio.h>
+#include <string.h>
+#include "escape.h"
+#include "lex.h"
+#include "global.h"
+#include "am.h"
+#include "ClassString.h"
+#include "ClassP.h"
+
+// Extra:
+
+#define EXEC        0
+#define WORD        1
+#define NUMBER      2
+#define STRING      3
+#define DEFINE      4
+#define MARKI       5
+#define MARKL       6
+#define MARKX       7
+#define MARK        7
+#define XLISTP      8
+#define XLISTD      9
+#define LOGICAL    10
+#define GENOME     11
+#define COLONY     12
+#define LLIST      13
+#define FILEIO     14
+#define DICT       15
+#define OBJECT     16
+#define TREE       17
+#define MATRIX     18
+#define RANGE      19
+#define IMAGE      20
+#define ntype      20
+
+/*--------------------------------------------------------------------
+  This code does the basic lexical analysis. The sequence of
+  characters in the input stream is transformed into tokens, numbers,
+  or whatever, that can then be interpreted. It is implemented with
+  jump tables - each character causes a small function to be executed,
+  depending on the current state (word, number, comment, etc.).
+  --------------------------------------------------------------------*/
+
+char *str_upper       = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+char *str_letter      = "abcdefghijklmnopqrstuvwxyz";
+char *str_number      = "0123456789+-.";
+char *str_exp         = "eE";
+char *str_single      = "^{}()[]!@\\\"'`";
+char *str_special     = "#$%&*+/:;<=>?_|~";
+
+
+char *str_openlist    = "[";
+char *str_closelist   = "]";
+
+char *str_openfunc    = "{";
+char *str_closefunc   = "}";
+
+char *str_openindex   = "(";
+char *str_closeindex  = ")";
+
+char *str_quote       = "\"'";
+char *str_plus        = "+";
+char *str_minus       = "-";
+char *str_math        = "=+-*/";
+char *str_comment     = "\\";
+char *str_period      = ".";
+char *str_under       = "_";
+
+char str_endline[3]   = { 10,13,0 };
+
+char *hspace = "                                        ";
+
+void  (*state_new        [256])(char); // Beginning state
+void  (*state_word       [256])(char); // Building a word
+void  (*state_wordw      [256])(char); // Building a word, previous word was followed by white space
+void  (*state_int        [256])(char); // Building an integer (so far)
+void  (*state_real       [256])(char); // Building a real after encountering a period
+void  (*state_quote      [256])(char);
+
+void  (*state_number1    [256])(char); // 
+void  (*state_math       [256])(char);
+void  (*state_numberdot  [256])(char);
+void  (*state_number     [256])(char);
+
+void  (**state)(char);
+void  (**state1)(char);
+
+char Token[KS],*tp;
+char quotechar;
+char *cardp;
+int  lastarrow,stkp;
+
+
+// Extra:
+int stopped,questioning,defining,last_type,last_val;
+char S[256];
+
+int lexpush(int type, void *val)
+{ last_type = type;
+  if(stkp==NSTACK){
+     sprintf(S,"Maximum data stack size of %d has been exceeded!",NSTACK); printm(S);
+     funcStop();
+     return(0);
+  }
+printf("%s(%s): lexpush (type %d)\n",hspace,Token,type);
+//memcpy(&last_val,val,sizeof(void*));
+//  return(push_table[type](val));
+    return(0);
+}
+
+/*********************************************************
+ Stub functions
+ *********************************************************/
+
+int funcStop()
+{ if(!stopped){
+     stopped=1;
+//     processEndLine(); //# fix
+  }
+  return(1); }
+
+/*----------------------------------------
+  Initialize to construct the jump tables.
+  ----------------------------------------*/
+
+void initLex()
+{ int i;
+
+// dcinstall("lex"             ,doexec,dolex       ,dictstr);
+
+    printf("Lex:  str_upper       = (%s)\n",str_upper      );
+    printf("Lex:  str_letter      = (%s)\n",str_letter     );
+    printf("Lex:  str_number      = (%s)\n",str_number     );
+    printf("Lex:  str_exp         = (%s)\n",str_exp        );
+    printf("Lex:  str_single      = (%s)\n",str_single     );
+    printf("Lex:  str_openlist    = (%s)\n",str_openlist   );
+    printf("Lex:  str_closelist   = (%s)\n",str_closelist  );
+    printf("Lex:  str_openfunc    = (%s)\n",str_openfunc   );
+    printf("Lex:  str_closefunc   = (%s)\n",str_closefunc  );
+    printf("Lex:  str_openindex   = (%s)\n",str_openindex  );
+    printf("Lex:  str_closeindex  = (%s)\n",str_closeindex );
+    printf("Lex:  str_quote       = (%s)\n",str_quote      );
+    printf("Lex:  str_plus        = (%s)\n",str_plus       );
+    printf("Lex:  str_minus       = (%s)\n",str_minus      );
+    printf("Lex:  str_math        = (%s)\n",str_math       );
+    printf("Lex:  str_comment     = (%s)\n",str_comment    );
+    printf("Lex:  str_period      = (%s)\n",str_period     );
+    printf("Lex:  str_under       = (%s)\n",str_under      );
+
+  for(i=0; i<256; i++){
+    state_new        [i] = lexnop;
+    state_word       [i] = lexnop;
+    state_wordw      [i] = lexnop;
+    state_number1    [i] = lexnop;
+    state_math       [i] = lexnop;
+    state_numberdot  [i] = lexnop;
+    state_number     [i] = lexnop;
+    state_quote      [i] = lexnop;
+  }
+
+  state = state_new;
+
+  /*-----------------------------------------------------------------
+    state_new = initial state. Remain here until something other than
+                white space is encountered.
+    -----------------------------------------------------------------*/
+
+  initState(state_new     ,lexnop                             );
+   setState(state_new     ,new_wordu       ,str_upper      );
+   setState(state_new     ,new_word        ,str_letter     );
+   setState(state_new     ,new_number      ,str_number     );
+   setState(state_new     ,new_single      ,str_single     );
+   setState(state_new     ,new_quote       ,str_quote      );
+   setState(state_new     ,new_openlist    ,str_openlist   );
+   setState(state_new     ,new_closelist   ,str_closelist  );
+   setState(state_new     ,new_openfunc    ,str_openfunc   );
+   setState(state_new     ,new_closefunc   ,str_closefunc  );
+   setState(state_new     ,new_number1     ,str_plus       );
+   setState(state_new     ,new_number1     ,str_minus      );
+   setState(state_new     ,new_math        ,str_math       );
+   setState(state_new     ,new_numberdot   ,str_period     );
+   setState(state_new     ,new_comment     ,str_comment    );
+   setState(state_new     ,new_under       ,str_under      );
+   setState(state_new     ,new_openindex   ,str_openindex  );
+
+  /*-----------------------------------------------------------------
+    state_word = collecting letters into a word. Remain here until
+                 either white space or another special character is
+                 encountered.
+    -----------------------------------------------------------------*/
+
+  initState(state_word    ,word_end                        );
+   setState(state_word    ,word_wordu      ,str_upper      );
+   setState(state_word    ,word_word       ,str_letter     );
+   setState(state_word    ,word_word       ,str_number     );
+   setState(state_word    ,word_single     ,str_single     );
+   setState(state_word    ,word_quote      ,str_quote      );
+   setState(state_word    ,word_openlist   ,str_openlist   );
+   setState(state_word    ,word_closelist  ,str_closelist  );
+   setState(state_word    ,word_openfunc   ,str_openfunc   );
+   setState(state_word    ,word_closefunc  ,str_closefunc  );
+   setState(state_word    ,word_comment    ,str_comment    );
+   setState(state_word    ,word_period     ,str_period     );
+   setState(state_word    ,word_openindex  ,str_openindex  );
+   setState(state_word    ,word_endline    ,str_endline    );
+
+  /*-----------------------------------------------------------------
+    state_wordw = A previous word was followed by white space. The 
+                  word is not executed immediately, but is saved. If
+                  the indexing character '(' is encountered, then the
+                  '(' is returned first, followed by the saved word.
+    -----------------------------------------------------------------*/
+
+  initState(state_wordw   ,lexnop                              );
+   setState(state_wordw   ,wordw_wordu      ,str_upper      );
+   setState(state_wordw   ,wordw_word       ,str_letter     );
+   setState(state_wordw   ,wordw_number     ,str_number     );
+   setState(state_wordw   ,wordw_quote      ,str_quote      );
+   setState(state_wordw   ,wordw_single     ,str_single     );
+   setState(state_wordw   ,wordw_openlist   ,str_openlist   );
+   setState(state_wordw   ,wordw_closelist  ,str_closelist  );
+   setState(state_wordw   ,wordw_openfunc   ,str_openfunc   );
+   setState(state_wordw   ,wordw_closefunc  ,str_closefunc  );
+   setState(state_wordw   ,wordw_number1    ,str_plus       );
+   setState(state_wordw   ,wordw_math       ,str_math       );
+   setState(state_wordw   ,wordw_numberdot  ,str_period     );
+   setState(state_wordw   ,wordw_comment    ,str_comment    );
+   setState(state_wordw   ,wordw_under      ,str_under      );
+   setState(state_wordw   ,wordw_endline    ,str_endline    );
+   setState(state_wordw   ,wordw_openindex  ,str_openindex  );
+
+  /*-----------------------------------------------------------------
+    state_number1 = An initial character of a possible number has
+                    been encountered. Depending on the next character
+                    the initial character will either be the start
+                    of a number, or of something else. For example,
+                    '-' can be the start of a number (-1.4), or it
+                    can be a command (subtraction).
+    -----------------------------------------------------------------*/
+
+  initState(state_number1 ,word_end                        );
+   setState(state_number1 ,number1_wordu   ,str_upper      );
+   setState(state_number1 ,number1_word    ,str_letter     );
+   setState(state_number1 ,number1_number  ,str_number     );
+   setState(state_number1 ,number1_number  ,str_number     );
+   setState(state_number1 ,word_quote      ,str_quote      );
+   setState(state_number1 ,word_openlist   ,str_openlist   );
+   setState(state_number1 ,word_closelist  ,str_closelist  );
+   setState(state_number1 ,word_openfunc   ,str_openfunc   );
+   setState(state_number1 ,word_closefunc  ,str_closefunc  );
+   setState(state_number1 ,word_comment    ,str_comment    );
+   setState(state_number1 ,word_endline    ,str_endline    );
+
+  /*---------------------------------------------------------------------
+    state_math = Same is state_number1, but the initial character
+                 is a minus sign. Depending on the next character
+                 the initial character will either be the start
+                 of a number, or of something else. For example,
+                 '-' can be the start of a number (-1.4), or it
+                 can be a command (subtraction). If the next
+                 character is '>' then the arrow '->' is returned.
+    ---------------------------------------------------------------------*/
+
+  initState(state_math ,word_end                         );
+   setState(state_math ,number1_wordu    ,str_upper      );
+   setState(state_math ,number1_word     ,str_letter     );
+   setState(state_math ,number1_number   ,str_number     );
+   setState(state_math ,word_single      ,str_single     );
+   setState(state_math ,word_quote       ,str_quote      );
+   setState(state_math ,word_openlist    ,str_openlist   );
+   setState(state_math ,math_closelist   ,str_closelist  );
+   setState(state_math ,word_openfunc    ,str_openfunc   );
+   setState(state_math ,word_closefunc   ,str_closefunc  );
+   setState(state_math ,word_comment     ,str_comment    );
+   setState(state_math ,word_endline     ,str_endline    );
+
+  /*-----------------------------------------------------------------
+    state_numberdot = After accumulating a number, a decimal point
+                      has been encountered.
+    -----------------------------------------------------------------*/
+
+  initState(state_numberdot,word_end                        );
+   setState(state_numberdot,numberdot_wordu ,str_upper      );
+   setState(state_numberdot,numberdot_word  ,str_letter     );
+   setState(state_numberdot,number1_number  ,str_number     );
+   setState(state_numberdot,number1_zero    ,str_period     );
+   setState(state_numberdot,word_single     ,str_single     );
+   setState(state_numberdot,word_quote      ,str_quote      );
+   setState(state_numberdot,word_openlist   ,str_openlist   );
+   setState(state_numberdot,word_closelist  ,str_closelist  );
+   setState(state_numberdot,word_openfunc   ,str_openfunc   );
+   setState(state_numberdot,word_closefunc  ,str_closefunc  );
+   setState(state_numberdot,word_comment    ,str_comment    );
+
+  /*-----------------------------------------------------------------
+    state_number = A number is being accumulated, until white space
+                   or a non-numerical character is encountered.
+    -----------------------------------------------------------------*/
+
+  initState(state_number   ,number_end                        );
+   setState(state_number   ,number_number     ,str_number     );
+   setState(state_number   ,number_number     ,str_exp        );
+   setState(state_number   ,number_single     ,str_single     );
+   setState(state_number   ,number_quote      ,str_quote      );
+   setState(state_number   ,number_openlist   ,str_openlist   );
+   setState(state_number   ,number_closelist  ,str_closelist  );
+   setState(state_number   ,number_openfunc   ,str_openfunc   );
+   setState(state_number   ,number_closefunc  ,str_closefunc  );
+   setState(state_number   ,number_comment    ,str_comment    );
+
+  /*-----------------------------------------------------------------
+    state_quote = Quoted text is being accumulated, until a closing
+                  quote character (") is encountered.
+    -----------------------------------------------------------------*/
+
+  initState(state_quote    ,quote_end                     );
+   setState(state_quote    ,quote_quote    ,str_upper     );
+   setState(state_quote    ,quote_quote    ,str_letter    );
+   setState(state_quote    ,quote_quote    ,str_number    );
+   setState(state_quote    ,quote_quote    ,str_single    );
+   setState(state_quote    ,quote_end      ,str_quote     );
+}
+
+/*---------------------------------------------------------
+  These functions are used to construct the jump-tables and
+  are only used when the program is initially started up.
+  ---------------------------------------------------------*/
+
+void initState(void(*state[])(char),void(*func)(char))
+{ int  i;
+  for(i=0; i<256; i++){
+    state[i] = func;
+  }
+}
+
+void setState(void(*state[])(char),void(*func)(char),char*str)
+{ int  i;
+  char c;
+  for(i=0; i<strlen(str); i++){
+    c = str[i];
+    state[c] = func;
+  }
+}
+
+/*----------------------------------------------------------
+  The function "interpretLine" does the lexical analysis and
+  interpretation for a single line from the input stream.
+  ----------------------------------------------------------*/
+
+/*h#f*/ void dolex()
+/*h# Test the lex function*/
+{ char s1[512],s2[512];
+  int  n;
+
+  printf("Do Lex!!\n");
+
+  get(s1); pop();             /*h#i(string:s1)*/
+
+  printf("%sinput = (%s)\n",hspace,s1);
+
+  interpretLine(s1);
+} 
+
+int interpretLine(char *cptr)
+{ char c;
+
+printf("interpretLine-1\n");
+
+  state1  = state;
+  state   = state_new;
+
+  cardp   = cptr;
+  tp      = Token; *tp = 0;
+  stopped = 0;
+  while((c = *cptr++)&&(!stopped)){
+    state[c](c);
+printf("Token c = (%s) %d\n",Token,c);
+  }
+printf("interpretLine-2\n");
+  state[c](c);
+printf("interpretLine-3\n");
+  state[0](0);
+  state = state1;
+printf("interpretLine-4\n");
+  return(!stopped);
+}
+
+/*----------------------------------------------------------
+  The following "exec" functions take the appropriate action
+  for a single token or number.
+  ----------------------------------------------------------*/
+
+void execToken()
+{ printf("%sexecToken: (%s)\n",hspace,Token);
+  tp = Token; *tp = 0;
+}
+
+//  void execToken()
+//  { int i,n;
+//  
+//    if(Token[0]==CHAR_THIS){
+//       strcpy(S,"&1this");
+//       strcat(S,Token);
+//       strcpy(Token,S);
+//    }
+//    else if(Token[0]=='?'){
+//       if((Token[1]!=0)&&(Token[1]!='>')){
+//          strcpy(Token,&(Token[1]));
+//          questioning=1;
+//       }
+//    }
+//  
+//    if(defining){
+//       if(Token[0]==CHAR_DEFINE) lastarrow = stkp;
+//       if(!lexpush(WORD,Token)) return;
+//    }
+//  
+//  //else if(!interp(Droot,Token)){
+//  //     printm("");
+//  //     sprintf(S,"I give up. I don't know what \"%s\" means!",Token); printm(S);
+//  //     printm("");
+//  //     funcStop();
+//  //  }
+//  
+//    Token[0]=0;
+//    tp = Token;
+//  }
+
+void processNumber()
+{ double r;
+printf("processNumber\n");
+printf("processNumber-1 Token = (%s)\n",Token);
+  sscanf(Token,"%lf",&r);
+printf("processNumber-2 Token = (%s)\n",Token);
+  if(!lexpush(NUMBER,&r)) return;
+}
+
+/*----------------------------------------
+  Functions applied for a single character
+  ----------------------------------------*/
+
+void lexnop(char c) { }
+
+void new_wordu(char c)
+{ tp    = Token;
+  *tp++ = tolower(c); *tp = 0;
+  state = state_word;
+}
+
+void new_word (char c)
+{
+printf("new_word\n");
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_word;
+}
+
+void new_number(char c)
+{
+printf("new_number\n");
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_number;
+}
+
+void new_quote(char c)
+{
+printf("new_quote\n");
+  tp        = Token; *tp = 0;
+  quotechar = c;
+  state     = state_quote;
+}
+
+void new_single(char c)
+{
+printf("new_single\n");
+  tp    = Token;
+  *tp++ = c; *tp   = 0;
+  execToken();
+}
+
+void new_openlist(char c)
+{
+printf("%s(%c): new_openlist\n",hspace,c);
+  if(!lexpush(MARKL,(char*)"<")) return;
+}
+
+void new_closelist(char c)
+{
+  tp    = Token; *tp = 0;
+printf("%s(%c): new_closelist\n",hspace,c);
+//  groupLlist(); //# fix
+}
+
+void new_openfunc(char c)
+{
+printf("%s(%c): new_openfunc\n",hspace,c);
+  if(!lexpush(MARKX,(char*)"{")) return;
+  lastarrow = -1;
+  defining++;
+}
+
+void new_closefunc(char c)
+{
+  tp    = Token; *tp = 0;
+  defining--;
+
+printf("%s(%c): new_closefunc\n",hspace,c);
+//  if(defining>=0) groupXlist(); //# fix
+//  else            defining = 0; //# fix
+}
+
+void new_comment(char c)
+{ int i,n;
+printf("new_comment\n");
+  n  = strlen(cardp);
+  for(i=0; i<n; i++) *cardp++ = 0;
+}
+
+void new_openindex(char c)
+{
+printf("new_openindex Token = (%s)\n",Token);
+  strcpy(Token,"(");
+  execToken();
+//  funcSwap();  //# fix
+}
+
+void new_under(char c)
+{
+printf("new_under\n");
+  Token[0] = DOTCHAR;
+  Token[1] = '1';
+  Token[2] =  0 ;
+  strcat(Token,"this.");
+  tp = Token + strlen(Token); *tp = 0;
+  state = state_word;
+}
+
+void new_number1(char c)
+{
+printf("new_number\n");
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_number1;
+}
+
+void new_math(char c)
+{
+printf("new_math\n");
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_math;
+}
+
+/*-------------------------------------------------------*/
+
+void new_numberdot(char c)
+{
+printf("new_numberdot\n");
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_numberdot;
+}
+
+void numberdot_wordu(char c)
+{
+printf("numberdot_wordu\n");
+  *tp++ = tolower(c);
+  state = state_word;
+}
+
+void numberdot_word(char c)
+{
+printf("numberdot_word\n");
+  *tp++ = c;
+  state = state_word;
+}
+
+/*-------------------------------------------------------*/
+
+void word_end(char c)
+{ 
+  *tp = 0;
+  state = state_wordw;
+  lastarrow = -1;
+printf("%sword_end Token =  (%s)\n",hspace,Token);
+}
+
+void word_wordu(char c)
+{ 
+printf("word_wordu\n");
+  *tp++ = tolower(c); }
+
+void word_word(char c)
+{
+printf("word_word\n");
+  *tp++ = c; }
+
+void word_quote(char c)
+{
+printf("word_quote\n");
+  *tp = 0;
+  execToken();
+  tp = Token; *tp = 0;
+  quotechar = c;
+  state = state_quote;
+}
+
+void word_openlist(char c)
+{
+printf("word_open\n");
+  *tp = 0;
+  execToken();
+  tp    = Token; *tp = 0;
+  if(!lexpush(MARKL,(char*)"<")) return;
+  state = state_new;
+}
+
+void word_openindex(char c)
+{ char S[KS];
+  *tp = 0;
+//printf("word_openindex Token = (%s)\n",Token);
+  execToken();
+  strcpy(Token,"(");
+  execToken();
+  state = state_new;
+/*
+  strcpy(S,Token);
+  strcpy(Token,"(");
+  execToken();
+  strcpy(Token,S);
+  execToken();
+  state = state_new;
+*/
+}
+
+void word_single(char c)
+{
+printf("word_single\n");
+  *tp = 0;
+  execToken();
+  tp    = Token;
+  *tp++ = c; *tp   = 0;
+  execToken();
+  state = state_new;
+}
+
+void word_openfunc(char c)
+{
+printf("word_openfunc\n");
+  *tp = 0;
+  execToken();
+  tp    = Token; *tp = 0;
+  if(!lexpush(MARKX,(char*)"{")) return;
+  defining++;
+  state = state_new;
+}
+
+void word_closelist(char c)
+{
+  *tp = 0;
+  execToken();
+  tp    = Token; *tp = 0;
+
+printf("%s(%c): word_closelist\n",hspace,c);
+//  groupLlist(); //# fix
+  state = state_new;
+}
+
+void word_closefunc(char c)
+{
+  *tp = 0;
+  execToken();
+  tp    = Token; *tp = 0;
+  defining--;
+
+printf("%s(%c): word_closefunc\n",hspace,c);
+//  if(defining>=0) groupXlist(); //# fix
+//  else            defining = 0; //# fix
+  state = state_new;
+}
+
+void word_comment(char c)
+{ int i,n;
+printf("word_comment\n");
+  *tp = 0;
+  execToken();
+  tp = Token; *tp = 0;
+  n  = strlen(cardp);
+  for(i=0; i<n; i++) *cardp++ = 0;
+  state = state_new;
+}
+
+void word_period(char c)
+{
+printf("word_period\n");
+  S[0] = 0;
+  if(Token[0] != DOTCHAR ){
+    S[0] = DOTCHAR;
+    S[1] = '1';
+    S[2] =  0 ;
+    strcat(S,Token);
+    strcpy(Token,S);
+    tp += 2;
+  }
+  else{
+    Token[1]++;
+  }
+  *tp++ = c;
+}
+
+void word_endline(char c)
+{
+printf("word_endline\n");
+  *tp = 0;
+  execToken();
+  state = state_new;
+}
+
+/*-------------------------------------------------------*/
+
+void wordw_endline(char c)
+{
+printf("word2_endline\n");
+  *tp = 0;
+  execToken();
+  state = state_new;
+}
+
+void wordw_wordu(char c)
+{
+printf("wordw_wordu\n");
+  *tp = 0;
+  execToken();
+  *tp++ = tolower(c);
+  state = state_word;
+}
+
+void wordw_word (char c)
+{
+printf("wordw_word\n");
+  *tp = 0;
+  execToken();
+  *tp++ = c;
+  state = state_word;
+}
+
+void wordw_number(char c)
+{
+printf("wordw_number\n");
+  *tp = 0;
+  execToken();
+  *tp++ = c;
+  state = state_number;
+}
+
+void wordw_quote(char c)
+{
+printf("wordw_quote\n");
+  *tp = 0;
+  execToken();
+  quotechar = c;
+  state     = state_quote;
+}
+
+void wordw_single(char c)
+{
+printf("wordw_single\n");
+  *tp = 0;
+  execToken();
+  *tp++ = c;
+  *tp   = 0;
+  execToken();
+  state = state_new;
+}
+
+void wordw_openlist(char c)
+{
+printf("wordw_openlist\n");
+  *tp = 0;
+  execToken();
+  state = state_new;
+  if(!lexpush(MARKL,(char*)"<")) return;
+}
+
+void wordw_openfunc(char c)
+{
+printf("wordw_openfunc\n");
+  *tp = 0;
+  execToken();
+  if(!lexpush(MARKX,(char*)"{")) return;
+  lastarrow = -1;
+  defining++;
+  state = state_new;
+}
+
+void wordw_openindex(char c)
+{ char S[KS];
+printf("wordw_openindex\n");
+  *tp = 0;
+  strcpy(S,Token);
+  strcpy(Token,"(");
+  execToken();
+  strcpy(Token,S);
+  execToken();
+  state = state_new;
+}
+
+void wordw_closelist(char c)
+{
+  *tp = 0;
+  execToken();
+
+printf("%s(%c): wordw_closelist\n",hspace,c);
+//  groupLlist(); //# fix
+  state = state_new;
+}
+
+void wordw_closefunc(char c)
+{
+  *tp = 0;
+  execToken();
+  defining--;
+
+printf("%s(%c): wordw_closefunc\n",hspace,c);
+//  if(defining>=0) groupXlist(); //# fix
+//  else            defining = 0; //# fix
+  state = state_new;
+}
+
+void wordw_comment(char c)
+{ int i,n;
+printf("wordw_comment\n");
+  n  = strlen(cardp);
+  for(i=0; i<n; i++) *cardp++ = 0;
+  *tp = 0;
+  execToken();
+  state = state_new;
+}
+
+void wordw_under(char c)
+{
+printf("wordw_under\n");
+  *tp = 0;
+  execToken();
+  Token[0] = DOTCHAR;
+  Token[1] = '1';
+  Token[2] =  0 ;
+  strcat(Token,"this.");
+  tp = Token + strlen(Token); *tp = 0;
+  state = state_word;
+}
+
+void wordw_number1(char c)
+{
+printf("wordw_number\n");
+  *tp = 0;
+  execToken();
+  *tp++ = c; *tp = 0;
+  state = state_number1;
+}
+
+void wordw_math(char c)
+{
+printf("wordw_math\n");
+  *tp = 0;
+  execToken();
+  *tp++ = c; *tp = 0;
+  state = state_math;
+}
+
+/*-------------------------------------------------------*/
+
+void wordw_numberdot(char c)
+{
+printf("wordw_numberdot\n");
+  *tp = 0;
+  execToken();
+  tp    = Token;
+  *tp++ = c; *tp = 0;
+  state = state_numberdot;
+}
+
+/*-------------------------------------------------------*/
+
+void number1_wordu(char c)
+{
+printf("number1_wordu\n");
+  /*
+  *tp = 0;
+  execToken();
+  tp    = Token;
+  */
+  *tp++ = tolower(c); *tp = 0;
+  state = state_word;
+}
+
+void number1_word(char c)
+{
+printf("number1_word\n");
+  /*
+  *tp = 0;
+  execToken();
+  tp    = Token;
+  */
+  *tp++ = c; *tp = 0;
+  state = state_word;
+}
+
+void number1_dotword(char c)
+{
+printf("number1_dotword\n");
+  *tp++ = c; 
+  state = state_word;
+}
+
+void number1_number(char c)
+{
+printf("number1_number\n");
+  *tp++ = c;
+  state = state_number;
+}
+
+void number1_zero(char c)
+{
+printf("number1_zero\n");
+  *tp++ = '0';
+  state = state_number;
+}
+
+void number1_closelist(char c)
+{
+  *tp++ = c;
+  *tp   = 0;
+  execToken();
+  tp = Token; *tp = 0;
+
+printf("%s(%c): number1_closelist\n",hspace,c);
+  state = state_new;
+}
+
+/*-------------------------------------------------------*/
+
+void math_closelist(char c)
+{
+  *tp++ = c;
+  *tp   = 0;
+  execToken();
+  tp = Token; *tp = 0;
+printf("%s(%c): math_closelist\n",hspace,c);
+  state = state_new;
+}
+
+/*-------------------------------------------------------*/
+
+void number_number(char c)
+{
+printf("number_number\n");
+  *tp++ = c; }
+
+void number_end(char c)
+{
+printf("number_end\n");
+  *tp = 0;
+printf("number_end-1\n");
+  processNumber();
+printf("number_end-2\n");
+  state = state_new;
+printf("number_end-3\n");
+  tp = Token; *tp = 0;
+}
+
+void number_quote(char c)
+{
+printf("number_quote\n");
+  *tp = 0;
+  processNumber();
+  tp    = Token; *tp = 0;
+  quotechar = c;
+  state = state_quote;
+}
+
+void number_single(char c)
+{
+printf("number_single\n");
+  *tp   = 0;
+  processNumber();
+  tp    = Token;
+  *tp++ = c; *tp   = 0;
+  execToken();
+  state = state_new;
+}
+
+void number_openlist(char c)
+{
+printf("number_openlist\n");
+  *tp = 0;
+  processNumber();
+  tp    = Token; *tp = 0;
+  if(!lexpush(MARKL,(char*)"<")) return;
+  state = state_new;
+}
+
+void number_openfunc(char c)
+{
+printf("number_openfunc\n");
+  *tp = 0;
+  processNumber();
+  tp    = Token; *tp = 0;
+  if(!lexpush(MARKX,(char*)"{")) return;
+  defining++;
+  state = state_new;
+}
+
+void number_closelist(char c)
+{
+  *tp = 0;
+  processNumber();
+  tp    = Token; *tp = 0;
+printf("%s(%c): number_closelist\n",hspace,c);
+//  groupLlist(); //# fix
+  state = state_new;
+}
+
+void number_closefunc(char c)
+{
+  *tp = 0;
+  processNumber();
+  tp    = Token; *tp = 0;
+  defining--;
+
+printf("%s(%c): number_closefunc\n",hspace,c);
+//  if(defining>=0) groupXlist(); //# fix
+//  else            defining = 0; //# fix
+  state = state_new;
+}
+
+void number_comment(char c)
+{ int i,n;
+printf("number_comment\n");
+  *tp = 0;
+  processNumber();
+  tp = Token; *tp = 0;
+  n  = strlen(cardp);
+  for(i=0; i<n; i++) *cardp++ = 0;
+  state = state_new;
+}
+
+/*-------------------------------------------------------*/
+
+void quote_quote(char c)
+{
+printf("quote_quote\n");
+  *tp++ = c; }
+
+void quote_end(char c)
+{
+  if(c==quotechar){
+    *tp = 0;
+        lexpush(STRING,Token);
+//  if(!lexpush(STRING,Token)) return;
+    tp = Token; *tp = 0;
+    state = state_new;
+  }
+  else{
+    *tp++ = c; *tp = 0;
+  }
+printf("quote_end\n");
+}
+
+/*-------------------------------------------------------*/
+
+
+

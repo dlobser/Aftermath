@@ -1,0 +1,885 @@
+====================ClassBoolean.c====================
+0a1,11
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassClass.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassExname.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassFileio.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassInt.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassList.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassMark.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassMatrix.c====================
+====================ClassName.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassOMatrix.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassObj.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassReal.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassRoot.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+248d254
+<   dcinstall("setroot"         ,doexec,setroot           ,dictexec); /*==HELP*/
+1603c1609,1610
+<   double  t;
+---
+>   double  t,cps;
+>   long    ncps;
+1605,1606c1612,1615
+<   n = clock();
+<   t = ((double)n)/1000000.0;
+---
+>   ncps = CLOCKS_PER_SEC;
+>   cps  = (double)ncps;
+>   n    = clock();
+>   t    = ((double)n)/cps;
+====================ClassSignal.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassString.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassTable.c====================
+1,4c1,3
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2015, Greg Lobser
+>  ***************************************************************/
+====================ClassUser.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassVector.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassVector2.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================ClassXary.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================abheader.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================am.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================amfork.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================amplots.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================btable2.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================dict2.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================document.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================eispack.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================errormsg.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================filter.c====================
+1,4c1,21
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+> 
+> /*
+>  *------------------------------------------------------------------
+>  *- Copyright 1991, Martin Marietta Corporation as an unpublished  -
+>  *- work.  All Rights Reserved.  This computer software is a trade -
+>  *- secret of Martin Marietta Corporation and shall not be         -
+>  *- reproduced, disclosed or used without prior written permission -
+>  *- of Martin Marietta Corporation.                                -
+>  *------------------------------------------------------------------
+>  */
+====================fitxy.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================forma.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================global.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================init.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+6d12
+< #include <stdio.h>
+9c15
+< /* #include <sys/times.h> */
+---
+> #include <time.h>
+69c75
+<   int   i,k,n,Lsize,result;
+---
+>   int   i,k,n,n1,Lsize,result;
+72a79,80
+>   n1 = clock();
+> 
+161a170
+>   initLex();
+187d195
+<   initLex();
+====================interp.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================lex.c====================
+1,5d0
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+< 
+55a51
+> 
+68,79c64,74
+< void  (*state_new     [256])(char ); // Beginning state at the start of each new line
+< void  (*state_word    [256])(char ); // Building a word
+< void  (*state_aword   [256])(char*); // Building a word starting with a single special character
+< void  (*state_sword   [256])(char*); // Building a word with special characters
+< void  (*state_quote   [256])(char ); // Building a stement within quotes
+< void  (*state_sign    [256])(char ); // Building an integer (so far)
+< void  (*state_int     [256])(char ); // Building an integer (so far)
+< void  (*state_real    [256])(char ); // Building a real after having encountered a period
+< void  (*state_realword[256])(char ); // Building a word or a real starting with a period
+< void  (*state_reale   [256])(char ); // Building a real immediately after an "e"
+< void  (*state_reales  [256])(char ); // Building a real immediately after an "e" and a sign.
+< void  (*state_single  [256])(char ); // Executable function for each single character command.
+---
+> void  (*state_new   [256])(char ); // Beginning state at the start of each new line
+> void  (*state_word  [256])(char ); // Building a word
+> void  (*state_aword [256])(char*); // Building a word starting with a single special character
+> void  (*state_sword [256])(char*); // Building a word with special characters
+> void  (*state_quote [256])(char ); // Building a stement within quotes
+> void  (*state_sign  [256])(char ); // Building an integer (so far)
+> void  (*state_int   [256])(char ); // Building an integer (so far)
+> void  (*state_real  [256])(char ); // Building a real after having encountered a period
+> void  (*state_reale [256])(char ); // Building a real immediately after an "e"
+> void  (*state_reales[256])(char ); // Building a real immediately after an "e" and a sign.
+> void  (*state_single[256])(char ); // Executable function for each single character command.
+111c106
+<    setStatec(state_new     ,new_realword    ,str1_dot       );
+---
+>    setStatec(state_new     ,new_real        ,str1_dot       );
+233,241d227
+<   /*-----------------------------------------------------------------
+<     state_realword = After an initial period we can have a word or a real.
+<                    e.g. .5 or .dot
+<     -----------------------------------------------------------------*/
+< 
+<   initStatec(state_realword  ,real_end                        );
+<    setStatec(state_realword  ,rw_real         ,str_number     );
+<    setStatec(state_realword  ,rw_word         ,str_letter     );
+< 
+252,257d237
+< 
+< void new_realword (char c)  // Function to change from the "new" state to the "word" state
+< { SetToken;                 // The Token is set to be the "c" character.
+<   state = state_realword; } // Change the jump table to that for the word state.
+<                             // Not all of these functions change the state.
+< 
+277c257
+<   state = state_realword; }
+---
+>   state = state_real; }
+334,347d313
+<  
+< void rw_real(char c)
+< { char S[256];
+< 
+<   AddToken;
+<   state = state_real;
+< }
+< 
+< void rw_word(char c)
+< { char S[256];
+< 
+<   AddToken;
+<   state = state_word;
+< }
+====================mfile.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================mfile_list.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================mlfile.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================must.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================pkforma.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================sspline.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================stack.c====================
+1,5d0
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+< 
+====================ts.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================wav.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/
+====================wavelet.c====================
+1,4c1,11
+< /***************************************
+<  Copyright 2015, by Greg Lobser as an
+<  unpublished work. All rights reserved.
+<  ***************************************/
+---
+> /***************************************************************
+>  Copyright 2000, Lockheed Martin Corporation as an unpublished
+>  work. All rights reserved. This computer software is a trade
+>  secret of Lockheed martin Corporation and shall not be
+>  reproduced, disclosed or used without prior written permission
+>  of Lockheed Martin Corporation.
+> 
+>  This material may be reproduced by or for the U. S. Government
+>  pursuant to the copyright license under the clause 252.227-7013
+>  (October 1988).
+>  ***************************************************************/

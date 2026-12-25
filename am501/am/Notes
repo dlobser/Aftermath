@@ -1,0 +1,36 @@
+Remake of Aftermath - version 4.01
+
+- A new name for the program instead of Aftermath.
+
+- Build the stack as a table instead of a list.
+
+- Rebuild the parser like that in the "escape" program.
+
+- Revisit the "must" routines. Change "must" to "tsf" for time series
+  file. Build must files for integer types.
+
+- Get rid of the "=" operator. Operations with large objects create a
+  new temporary object to receive the result. This will affect
+  matrices, vectors, and signals.
+
+- Use parentheses "()" for indexing rather than for complex
+  numbers. Possibly reformat complex numbers something like
+  "3.14+i2.5", and so on, with no spaces.
+
+- Remodel the mtp files to work better for large numbers of stored
+  objects. One possibility would be the ability to consolidate and
+  rewrite an existing file slightly reformatted. Make the use of
+  calibration coefficients optional.
+
+- Implement more variables. Constants that are currently defined in .h
+  header files (e.g. for mtp files) can be implemented with global
+  variables that can be redefined on the fly, or in resource files
+  that enable the user to reset default values when the program is
+  started up.
+
+- Write a GUI for Mac. Incorporate some interactive graphics and visualization.
+
+- Write a user manual. Complete the online documentation.
+
+- Recompile as .cpp files with g++ rather than .c files with gcc.
+

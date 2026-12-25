@@ -1,0 +1,38 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  fftmag  (   size ---        ) :create
+\ --          (        --- signal ) :reading
+\ --          ( signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"fftmag		( size id --- )" --> classes
+{ 
+  "fftmag"    :classname
+              :Identify
+              ^create
+  0           :fftsize --> fftsize
+  fftsize signal :data 
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis            setXaxis  4 Scalex,setLog
+  <logyaxis            setYaxis -4 Scaley,setLog
+  <logloggrid          setGrid
+  { "Frequency (hz)" } setXname
+  { "Amplitude"      } setYname
+  { "FFT Magnitude"  } setTitle
+  { plotnorm         } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :fftmag
+
+fftmag begin
+
+   { "<fftmag: " Identify + ">" +      } :printing
+   { --> data PadUp= fft= polar= real= } :writing
+   { data                              } :reading
+
+   { data np cnvr ln 2. ln / cnvi 1 + pow2 data pad } :PadUp
+
+
+end

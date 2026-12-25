@@ -1,0 +1,53 @@
+\ -----------------------------------------------------------
+\ --
+\ -- plottag ( {text} --- ) :create
+\ --         ( signal ___ ) :writing
+\ --         ( contents into database variables ) :reading
+\ --
+\ -----------------------------------------------------------
+
+{ { "" }    :tag >tag
+  {    }    :font
+  0 signal  :s
+  .xyadjust :xyadj 
+  0.        :xadj
+  0.        :yadj
+  8         :hgt
+  .box?     :box?
+} root class :plottag
+plottag begin
+
+0  :j1
+0  :j2
+0. :x 
+0. :y 
+0  :n
+
+{ "<plottag object>" } :printing
+
+{ >tag              } :setText
+{ >font             } :setFont
+\ { --> xyadj       } :setAdjust
+{ --> yadj --> xadj } :setAdjust
+{ --> box?          } :setBox?
+{ --> hgt           } :setHeight
+
+{ >s        } :writing
+
+{ swap --> j2 swap --> j1
+  dup
+  [
+  [ { real? } { --> x                            } ]
+  [   true    { --> n s t1 n cnvr s dt * + --> x } ]
+  ] case x s lookup --> y
+  j1 j2 0 setjustify font
+  [ [ hgt tag ] ] x y locate 
+  xadj Rt
+  yadj Up
+\ xyadj j1 cnvr -1. * * Rt 
+\ xyadj j2 cnvr -1. * * Up 
+  box? { plttextbox } { plttextblock } ifelse
+} :reading
+
+end
+

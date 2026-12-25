@@ -1,0 +1,119 @@
+g++ -c ClassRoot.c -O -I/usr/include/malloc
+clang: warning: treating 'c' input as 'c++' when in C++ mode, this behavior is deprecated
+ClassRoot.c:110:3: error: no matching function for call to 'dcinstall'
+  dcinstall((CharP)"#"               ,doexec,&currentobj        ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void (*)()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:111:3: error: no matching function for call to 'dcinstall'
+  dcinstall("thisobj"         ,doexec,currentobj        ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:112:3: error: no matching function for call to 'dcinstall'
+  dcinstall("thisclass"       ,doexec,currentclass      ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:113:3: error: no matching function for call to 'dcinstall'
+  dcinstall("["               ,doexec,doopensquare      ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:114:3: error: no matching function for call to 'dcinstall'
+  dcinstall("]"               ,doexec,doclosesquare     ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:115:3: error: no matching function for call to 'dcinstall'
+  dcinstall("("               ,doexec,doopenparen       ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:116:3: error: no matching function for call to 'dcinstall'
+  dcinstall(")"               ,doexec,docloseparen      ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:117:3: error: no matching function for call to 'dcinstall'
+  dcinstall(";"               ,doexec,dosemicolon       ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:118:3: error: no matching function for call to 'dcinstall'
+  dcinstall("@"               ,doexec,Dup               ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:119:3: error: no matching function for call to 'dcinstall'
+  dcinstall("!"               ,doexec,drop              ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:120:3: error: no matching function for call to 'dcinstall'
+  dcinstall("="               ,doexec,doequal           ,dictexec); /*==HELP*/
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:121:3: error: no matching function for call to 'dcinstall'
+  dcinstall("-->"             ,doexec,setstoring        ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:122:3: error: no matching function for call to 'dcinstall'
+  dcinstall("-->>"            ,doexec,setrstoring       ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:123:3: error: no matching function for call to 'dcinstall'
+  dcinstall("+>"              ,doexec,setaddstoring     ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:124:3: error: no matching function for call to 'dcinstall'
+  dcinstall("+>>"             ,doexec,setaddrstoring    ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:125:3: error: no matching function for call to 'dcinstall'
+  dcinstall("->"              ,doexec,setsubstoring     ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:126:3: error: no matching function for call to 'dcinstall'
+  dcinstall("->>"             ,doexec,setsubrstoring    ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:127:3: error: no matching function for call to 'dcinstall'
+  dcinstall("*>"              ,doexec,setmulstoring     ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+ClassRoot.c:128:3: error: no matching function for call to 'dcinstall'
+  dcinstall("*>>"             ,doexec,setmulrstoring    ,dictexec);
+  ^~~~~~~~~
+./ClassP.h:35:14: note: candidate function not viable: no known conversion from 'void ()' to 'void *' for 3rd argument
+extern DictP dcinstall(CharP, MessageP, void*, DictP);
+             ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated.
+make: *** [ClassRoot.o] Error 1

@@ -1,0 +1,52 @@
+
+"ClassToleranceOne" load
+"ClassToleranceTwo" load
+
+{ "" :Identify --> Identify
+
+  0.99  :rprob
+  0.90  :rconfidence
+  0     :nn
+  false :one?
+
+  "tol1" tolerance1 obj :tol1
+  "tol2" tolerance2 obj :tol2
+
+} root class :tolerance tolerance begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<tolerance:" Identify + ">" +                  } :printing
+{        one?{        tol1 }{        tol2 }ifelse } :reading
+{ --> nn one?{ nn --> tol1 }{ nn --> tol2 }ifelse } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> rprob rprob tol1,setP
+            rprob tol2,setP      } :setP
+
+{ --> rconfidence
+  rconfidence tol1,setConfidence
+  rconfidence tol2,setConfidence } :setConfidence
+
+{ true  --> one?                 } :setOneSided
+{ false --> one?                 } :setTwoSided
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end

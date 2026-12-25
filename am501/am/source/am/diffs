@@ -1,0 +1,141 @@
+#
+
+  echo "====================ClassBoolean.c===================="     >  diffs.out
+  diff  ClassBoolean.c ../am/ClassBoolean.c                         >> diffs.out
+  
+  echo "====================ClassClass.c===================="       >> diffs.out
+  diff ClassClass.c    ../am/ClassClass.c                           >> diffs.out
+  
+  echo "====================ClassExname.c===================="      >> diffs.out
+  diff ClassExname.c   ../am/ClassExname.c                          >> diffs.out
+  
+  echo "====================ClassFileio.c===================="      >> diffs.out
+  diff ClassFileio.c   ../am/ClassFileio.c                          >> diffs.out
+  
+  echo "====================ClassInt.c===================="         >> diffs.out
+  diff ClassInt.c      ../am/ClassInt.c                             >> diffs.out
+  
+  echo "====================ClassList.c===================="        >> diffs.out
+  diff ClassList.c     ../am/ClassList.c                            >> diffs.out
+  
+  echo "====================ClassMark.c===================="        >> diffs.out
+  diff ClassMark.c     ../am/ClassMark.c                            >> diffs.out
+  
+  echo "====================ClassMatrix.c===================="      >> diffs.out
+  diff ClassMatrix.c   ../am/ClassMatrix.c                          >> diffs.out
+  
+  echo "====================ClassName.c===================="        >> diffs.out
+  diff ClassName.c     ../am/ClassName.c                            >> diffs.out
+  
+  echo "====================ClassOMatrix.c===================="     >> diffs.out
+  diff ClassOMatrix.c  ../am/ClassOMatrix.c                         >> diffs.out
+  
+  echo "====================ClassObj.c===================="         >> diffs.out
+  diff ClassObj.c      ../am/ClassObj.c                             >> diffs.out
+  
+  echo "====================ClassReal.c===================="        >> diffs.out
+  diff ClassReal.c     ../am/ClassReal.c                            >> diffs.out
+  
+  echo "====================ClassRoot.c===================="        >> diffs.out
+  diff ClassRoot.c     ../am/ClassRoot.c                            >> diffs.out
+  
+  echo "====================ClassSignal.c===================="      >> diffs.out
+  diff ClassSignal.c   ../am/ClassSignal.c                          >> diffs.out
+  
+  echo "====================ClassString.c===================="      >> diffs.out
+  diff ClassString.c   ../am/ClassString.c                          >> diffs.out
+  
+  echo "====================ClassTable.c===================="       >> diffs.out
+  diff ClassTable.c    ../am/ClassTable.c                           >> diffs.out
+  
+  echo "====================ClassUser.c===================="        >> diffs.out
+  diff ClassUser.c     ../am/ClassUser.c                            >> diffs.out
+  
+  echo "====================ClassVector.c===================="      >> diffs.out
+  diff ClassVector.c   ../am/ClassVector.c                          >> diffs.out
+  
+  echo "====================ClassVector2.c===================="     >> diffs.out
+  diff ClassVector2.c  ../am/ClassVector2.c                         >> diffs.out
+  
+  echo "====================ClassXary.c===================="        >> diffs.out
+  diff ClassXary.c     ../am/ClassXary.c                            >> diffs.out
+  
+  echo "====================abheader.c===================="         >> diffs.out
+  diff abheader.c      ../am/abheader.c                             >> diffs.out
+  
+  echo "====================am.c===================="               >> diffs.out
+  diff am.c            ../am/am.c                                   >> diffs.out
+  
+  echo "====================amfork.c===================="           >> diffs.out
+  diff amfork.c        ../am/amfork.c                               >> diffs.out
+  
+  echo "====================amplots.c===================="          >> diffs.out
+  diff amplots.c       ../am/amplots.c                              >> diffs.out
+  
+  echo "====================btable2.c===================="          >> diffs.out
+  diff btable2.c       ../am/btable2.c                              >> diffs.out
+  
+  echo "====================dict2.c===================="            >> diffs.out
+  diff dict2.c         ../am/dict2.c                                >> diffs.out
+  
+  echo "====================document.c===================="         >> diffs.out
+  diff document.c      ../am/document.c                             >> diffs.out
+  
+  echo "====================eispack.c===================="          >> diffs.out
+  diff eispack.c       ../am/eispack.c                              >> diffs.out
+  
+  echo "====================errormsg.c===================="         >> diffs.out
+  diff errormsg.c      ../am/errormsg.c                             >> diffs.out
+  
+  echo "====================filter.c===================="           >> diffs.out
+  diff filter.c        ../am/filter.c                               >> diffs.out
+  
+  echo "====================fitxy.c===================="            >> diffs.out
+  diff fitxy.c         ../am/fitxy.c                                >> diffs.out
+  
+  echo "====================forma.c===================="            >> diffs.out
+  diff forma.c         ../am/forma.c                                >> diffs.out
+  
+  echo "====================global.c===================="           >> diffs.out
+  diff global.c        ../am/global.c                               >> diffs.out
+  
+  echo "====================init.c===================="             >> diffs.out
+  diff init.c          ../am/init.c                                 >> diffs.out
+  
+  echo "====================interp.c===================="           >> diffs.out
+  diff interp.c        ../am/interp.c                               >> diffs.out
+  
+  echo "====================lex.c===================="              >> diffs.out
+  diff lex.c           ../am/lex.c                                  >> diffs.out
+  
+  echo "====================mfile.c===================="            >> diffs.out
+  diff mfile.c         ../am/mfile.c                                >> diffs.out
+  
+  echo "====================mfile_list.c===================="       >> diffs.out
+  diff mfile_list.c    ../am/mfile_list.c                           >> diffs.out
+  
+  echo "====================mlfile.c===================="           >> diffs.out
+  diff mlfile.c        ../am/mlfile.c                               >> diffs.out
+  
+  echo "====================must.c===================="             >> diffs.out
+  diff must.c          ../am/must.c                                 >> diffs.out
+  
+  echo "====================pkforma.c===================="          >> diffs.out
+  diff pkforma.c       ../am/pkforma.c                              >> diffs.out
+  
+  echo "====================sspline.c===================="          >> diffs.out
+  diff sspline.c       ../am/sspline.c                              >> diffs.out
+  
+  echo "====================stack.c===================="            >> diffs.out
+  diff stack.c         ../am/stack.c                                >> diffs.out
+  
+  echo "====================ts.c===================="               >> diffs.out
+  diff ts.c            ../am/ts.c                                   >> diffs.out
+  
+  echo "====================wav.c===================="              >> diffs.out
+  diff wav.c           ../am/wav.c                                  >> diffs.out
+  
+  echo "====================wavelet.c===================="          >> diffs.out
+  diff wavelet.c       ../am/wavelet.c                              >> diffs.out
+  
+

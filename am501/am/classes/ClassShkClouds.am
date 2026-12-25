@@ -1,0 +1,95 @@
+"ClassImage"   load
+"ClassLshock"  load
+"ClassMoving"  load
+
+
+\ ---------------------------------------------
+
+{
+  "shkgray" :classname
+  ""        :Identify --> Identify
+  ^create
+  0  :nf            --> nf
+  0  :nt            --> nt
+  0  :response_size --> response_size
+  0. :Q             --> Q
+
+  nf nt *  :image_size
+
+
+  8 image_size               "im"    Image    obj :im
+  Q "absolute" response_size "xr"    response obj :xr
+\ { --> y sort np cnvr .75 * nint y index }  10000 "Xmax"  moving   obj :Xmax
+  { sdev }  10000 "Xmax"  moving   obj :Xmax
+
+
+  1 signal :x
+    0.     :Fa
+  100.     :Fb
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                            setXaxis  8 Scalex,setLin
+  <linyaxis                            setYaxis  6 Scaley,setLin
+  <linlingrid                          setGrid
+  { "Frequency (hz)"                 } setXname
+  { "Response"                       } setYname
+  { "Time Varying Response Spectrum" } setTitle
+  { plotnorm                         } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :shkgray shkgray begin
+
+  { "<shkgray: " Identify + ">" + } :printing
+
+  0. :Ta
+  0. :Tb
+  0. :fa
+  0. :fb
+  0. :fstep
+  0. :tstep
+
+   10000 signal :y
+  100000 vector :vv
+
+  { --> Fa     } :setFlow
+  { --> Fb     } :setFhigh
+  { --> size   } :setSize
+  { --> step   } :setStep
+  { im,setBits } :setBits
+
+  { >x
+    x xmin --> Ta
+    x xmax --> Tb
+
+    Fa 0. eq{ Fb Fa - nf     cnvr / --> fstep Fa fstep + --> Fa }
+            { Fb Fa - nf 1 - cnvr / --> fstep                   }ifelse
+
+    Tb Ta - nt 1 - cnvr / --> tstep
+
+    im,clear
+
+    Fa Fb Ta Tb im,setRange
+    tstep Xmax,setSize
+    tstep Xmax,setStep
+
+    Fa --> fa
+    { fa Fb le }
+    { fa cnvs view
+      fa x --> xr
+      xr --> Xmax
+      Xmax --> vv
+      vv --> im
+      fa fstep + --> fa
+    } while
+    im,Transpose
+
+  } :writing
+
+  { im } :reading
+
+end
+
+
+
+
+
+
+

@@ -1,0 +1,138 @@
+"ClassSystem"       load
+"ClassDefaultplots" load
+"ClassEnv"          load
+"ClassPsd"          load
+
+\ --------------------------------------------------------------
+\ --
+\ --  psdmaximaxbands ( b1 b2 size  ---        ) :create
+\ --                  (             --- vector ) :reading
+\ --                  (      signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"psdmaximaxbands	( b1 b2 size id ---)" --> classes
+{ "psdmaximaxbands"                         :classname
+                                            :Identify
+                                            ^create
+                                            :size
+                                            :b2
+                                            :b1
+  3                                         :Bpo
+  1.                                        :asize
+  .5                                        :aoverlap
+  0                                         :b
+  0.                                        :oagrms
+  1                                         :navg
+  ""                                        :Window
+  1 signal                                  :x
+  0 vector                                  :vout
+  0                                         :TrendOrder
+                         "Emaximax" env obj :Emaximax
+    navg size Identify ".gxx" + autopsd obj :gxx 
+  \ ---------------- Object Plot Parameters --------------------
+  <logxaxis                       setXaxis 4 Scalex,setLog
+  <logyaxis                       setYaxis 4 Scaley,setLog
+  <logloggrid                     setGrid
+  { "Frequency (hz)"            } setXname
+  { "g**2/hz"                   } setYname
+  { "One Third Octave Band PSD" } setTitle
+  { plotnorm                    } setPlot
+  \ ------------------------------------------------------------
+} pltclass class :psdmaximaxbands
+
+psdmaximaxbands begin
+
+\--------------------------------------------------------------
+\- Class Variables
+\--------------------------------------------------------------
+
+0. :ta
+0. :tb
+0. :tc
+
+10 matrix :Coef
+
+
+\--------------------------------------------------------------
+\- Intrinsic Functions
+\--------------------------------------------------------------
+
+{ vout } :reading
+
+{ Bpo --> bpo
+  b2 b1 - 1 + vout --> mp
+  dup
+  [
+  [ { signal? } { ProcessSignal                         } ]
+  [ { vector? } { --> vout vout VectorOagrms --> oagrms } ]
+  ] case
+} :writing
+
+{ "<psdmaximaxbands: " Identify + ">" + } :printing
+
+\--------------------------------------------------------------
+\- Public Functions
+\--------------------------------------------------------------
+
+{ drop "psdmaximaxbands"    } :classname
+
+{ b1   cnvs   "  " + 
+  b2   cnvs + "  " + 
+  size cnvs +               } :showparams
+{ -->> size gxx,setSize     } :setSize
+{ --> Bpo Bpo --> bpo       } :setBpo
+{ --> navg navg gxx,setNavg } :setNavg
+{ --> asize                 } :setAnalysisWindow
+{ --> aoverlap              } :setOverlap
+{ -->> Window gxx,setWindow } :setWindow
+{ -->  TrendOrder           } :setTrendOrder
+{ oagrms                    } :overall
+
+0 vector :vdummy
+{ >vdummy 0. 
+  b1 1 b2 { --> b
+    b b1 - 1 vdummy fetch swap drop
+    b bandfu b bandfl - * +
+  } for sqrt
+} :VectorOagrms
+
+{ ta tb x subset
+  TrendOrder 0 gt{
+    TrendOrder x Coef regression  \ Calculate coefficients
+    Coef       x removetrend      \ Remove the trend
+  }if
+  x
+} :getth
+
+\--------------------------------------------------------------
+\- Private Functions
+\--------------------------------------------------------------
+
+{ >x
+  x xmin --> ta
+  x xmax --> tc
+  ta asize + tc min --> tb
+  Emaximax,clear
+  { tb tc le }
+\ { ta tb x subset= removetrend --> gxx
+  { getth                       --> gxx
+    b1 b2 gxx vout pbands=      --> Emaximax
+    x reset
+    asize 1. aoverlap - * ta + -->> ta asize + --> tb }while
+
+  tb tc - asize / .05 gt
+  { tc -->> tb asize - --> ta
+    ta tb x subset
+    TrendOrder x Coef regression  \ Calculate coefficients
+    Coef x removetrend
+    x --> gxx
+    b1 b2 gxx vout pbands=      --> Emaximax
+    x reset
+  }if
+
+\ Emaximax VectorOagrms --> oagrms
+  Emaximax              --> vout
+
+} :ProcessSignal
+
+end

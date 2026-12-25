@@ -1,0 +1,145 @@
+"ClassSystem"        load
+"ClassDefaultplots"  load
+"ClassDistributions" load
+"ClassPdf2"          load
+
+\ --------------------------------------------------------------
+\ --
+\ --  testnormality (     id ---      ) :create
+\ --                (        --- real ) :reading
+\ --                ( signal ---      ) :writing
+\ --
+\ --------------------------------------------------------------
+"testnormality 	( {..} size id --- )" --> classes
+{ "testnormality" :classname
+  ""       :Identify --> Identify
+           ^create
+
+   0 signal :tn_x
+1000 signal :tn_normalFi
+1000 vector :tn_qq
+ 134 vector :tn_ndlist
+
+  0.01 :tn_crit
+  0.   :tn_rho
+  0.   :tn_pvalue
+  0    :tn_ndof
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                               setXaxis  8 Scalex,setLin
+  <linyaxis                               setYaxis  8 Scaley,setLin
+  <linlingrid                             setGrid
+  { "Expected"                          } setXname
+  { "Observed"                          } setYname
+  { "Q-Q Plot"                          } setTitle
+  { plotnorm                            } setPlot
+  \ ------------------------------------------------------------
+
+    3.   0. --> tn_ndlist    4.   1. --> tn_ndlist    5.   2. --> tn_ndlist
+    6.   3. --> tn_ndlist    7.   4. --> tn_ndlist    8.   5. --> tn_ndlist
+    9.   6. --> tn_ndlist   10.   7. --> tn_ndlist   11.   8. --> tn_ndlist
+   12.   9. --> tn_ndlist   13.  10. --> tn_ndlist   14.  11. --> tn_ndlist
+   15.  12. --> tn_ndlist   16.  13. --> tn_ndlist   17.  14. --> tn_ndlist
+   18.  15. --> tn_ndlist   19.  16. --> tn_ndlist   20.  17. --> tn_ndlist
+   21.  18. --> tn_ndlist   22.  19. --> tn_ndlist   23.  20. --> tn_ndlist
+   24.  21. --> tn_ndlist   25.  22. --> tn_ndlist   26.  23. --> tn_ndlist
+   27.  24. --> tn_ndlist   28.  25. --> tn_ndlist   29.  26. --> tn_ndlist
+   30.  27. --> tn_ndlist   31.  28. --> tn_ndlist   32.  29. --> tn_ndlist
+   33.  30. --> tn_ndlist   34.  31. --> tn_ndlist   35.  32. --> tn_ndlist
+   36.  33. --> tn_ndlist   37.  34. --> tn_ndlist   38.  35. --> tn_ndlist
+   39.  36. --> tn_ndlist   40.  37. --> tn_ndlist   41.  38. --> tn_ndlist
+   42.  39. --> tn_ndlist   43.  40. --> tn_ndlist   44.  41. --> tn_ndlist
+   45.  42. --> tn_ndlist   46.  43. --> tn_ndlist   47.  44. --> tn_ndlist
+   48.  45. --> tn_ndlist   49.  46. --> tn_ndlist   50.  47. --> tn_ndlist
+   51.  48. --> tn_ndlist   52.  49. --> tn_ndlist   53.  50. --> tn_ndlist
+   54.  51. --> tn_ndlist   55.  52. --> tn_ndlist   56.  53. --> tn_ndlist
+   57.  54. --> tn_ndlist   58.  55. --> tn_ndlist   59.  56. --> tn_ndlist
+   60.  57. --> tn_ndlist   61.  58. --> tn_ndlist   62.  59. --> tn_ndlist
+   63.  60. --> tn_ndlist   64.  61. --> tn_ndlist   65.  62. --> tn_ndlist
+   66.  63. --> tn_ndlist   67.  64. --> tn_ndlist   68.  65. --> tn_ndlist
+   69.  66. --> tn_ndlist   70.  67. --> tn_ndlist   71.  68. --> tn_ndlist
+   72.  69. --> tn_ndlist   73.  70. --> tn_ndlist   74.  71. --> tn_ndlist
+   75.  72. --> tn_ndlist   76.  73. --> tn_ndlist   77.  74. --> tn_ndlist
+   78.  75. --> tn_ndlist   79.  76. --> tn_ndlist   80.  77. --> tn_ndlist
+   81.  78. --> tn_ndlist   82.  79. --> tn_ndlist   83.  80. --> tn_ndlist
+   84.  81. --> tn_ndlist   85.  82. --> tn_ndlist   86.  83. --> tn_ndlist
+   87.  84. --> tn_ndlist   88.  85. --> tn_ndlist   89.  86. --> tn_ndlist
+   90.  87. --> tn_ndlist   91.  88. --> tn_ndlist   92.  89. --> tn_ndlist
+   93.  90. --> tn_ndlist   94.  91. --> tn_ndlist   95.  92. --> tn_ndlist
+   96.  93. --> tn_ndlist   97.  94. --> tn_ndlist   98.  95. --> tn_ndlist
+   99.  96. --> tn_ndlist  100.  97. --> tn_ndlist  125.  98. --> tn_ndlist
+  150.  99. --> tn_ndlist  175. 100. --> tn_ndlist  200. 101. --> tn_ndlist
+  225. 102. --> tn_ndlist  250. 103. --> tn_ndlist  275. 104. --> tn_ndlist
+  300. 105. --> tn_ndlist  325. 106. --> tn_ndlist  350. 107. --> tn_ndlist
+  375. 108. --> tn_ndlist  400. 109. --> tn_ndlist  425. 110. --> tn_ndlist
+  450. 111. --> tn_ndlist  475. 112. --> tn_ndlist  500. 113. --> tn_ndlist
+  525. 114. --> tn_ndlist  550. 115. --> tn_ndlist  575. 116. --> tn_ndlist
+  600. 117. --> tn_ndlist  625. 118. --> tn_ndlist  650. 119. --> tn_ndlist
+  675. 120. --> tn_ndlist  700. 121. --> tn_ndlist  725. 122. --> tn_ndlist
+  750. 123. --> tn_ndlist  775. 124. --> tn_ndlist  800. 125. --> tn_ndlist
+  825. 126. --> tn_ndlist  850. 127. --> tn_ndlist  875. 128. --> tn_ndlist
+  900. 129. --> tn_ndlist  925. 130. --> tn_ndlist  950. 131. --> tn_ndlist
+  975. 132. --> tn_ndlist 1000. 133. --> tn_ndlist
+
+} pltclass class :testnormality testnormality begin
+
+\-------------------------------------------------------------------
+\- Class Variables
+\-------------------------------------------------------------------
+
+  100 vector :PccKernel
+
+  "Pcc" pdf2 obj :Pcc
+ 
+\-------------------------------------------------------------------
+\- Intrinsic functions
+\-------------------------------------------------------------------
+
+  { "<testnormality:" Identify + ">" + } :printing
+
+  {tn_pvalue} :reading
+
+  { dup np 1000 gt{
+       1000 @
+       tn_x --> mp
+       tn_x --> np
+       tn_x bootstrap= sort
+    }{
+       dup tn_x --> mp -->> tn_x sort
+    }ifelse
+
+    tn_x np calcNdof --> tn_ndof
+    tn_ndof 1000 min --> tn_ndof
+    tn_ndof    3 max --> tn_ndof
+
+    "AMPATH" getenv "/correlationTest.wtp" +
+    "dist"
+    "n" tn_ndof cnvs "0" 5 strjustify +
+    PccKernel rtape= Pcc,setKernel
+
+    tn_normalFi np tn_ndof ne{
+      1.   tn_ndof cnvr .25 + /
+      .625 tn_ndof cnvr .25 + / 
+      tn_ndof tn_normalFi init
+      { N,Fi } tn_normalFi functionx
+    }if
+
+    0 tn_normalFi tn_x cor --> tn_rho
+
+    tn_rho Pcc,F --> tn_pvalue
+
+    tn_x        --> tn_qq
+    tn_normalFi     tn_qq copyx
+
+  } :writing
+
+\-------------------------------------------------------------------
+\- Public functions
+\-------------------------------------------------------------------
+
+  { --> tn_crit } :setCrit
+
+  { cnvr tn_ndlist lookup cnvi tn_ndlist index ! nint } :calcNdof
+
+end
+

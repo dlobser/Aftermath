@@ -1,0 +1,8 @@
+"ClassTable" load
+
+table obj :Line1
+
+{ [ 8 S $L ] } --> Line1
+
+[ "Line1" ] Line1
+[ "Line2" ] Line1

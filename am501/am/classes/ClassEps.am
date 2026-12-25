@@ -1,0 +1,109 @@
+"ClassPlots" load
+false --> ClassPlots?
+
+{ 0.    :ysize --> ysize
+  0.    :xsize --> xsize
+
+  true  :opaque?
+  0.    :borderThickness
+  0.55  :marginLeft
+  0.15  :marginRight
+  0.15  :marginTop
+  0.35  :marginBottom
+  false :borderLine?
+
+  .0 .0 xsize ysize Portrait plotframe obj :Plot
+
+  ""    :legendTitle
+  7.0   :hgtLabel
+  9.0   :hgtLegend
+  9.0   :hgtAxesTitles
+  9.0   :hgtTitle
+  9.0   :hgtText
+   .10  :spaceTitle
+   .025 :spaceXlabels
+   .15  :spaceXtitle
+   .025 :spaceYlabels
+   .10  :spaceYtitle
+   .05  :ticMajor1
+   .07  :ticMajor2
+   .03  :ticMinor
+
+} root class :EpsPlot EpsPlot begin
+
+\-------------------------------------------------------------
+\- Intrinsic functions
+\-------------------------------------------------------------
+
+\-------------------------------------------------------------
+\- Public functions
+\-------------------------------------------------------------
+
+{ pltfile
+  aftermathTagOff
+  setPlot
+  Plot MarginFrame
+  StartEPS
+  EPS_plot_parameters } :open
+
+{ EndEPS } :close
+
+{ cnvr --> ysize
+  cnvr --> xsize           } :setGeometry
+{ cnvr --> hgtLegend       } :setHgtLegend
+{ cnvr --> hgtLabel        } :setHgtAxesLabels
+{ cnvr --> hgtAxesTitles   } :setHgtAxesTitles
+{ cnvr --> hgtTitle        } :setHgtTitle
+{ cnvr --> hgtText         } :setHgtText
+{ cnvr --> spaceTitle      } :setSpaceTitle
+{ cnvr --> spaceXlabels    } :setSpaceXlabels
+{ cnvr --> spaceXtitle     } :setSpaceXtitle
+{ cnvr --> spaceYlabels    } :setSpaceYlabels
+{ cnvr --> spaceYtitle     } :setSpaceYtitle
+{ cnvr --> ticMajor1       } :setTicMajor1
+{ cnvr --> ticMajor2       } :setTicMajor2
+{ cnvr --> ticMinor        } :setTicMinor
+{      --> legendTitle     } :setLegendTitle
+{      --> opaque?         } :setOpaque?
+{      --> borderThickness } :setBorderThickness
+{      --> marginLeft      } :setMarginLeft
+{      --> marginRight     } :setMarginRight
+{      --> marginTop       } :setMarginTop
+{      --> marginBottom    } :setMarginBottom
+{      --> borderLine?     } :setBorderLine?
+
+\-------------------------------------------------------------
+\- Private functions
+\-------------------------------------------------------------
+
+{ opaque?
+  borderThickness
+  marginLeft marginRight marginTop marginBottom
+  borderLine?
+  Plot setplotmargins
+} :setPlot
+
+{ "PlotDict begin" plt
+  "/legtitle (" legendTitle +            ") store"      + plt
+  "/ihgt "    2 fix hgtLabel      cnvs + " point store" + plt
+  "/leghgt "  2 fix hgtLegend     cnvs + " store"       + plt
+  "/nhgt "    2 fix hgtAxesTitles cnvs + " point store" + plt
+  "/thgt "    2 fix hgtTitle      cnvs + " point store" + plt
+  "/txthgt "  2 fix hgtText       cnvs + " point store" + plt
+  "/tspace "  3 fix spaceTitle    cnvs + " store"       + plt
+  "/xispace " 3 fix spaceXlabels  cnvs + " store"       + plt
+  "/xnspace " 3 fix spaceXtitle   cnvs + " store"       + plt
+  "/yispace " 3 fix spaceYlabels  cnvs + " store"       + plt
+  "/ynspace " 3 fix spaceYtitle   cnvs + " store"       + plt
+  "/TIC "     3 fix ticMajor1     cnvs + " store"       + plt
+  "/Tic "     3 fix ticMajor2     cnvs + " store"       + plt
+  "/tic "     3 fix ticMinor      cnvs + " store"       + plt
+  "end" plt
+} :EPS_plot_parameters
+
+
+{ pltfile ploteps MarginFrame StartEPS EPS_plot_parameters } :OpenEPS
+
+end
+
+setupManagePlots

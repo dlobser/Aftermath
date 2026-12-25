@@ -1,0 +1,132 @@
+
+"ClassSplineFilter" load
+
+{ \========================================
+     Public
+  \========================================
+
+  "" :Identify --> Identify
+
+  0. :fc
+  1. :sr
+  1. :sri
+  3  :nexpand
+  0  :nx
+
+  fc "xsf" sfilter obj :xsf
+  fc "ysf" sfilter obj :ysf
+
+  0 signal :x
+  0 signal :y
+  0 signal :xf
+  0 signal :yf
+  0 vector :vf
+  0 vector :v
+  0 vector :vdist
+
+  \========================================
+    Private
+  \========================================
+
+  0. :rd1
+  0. :rd2
+
+} root class :parspline parspline begin
+
+\------------------------------------------
+  Private \- Class variables
+\------------------------------------------
+
+0. :rx1
+0. :rx2
+0. :ry1
+0. :ry2
+0. :rk
+0. :rdist
+0  :i
+
+0 vector :v0
+0 vector :w0
+
+\------------------------------------------
+  Private \- Implicit functions
+\------------------------------------------
+
+  { "<parspline:" Identify + ">" + } :printing
+  { vf } :reading
+
+  { enterv
+    build_vdist
+    build_vf
+  } :writing
+
+\------------------------------------------
+  Public  \- functions
+\------------------------------------------
+
+  { --> fc
+    fc xsf,setFc
+    fc ysf,setFc } :setFc
+
+  { cnvr --> sr 1. sr / --> sri } :setSr
+
+  { --> nexpand  } :setNexpand
+
+\------------------------------------------
+  Private \- functions
+\------------------------------------------
+
+  { .999 + cnvi } :ceiling
+
+  { @* swap @* + sqrt } :rss
+
+  { >w0 w0,np 10 * + w0,np mod w0 index } :Index
+
+  { >v0
+     v0,np --> nx
+     nx nexpand 2 * + --> v,mp
+     v clear
+     nexpand -1 * 1 -1      { v0 Index --> v }for v v0 append
+     v0,np 1 over nexpand + { v0 Index --> v }for
+     v,np --> x,mp
+     v,np --> y,mp
+     v swapxy= --> x nexpand cnvr -1. * --> x,t1 1. --> x,dt
+     v swapxy= --> y nexpand cnvr -1. * --> y,t1 1. --> y,dt
+     x --> xsf
+     y --> ysf
+  } :enterv
+
+  { v,np cnvr sr * ceiling @@ --> xf,mp --> yf,mp --> vf,mp
+    x,dt sr / x,t1 x,np cnvr sr * nint xf init= --> yf
+    xf -->> vf xsf,g xsf,v ssplintxv vf --> xf
+    yf -->> vf ysf,g ysf,v ssplintxv vf --> yf
+
+    vf,np 1 + --> vdist,mp
+    vdist clear
+    nexpand -1 * cnvr --> rk
+    0.0 --> rdist
+    rk rdist --> vdist
+    xf[0] --> rx1 yf[0] --> ry1
+    1 1 xf,np 1 - { --> i
+      xf[i] --> rx2 yf[i] --> ry2
+      rx2 rx1 - ry2 ry1 - rss +> rdist
+      sri +> rk rk rdist --> vdist
+      rx2 --> rx1
+      ry2 --> ry1
+    }for
+    0.0      vdist lookup --> rd1
+    nx  cnvr vdist lookup --> rd2
+    vdist swapxy
+  } :build_vdist
+
+  { v,np cnvr sr * ceiling @@ --> xf,mp --> yf,mp --> vf,mp
+    rd2 rd1 - nx cnvr sr * nint cnvr / rd1 nx cnvr sr * nint 1 + xf init= --> vf
+    {vdist lookup} vf functionx vf swapxy
+    vf xsf,g xsf,v ssplintxv vf --> xf
+    vf ysf,g ysf,v ssplintxv vf --> yf
+    xf yf -->> vf copyx
+  } :build_vf
+
+\------------------------------------------
+end
+

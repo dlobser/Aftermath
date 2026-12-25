@@ -1,0 +1,277 @@
+
+"ClassDataframe" load
+"ClassLmCompare" load
+
+{ "" :Identify --> Identify
+  
+  "(int)" :InterceptName
+
+  ""   :S
+  ""   :Smodel
+  ""   :FullModel
+  ""   :Factor
+  ""   :Sbest
+  0.00 :rbest
+  0.05 :rpval
+  0.   :reduction
+ -1.   :na
+  6    :maxFormat
+
+  [ 0 0 0 1 2 6 ] :Formats
+
+  [ ] :Record
+  [ ] :Lmodels
+  [ ] :Lresults
+  [ ] :A1
+  [ ] :A2
+  [ ] :A3
+
+  "dfx"    dataframe obj :dfx
+  "dfpval" dataframe obj :dfpval
+  "dfbest" dataframe obj :dfbest
+  "lmc"    lmcompare obj :lmc
+
+  "" :S1
+  "" :S2
+  "" :S3
+  0  :i
+
+  [ ] :L1
+  [ ] :L2
+  [ ] :L3
+
+  [ ] :L1f
+  [ ] :L2f
+  [ ] :L3f
+
+  [ ] :Ltable
+  [ ] :Lt
+
+} root class :lmcompares lmcompares begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+0 :k
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<lmcompares:" Identify + ">" + } :printing
+
+{ dfx,enter } :writing
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ --> na
+  na dfx,setNA
+  na dfpval,setNA
+  na dfbest,setNA
+  na lmc,setNA
+} :setNA
+
+{ --> rpval } :setPvalue
+
+{       --> maxFormat
+  maxFormat dfa,setMaxFormat
+  maxFormat dfb,setMaxFormat  } :setMaxFormat
+
+{ Formats clear { --> Formats }forall } :setFormats
+
+{ --> FullModel ParseFullModelName } :enterFullModel
+
+{
+  dfx,data --> lmc
+  dfx,Title dfpval,setTitle
+
+                                                    dfpval,clearall
+  [ "Model" "dfa" "dfb" "% Diff" "F-stat" "p-val" ] dfpval,enterColNames
+
+  "i" --> InterceptName
+
+  Formats   dfpval,setFormats
+  maxFormat dfpval,setMaxFormat
+
+  { L3f length 0 gt }
+  { buildUpModels
+    calcResults
+
+    Lresults length                     cnvs  2 justify   ":  " +
+    0 0 Lresults[ 0 ] index index 4 fix cnvs 10 justify + "   " +
+    0 1 Lresults[ 0 ] index index                       +         view
+
+    Lresults{ 1 swap index dfpval,addRecord }forall Lresults length 1 gt{ [ ] dfpval,addRecord }if
+    Update_up
+  }while
+  dfpval,build
+  dfpval,showTable
+} :showUpTables
+
+{ dfx,data --> lmc
+  dfx,Title dfpval,setTitle
+                                                    dfpval,clearall
+  [ "Model" "dfa" "dfb" "% Diff" "F-stat" "p-val" ] dfpval,enterColNames
+
+  "i" --> InterceptName
+
+  Formats   dfpval,setFormats
+  maxFormat dfpval,setMaxFormat
+
+  { L3f length 0 gt }
+  { buildUpModels
+    calcResults
+    Lresults length 0 gt{
+       1 Lresults[ 0 ] index dfpval,addRecord
+    }if
+    Update_up
+  }while
+  dfpval,build
+  dfpval,showTable
+} :showBestTables
+
+{ --> Sbest
+  dfx,Title                                                            dfbest,setTitle
+                                                                       dfbest,clearall
+  Sbest "" ne{ [ Sbest "Model" "dfa" "dfb" "% Diff" "F-stat" "p-val" ] dfbest,enterColNames }
+             { [       "Model" "dfa" "dfb" "% Diff" "F-stat" "p-val" ] dfbest,enterColNames }ifelse
+  Formats                                                              dfbest,setFormats
+  maxFormat                                                            dfbest,setMaxFormat
+
+  "i" --> InterceptName
+
+} :startBestTable
+
+{ --> rbest
+  dfx,data --> lmc
+  Ltable clear
+  { L3f length 0 gt }
+  { buildUpModels
+    calcResults
+    1 Lresults[ 0 ] index --> Ltable
+    Update_up
+  }while
+  Ltable length 1 - --> k
+  { k 0 ge{ 5 Ltable[ k ] index rpval gt }{false}ifelse }{ k 1 - --> k }while
+  k 0 ge{
+    Sbest "" ne{ rbest Ltable[ k ] fpush }if
+    Ltable[ k ] dfbest,addRecord
+  }if
+} :calcBestTable
+
+{ dfbest,build
+  dfbest,showTable
+} :showBestTable
+
+{ dfx,data --> lmc
+  dfx,Title dfpval,setTitle
+
+                                                    dfpval,clearall
+  [ "Model" "dfa" "dfb" "Reduce" "F-stat" "p-val" ] dfpval,enterColNames
+
+  "i" --> InterceptName
+  [ 0 0 0 1 2 6 ] dfpval,setFormats
+
+  { L3f length 0 gt }
+  {
+    buildDownModels
+    calcResults Lresults reverse
+    Lresults{ 1 swap index dfpval,addRecord }forall Lresults length 1 gt{ [ ] dfpval,addRecord }if
+    Update_down
+  }while
+
+  dfpval,build
+  dfpval,showTable
+
+} :showDownTables
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+{ L2[ 0 ] lower "i"         eq
+  L2[ 0 ] lower "int"       eq or
+  L2[ 0 ] lower "intercept" eq or
+  { InterceptName }{ L2[ 0 ] }ifelse
+} :Iname
+
+{ lmc,Smodel ":" parse --> S3
+             "~" parse --> S2 --> S1
+  L1 clear S1 " "  parse= { --> L1 }repeat L1 reverse
+  L2 clear S2 " +" parse= { --> L2 }repeat L2 reverse
+  L3 clear S3 " +" parse= { --> L3 }repeat L3 reverse
+  buildModelName
+} :ModelName
+
+{ L1[ 0 ]   1 1 L1 length 1 - { --> i " + " + L1[ i ] + }for " ~ " +
+  Iname   + 1 1 L2 length 1 - { --> i " + " + L2[ i ] + }for " : " +
+  L3[ 0 ] + 1 1 L3 length 1 - { --> i " + " + L3[ i ] + }for
+} :buildModelName
+
+{ FullModel "~" parse --> S2 --> S1
+  L1f clear S1 " "  parse= { --> L1f }repeat L1f reverse
+  L3f clear S2 " +" parse= { --> L3f }repeat L3f reverse
+  L2f clear L3f fpop --> L2f
+} :ParseFullModelName
+
+{ Lmodels clear
+  L1 clear L1f{ --> L1 }forall
+  L2 clear L2f{ --> L2 }forall
+  L3f{ L3 clear --> L3
+    buildModelName --> Lmodels
+  }forall
+} :buildUpModels
+
+{
+  Lmodels clear
+  0 1 L3f length 1 - { --> i
+    L1 clear L1f{ --> L1 }forall
+    L2 clear L2f{ --> L2 }forall
+    L3 clear L3f{ --> L3 }forall
+    i L3 remove
+    L3{ --> L2 }forall L3 clear --> L3
+    buildModelName --> Lmodels
+  }for
+} :buildDownModels
+
+{ Lresults clear
+  Lmodels{ --> Smodel
+
+     Smodel --> lmc
+
+     lmc,rss_small lmc,rss_large - lmc,rss_small / 100. * --> reduction
+
+     [ ] >A1
+     [ ] >A2
+     [ ] >A3
+     lmc,pval     --> A1 A1 --> A3
+\    lmc,fstat    --> A1 A1 --> A3
+     Smodel       --> A2
+     lmc,df_small --> A2
+     lmc,df_large --> A2
+     reduction    --> A2
+     lmc,fstat    --> A2
+     lmc,pval     --> A2 A2 --> A3
+     A3 --> Lresults
+   }forall
+   Lresults sort
+} :calcResults
+
+{ 0 1 Lresults[ 0 ] index index ":" parse strip --> Factor !
+  Factor --> L2f
+  Factor L3f findindex L3f remove !
+} :Update_up
+
+{ 0 1 Lresults[ 0 ] index index ":" parse strip --> Factor !
+  Factor L3f findindex L3f remove !
+} :Update_down
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end

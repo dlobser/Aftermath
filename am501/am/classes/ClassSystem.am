@@ -1,0 +1,261 @@
+"local" load
+"Help"  load
+
+\----------------------------------------------------------------
+\- Words associated with pathdb.am
+\----------------------------------------------------------------
+
+[ ] :files
+
+  "" :pathdb_FlightName
+  "" :pathdb_MeasurementSystem
+
+  { dup "[" find over "]" find and
+    {
+       "[" / swap drop
+       "]" / swap 
+       "]" / swap drop 
+       swap lower dup --> pathdb_FlightName
+       files switch {
+          swap + 
+          pathdb_FlightName "." / --> pathdb_FlightName
+                            "." / --> pathdb_MeasurementSystem drop
+       }
+       { ! "1: Unable to convert file." view stop }ifelse
+    }if
+  } :expandpath
+
+\ { expandpath @ ":" find{ ":" / ! ":" / swap! }if } :Expandpath
+  { expandpath } :Expandpath
+
+{ dup { --> files }forall clear ! } :updateFiles
+
+\----------------------------------------------------------------
+\- Path database
+\----------------------------------------------------------------
+
+\ "pathdb" load
+
+false :bug?
+
+0 :DebugLevel
+0 :ndebugdots
+
+{ "" ndebugdots{ "." + }repeat                                } :debugdots
+{ 0 max 99 min --> DebugLevel 0 --> ndebugdots                } :setDebugLevel
+{ ndebugdots 1 -  0 max --> ndebugdots                        } :BugDn
+{ ndebugdots 1 + 60 min --> ndebugdots                        } :BugUp
+{ DebugLevel le{       debugdots swap + view       }{!}ifelse } :Bug
+{ DebugLevel le{       debugdots swap + view BugUp }{!}ifelse } :BugIn
+{ DebugLevel le{ BugDn debugdots swap + view       }{!}ifelse } :BugOut
+
+\ { true  --> bug? } :setDebugOn
+\ { false --> bug? } :setDebugOff
+\ { bug?{ "  debug: " swap cnvs + view }{ ! }ifelse } :Bug
+
+{ { } forall      } ::aload
+{ { view } forall } :aview
+
+\----------------------------------------------------------------
+\- Lists of objects and classes
+\----------------------------------------------------------------
+
+[ ] :objects
+[ ] :classes
+
+\ { classes { cnvs --> message } forall } :showclasses
+
+{ objects
+  { dup 25 tab "( " + swap
+    word drop " showparams" + interpret + 
+    " )" + --> message
+  } forall 
+} :showobjects
+
+0 signal :xbuffer
+0 signal :ybuffer
+
+\-------------------------------------------
+\- Postscript fonts
+\-------------------------------------------
+
+"AvantGarde-Book"              :fontAr
+"AvantGarde-BookOblique"       :fontAi
+"AvantGarde-Demi"              :fontAR
+"AvantGarde-DemiOblique"       :fontAI
+"Bookman-Demi"                 :fontBR
+"Bookman-DemiItalic"           :fontBI
+"Bookman-Light"                :fontBr
+"Bookman-LightItalic"          :fontBi
+"Courier-Bold"                 :fontCR
+"Courier-BoldOblique"          :fontCI
+"Courier-Oblique"              :fontCi
+"Courier"                      :fontCr
+"Helvetica-Bold"               :fontHR
+"Helvetica-BoldOblique"        :fontHI
+"Helvetica-Oblique"            :fontHi
+"Helvetica"                    :fontHr
+"Helvetica-Narrow-Bold"        :fonthR
+"Helvetica-Narrow-BoldOblique" :fonthI
+"Helvetica-Narrow-Oblique"     :fonthi
+"Helvetica-Narrow"             :fonthr
+"NewCenturySchlbk-Bold"        :fontNR
+"NewCenturySchlbk-BoldItalic"  :fontNI
+"NewCenturySchlbk-Italic"      :fontNi
+"NewCenturySchlbk-Roman"       :fontNr
+"Palatino-Bold"                :fontPR
+"Palatino-BoldItalic"          :fontPI
+"Palatino-Italic"              :fontPi
+"Palatino-Roman"               :fontPr
+"Symbol"                       :fontSr
+"Times-Bold"                   :fontTR
+"Times-BoldItalic"             :fontTI
+"Times-Italic"                 :fontTi
+"Times-Roman"                  :fontTr
+"ZapfChancery-MediumItalic"    :fontZi
+"ZapfDingbats"                 :fontzr
+
+\ A  - Avant Garde
+\ B  - Bookman
+\ C  - Courier
+\ H  - Helvetica
+\ h  - Helvetica (Narrow)
+\ N  - New Century Schoolbook
+\ P  - Palatino
+\ S  - Symbol
+\ T  - Times Roman
+\ Z  - Zapf Chancery (i - italic only)
+\ z  - Zapf Dingbats (r - regular only)
+
+\----------------------------------------------------------------
+\- writeasciiheader - write the contents of a list of keyword/value
+\-                    pairs to an ascii file.
+\----------------------------------------------------------------
+
+""   :fname_keyword_pairs
+0    :keyword_length
+file :header_file
+[ ]  :Listpairs
+[ ]  :Listpair
+
+{ --> fname_keyword_pairs >Listpairs
+  0
+  Listpairs{ 0 swap index length max }forall --> keyword_length
+
+  fname_keyword_pairs header_file,openw
+
+  Listpairs{ >Listpair
+     Listpair[0] keyword_length 1 + tab " = " +
+     Listpair[1] int?{    Listpair[1] cnvs +                   }if
+     Listpair[1] real?{   Listpair[1] 14 sci cnvs 21 justify + }if
+     Listpair[1] string?{ Listpair[1] +                        }if --> header_file
+  }forall
+  "end-of-header" --> header_file
+  header_file,close
+} :writeasciiheader
+
+\----------------------------------------------------------------
+\- Time functions: tic toc
+\----------------------------------------------------------------
+
+0. :lasttic
+
+{ clock --> lasttic } :tic tic
+{ clock lasttic -   } :toc
+
+\----------------------------------------------------------------
+\- Stack manipulation
+\----------------------------------------------------------------
+
+0 	  :Sysn
+" 	" :Sysdel  \ Whitespace = space and a tab
+[ ] :SysCard
+
+{ SysCard clear Sysdel parse= --> Sysn
+  Sysn nreverse
+  Sysn{ --> SysCard }repeat SysCard } :parse_string
+
+{ --> Sysdel                        } :set_parse_del
+
+\----------------------------------------------------------------
+\- Some system functions
+\----------------------------------------------------------------
+
+{ "pwd" system } ::pwd
+
+{ stacksize 0 gt
+     { @ string?{ "ls -CF "  swap + system }{ "ls -CF"  system}ifelse }
+     {                                        "ls -CF"  system        }ifelse
+} :ls
+
+{ stacksize 0 gt
+     { @ string?{ "ls -CFl " swap + system }{ "ls -CFl" system}ifelse }
+     {                                        "ls -CFl" system        }ifelse
+} :ll
+
+\----------------------------------------------------------------
+\- GPS functions
+\----------------------------------------------------------------
+\  
+\  [ ] :ArdCard
+\  ""  :ArdDate
+\  ""  :ArdTime
+\  ""  :ArdDay
+\  ""  :ArdMonth
+\  ""  :ArdYear
+\  ""  :ArdHour
+\  ""  :ArdMinute
+\  ""  :ArdSecond
+\  0   :ArdIminute
+\  0   :ArdIsecond
+\  true  :ArdSettime?
+\  false :gpstimeok?
+\  
+\  {
+\    ard_parse gps_buffer "," parse= { => ArdCard }repeat ArdCard reverse
+\    ArdCard length 9 ge{
+\  
+\       ArdCard(7) "A"    eq
+\       ArdCard(8) "1"    eq and
+\       ArdCard(9) cnvi 3 ge and => gpstimeok?
+\  
+\       ArdCard(1) => ArdDate
+\       ArdCard(2) => ArdTime
+\       0  1 ArdDate cut                                   =>  ArdDay
+\       2  3 ArdDate cut                                   =>  ArdMonth
+\       4  5 ArdDate cut cnvi 2000 + cnvs                  =>  ArdYear
+\       0  1 ArdTime cut                                   =>  ArdHour
+\       2  3 ArdTime cut                                   =>> ArdMinute cnvi => ArdIminute
+\       4 -1 ArdTime cut cnvr nint   cnvs "0" 2 strjustify =>> ArdSecond cnvi => ArdIsecond
+\  
+\       gpstimeok?{
+\          ArdIsecond 60 mod 0 eq ArdSettime? or {
+\  \          ArdIminute 2 mod 0 eq ArdSettime? or {
+\             ArdIminute 999999 mod 0 eq ArdSettime? or {
+\  
+\                false => ArdSettime?
+\  
+\                "date -u "
+\                ArdMonth  +
+\                ArdDay    +
+\                ArdHour   +
+\                ArdMinute +
+\                ArdYear   + "." +
+\                ArdSecond +        system
+\             }if
+\          }if
+\       }if
+\    }if
+\  } :setGPStime
+\  
+\  { true => ArdSettime?
+\    {ArdSettime?}
+\    {setGPStime }while
+\  } :setTime
+
+\----------------------------------------------------------------
+\- Initialize constants
+\----------------------------------------------------------------
+
+20 => ndisplay
+

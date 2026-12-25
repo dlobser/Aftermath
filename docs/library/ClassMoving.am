@@ -1,0 +1,52 @@
+
+"ClassSystem"       load
+"ClassDefaultplots" load
+
+\ --------------------------------------------------------------
+\ --
+\ --  moving ( {..} size id ---        ) :create
+\ --         (              --- signal ) :reading
+\ --         (       signal ---        ) :writing
+\ --
+\ --------------------------------------------------------------
+"moving 	( {..} size id --- )" --> classes
+{ "moving"      :classname
+                :Identify
+                ^create
+  0 :space      --> space
+  { } :func     >func
+  space signal  :xout
+  0     signal  :x
+  size          :size
+  step          :step
+
+  \ ---------------- Object Plot Parameters --------------------
+  <linxaxis                 setXaxis  8 Scalex,setLin
+  <linyaxis                 setYaxis  8 Scaley,setLin
+  <linlingrid               setGrid
+  { "Time (seconds)"      } setXname
+  { "Acceleration (g's)"  } setYname
+  { "Moving Time History" } setTitle
+  { plotnorm              } setPlot
+  \ ------------------------------------------------------------
+}
+pltclass class :moving
+
+moving begin
+
+  { "<moving: " Identify + ">" + } :printing
+
+  0.1 :size
+  0.1 :step
+
+  { >x
+    <func size step x xout functionwin
+  } :writing
+
+  { xout } :reading
+
+  { --> size } :setSize
+  { --> step } :setStep
+  { >func    } :setFunction
+
+end

@@ -1,0 +1,35 @@
+\ title: Hello, stack
+\ tag: Start here
+\ blurb: Numbers, strings, lists and a first procedure. Everything goes on the stack; every word takes what it needs from the top.
+\
+\ Aftermath reads left to right. A value is pushed on the stack; a word
+\ pops what it needs and pushes its answer. "view" prints the top item
+\ and removes it. A backslash starts a comment.
+
+2 3 + view                     \ integers
+2. 3. / view                   \ reals have a decimal point
+"after" "math" + view          \ strings join with +
+
+\ Name a value with a colon, change it with an arrow.
+9.81 :g
+g 2. * view
+1.62 --> g                     \ the Moon
+g view
+
+\ Curly braces hold a procedure until its name is used.
+{ dup * } :square
+7 square view
+1.5 square view                \ the same word works on reals
+
+\ A procedure can use variables, tests and loops.
+{ 2. * g / sqrt } :falltime    \ seconds to fall h metres:  h falltime
+3 fix
+"A 10 m drop takes " 10. falltime cnvs + " s on the Moon" + view
+
+\ Lists hold anything.
+[ 1 2.5 "three" ] :things
+things length view
+things { view } forall
+
+\ Whatever is left over stays on the stack. Look at the panel below.
+1 1 5 { square } for

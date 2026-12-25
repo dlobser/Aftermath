@@ -1,0 +1,64 @@
+
+\==================================================
+\= Summary
+\==================================================
+
+"" :Row
+
+0 signal :xsum
+0 signal :ysum
+
+[ ] :Ldat
+
+{ -->> Row factor { @ np @ --> xsum,mp --> ysum,mp --> xsum
+     ysum clear { @ na ne{ @ --> ysum }if } xsum functiony
+     Ldat clear
+         Row           --> Ldat
+         na            --> Ldat
+         ysum mean     --> Ldat
+         ysum sdev     --> Ldat
+         ysum min      --> Ldat
+     .50 ysum quantile --> Ldat
+         ysum max      --> Ldat
+
+     Ldat dfa,addRecord
+  }if
+} :addReals
+
+{ -->> Row factor { --> xsum
+\    xsum max nrows2 lt{
+        Ldat clear
+        Row               --> Ldat
+        xsum max nint 1 + --> Ldat
+        6{ na             --> Ldat }repeat
+        Ldat dfa,addRecord
+\    }if
+  }if
+} :addList
+
+{
+  ""    Out
+  Title Out
+  ""    Out
+  dfa,clearall
+\ [ "Row" "Levels" "Min" ".25" ".50" "Mean" ".75" "Max" ] dfa,enterColNames
+  [ "Row" "Levels" "Mean" "Sdev" "Min" "Median" "Max" ] dfa,enterColNames
+
+  0 1 Types2 length 1 - { --> i
+     Types2[ i ] "real" eq {
+        ColNames2[ i ] addReals
+     }if
+  }for
+
+  0 1 Types2 length 1 - { --> i
+     Types2[ i ] "string" eq {
+        ColNames2[ i ] addList
+     }if
+  }for
+
+maxform   dfa,setMaxFormat
+          dfa,build
+          dfa,showTable
+          espaces "n = " + nrows2 cnvs + Out
+
+} :summary

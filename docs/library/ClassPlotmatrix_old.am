@@ -1,0 +1,157 @@
+"ClassPlots" load
+
+{ ""  :Identity --> Identity
+  0   :ncol     --> ncol
+  0   :nrow     --> nrow
+  0.1 :space
+
+  .fx1 :FX1
+  .fy1 :FY1
+  .fx  :FX
+  .fy  :FY
+  0    :i
+  0    :ii
+  0    :j
+  [ ]  :L
+  { }  :exc
+
+
+  subplot obj :p
+
+  FX ncol 1 - cnvr space * - ncol cnvr /   :fxs
+  FY nrow 1 - cnvr space * - nrow cnvr /   :fys
+
+  [
+  nrow 1 - -1 0 { --> i
+    [
+    0 1 ncol 1 - { --> j
+      FX1 j cnvr fxs space + * +
+      FY1 i cnvr fys space + * +
+      fxs fys
+      .landmode plotframe obj reading subplot obj >p
+      j 0 eq  p,setYlabels?
+      i 0 eq  p,setXlabels?
+      { ""         } p,setXname
+      { ""         } p,setYname
+      { ""         } p,setTitle
+      { 1 1 -5 -5  } p,setGrid
+      { plotpixels } p,setPlot
+      1 p,Scalex,setLin
+      1 p,Scaley,setLin
+      <p
+    }for
+    ]
+  }for
+  ] :plots
+
+} root class :plotmatrix plotmatrix begin
+
+\--------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------
+
+\--------------------------------------------------------------
+\- Intrinsic functions
+\--------------------------------------------------------------
+
+{ "<plotmatrix:" Identity + ">" + } :printing
+{ thisobj                         } :reading
+
+{ swap plots index get >p
+  --> p
+} :writing
+
+\--------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------
+
+{ swap plots index get >p p } :sub
+
+{ --> space
+
+  FY nrow 1 - cnvr space * - nrow cnvr /   --> fys
+  FX ncol 1 - cnvr space * - ncol cnvr /   --> fxs
+
+  1 1 nrow { --> ii
+    nrow ii - --> i
+    0 1 ncol 1 - { --> j
+      j ii 1 - plots index get >p
+      FX1 j cnvr fxs space + * +   <p --> fx1
+      FY1 i cnvr fys space + * +   <p --> fy1
+      fxs <p --> fx
+      fys <p --> fy
+    }for
+  }for
+} :setSpace
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    i nrow 1 - plots index get setXname
+  }for
+} :setXnames
+  
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    0 i plots index get setYname
+  }for
+} :setYnames  
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get 
+    i 0 plots index get setTitle
+  }for
+} :setTitles
+  
+{ >exc
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      <exc j i plots index get setPlot
+    }for
+  }for
+} :setPlot
+
+{ >exc
+  0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      <exc j i plots index get setGrid
+    }for
+  }for
+} :setGrid
+
+{ 0 1 nrow 1 - { --> i
+    0 1 ncol 1 - { --> j
+      false j i plots index get setAxes?
+    }for
+  }for
+} :setAxesOff
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get >exc
+    0 1 nrow 1 - { --> j
+      <exc i j plots index get setXaxis
+    }for
+  }for
+} :setXaxis
+
+{ >L
+  0 1 L length 1 - { --> i
+    i L get >exc
+    0 1 ncol 1 - { --> j
+      <exc j i plots index get setYaxis
+    }for
+  }for
+} :setYaxis
+
+\--------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------
+
+end
+
+
+
+  

@@ -1,0 +1,105 @@
+\-----------------------------------------------------------
+\- Normal probability distribution
+\-
+\- When initially created the object is a stand normal
+\-   (mean=0, variance=1), but this can be changed.
+\-
+\- Commands
+\-
+\-    Normal obj :N              Create a normal object
+\-
+\-    F        : (x    >>> area) cumulative distribution (CDF)
+\-    Fi       : (area >>> x   ) inverse of the CDF
+\-    f        : (x    >>> f(x)) density function
+\-
+\-    setMu    :                 set a new value for mu (mean)
+\-    setSigma :                 set a new value for sigma
+\-                               (std deviation)
+\-
+\- Examples: (standard normal: mu=0, sigma=1 by default)
+\-
+\-     1.645 N,F   >>>  .9500
+\-    -1.645 N,F   >>>  .0500
+\-      .95  N,Fi  >>> 1.6449
+\-     0.    N,f   >>>  .3989
+\-     1.    N,f   >>>  .2420
+\-
+\- Examples: (nonstandard normal)
+\-
+\-     1.    N,setMu
+\-     2.    N,setSigma
+\-
+\-     1.645 N,F   >>>  .6265
+\-    -1.645 N,F   >>>  .0930
+\-      .95  N,Fi  >>> 4.2897
+\-     0.    N,f   >>>  .1760
+\-     1.    N,f   >>>  .1995
+\-
+\-----------------------------------------------------------
+{
+  0. :mu
+  1. :sigma
+} root class :Normal Normal begin
+
+  { "<normal>" } :printing
+
+  { --> sigma } :setSigma
+  { --> mu    } :setMu
+
+  { mu - square sigma square / -2. / exp pi2 / sigma / } :f
+  { mu - sigma / F_std                                 } :F
+  { F_std_inv sigma * mu +                             } :Fi
+
+\----- Support functions -----
+
+true         :notdone
+0.           :x
+0.           :y
+2. pi * sqrt :pi2
+1.e-20       :eps
+1.e-10       :eps2
+{ dup * }    :square
+
+{ --> x 
+  .5 x dup * 2. / gammap 2. / 
+  x 0. gt
+  { .5 +      }
+  { .5 swap - }ifelse                       } :F_std
+
+{ --> x x dup * -2. / exp pi2 /             } :f_std
+
+{ --> x
+  x
+  x F_std y - 
+  x f_std / -
+  dup x - cnvs cnvr 0. eq not { getFi }if   } :getFi
+
+{ dup eps lt{
+     false --> notdone drop eps
+  }if
+\ dup cnvs view 
+} :Check
+
+{ --> x 
+  true --> notdone
+  x .1 + 
+  { dup 
+    x - abs eps2 gt 
+    notdone         and 
+    x -5.5 gt       and
+    x  5.5 lt       and
+  }{ --> x
+    x
+    x F_std y -
+    x f_std Check / - }while
+} ::getFi
+
+{ --> y
+  y 1. gt {  10.0 }{
+     y 0. lt { -10.0 }{
+       0. getFi
+     }ifelse
+  }ifelse
+} :F_std_inv
+  
+end

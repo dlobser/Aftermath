@@ -1,0 +1,169 @@
+ClassRoot.c:1303:14: warning: incompatible pointer types passing 'Long *' (aka 'long *') to parameter of type 'int *' [-Wincompatible-pointer-types]
+ClassRoot.c:1502:14: warning: too few arguments in call to 'FileStack'
+ClassRoot.c:2882:18: warning: implicit declaration of function 'interpretstr' is invalid in C99 [-Wimplicit-function-declaration]
+ClassRoot.c:2892:9: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassRoot.c:2892:9: note: place parentheses around the assignment to silence this warning
+ClassRoot.c:3048:1: warning: control may reach end of non-void function [-Wreturn-type]
+5 warnings generated.
+ClassBoolean.c:54:29: warning: 'memcpy' call operates on objects of type 'Long' (aka 'long') while the size is based on a different type 'LongP' (aka 'long *') [-Wsizeof-pointer-memaccess]
+ClassBoolean.c:130:3: warning: implicit declaration of function 'chk' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+ClassClass.c:82:3: warning: control reaches end of non-void function [-Wreturn-type]
+1 warning generated.
+ClassCmatrix.c:132:14: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCmatrix.c:145:3: warning: control reaches end of non-void function [-Wreturn-type]
+ClassCmatrix.c:806:3: warning: implicit declaration of function 'chk' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCmatrix.c:1646:3: warning: implicit declaration of function 'free_vector' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCmatrix.c:1877:15: warning: implicit declaration of function 'zadd' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCmatrix.c:1883:12: warning: implicit declaration of function 'zsub' is invalid in C99 [-Wimplicit-function-declaration]
+6 warnings generated.
+ClassComplex.c:119:3: warning: implicit declaration of function 'clearStoring' is invalid in C99 [-Wimplicit-function-declaration]
+1 warning generated.
+ClassCsignal.c:106:3: warning: control reaches end of non-void function [-Wreturn-type]
+ClassCsignal.c:323:7: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCsignal.c:648:7: warning: implicit declaration of function 'geti1i2' is invalid in C99 [-Wimplicit-function-declaration]
+ClassCsignal.c:688:10: warning: implicit declaration of function 'cnvcmplx' is invalid in C99 [-Wimplicit-function-declaration]
+4 warnings generated.
+ClassExname.c:58:3: warning: implicit declaration of function 'push' is invalid in C99 [-Wimplicit-function-declaration]
+ClassExname.c:66:20: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassExname.c:68:10: warning: implicitly declaring library function 'strcmp' with type 'int (const char *, const char *)'
+3 warnings generated.
+ClassFileio.c:408:16: warning: implicit declaration of function 'isprint' is invalid in C99 [-Wimplicit-function-declaration]
+ClassFileio.c:689:6: warning: implicit declaration of function 'swab2' is invalid in C99 [-Wimplicit-function-declaration]
+ClassFileio.c:740:6: warning: implicit declaration of function 'swab4' is invalid in C99 [-Wimplicit-function-declaration]
+ClassFileio.c:770:6: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+ClassFileio.c:1112:6: warning: implicit declaration of function 'swab8' is invalid in C99 [-Wimplicit-function-declaration]
+ClassFileio.c:1394:6: warning: assigning to 'unsigned char *' from 'char *' converts between pointers to integer types with different sign [-Wpointer-sign]
+6 warnings generated.
+ClassInt.c:97:29: warning: 'memcpy' call operates on objects of type 'Long' (aka 'long') while the size is based on a different type 'LongP' (aka 'long *') [-Wsizeof-pointer-memaccess]
+ClassInt.c:144:3: warning: implicit declaration of function 'clearStoring' is invalid in C99 [-Wimplicit-function-declaration]
+ClassInt.c:169:7: warning: implicit declaration of function 'stksize' is invalid in C99 [-Wimplicit-function-declaration]
+ClassInt.c:172:18: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassInt.c:405:3: warning: implicit declaration of function 'Fgets' is invalid in C99 [-Wimplicit-function-declaration]
+ClassInt.c:413:3: warning: implicit declaration of function 'Fread' is invalid in C99 [-Wimplicit-function-declaration]
+ClassInt.c:519:12: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+7 warnings generated.
+ClassList.c:121:6: warning: implicit declaration of function 'MakeObject' is invalid in C99 [-Wimplicit-function-declaration]
+ClassList.c:145:26: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassList.c:285:12: warning: implicit declaration of function 'drop' is invalid in C99 [-Wimplicit-function-declaration]
+ClassList.c:612:12: warning: implicit declaration of function 'WriteNext' is invalid in C99 [-Wimplicit-function-declaration]
+ClassList.c:637:12: warning: implicit declaration of function 'stksize' is invalid in C99 [-Wimplicit-function-declaration]
+ClassList.c:638:45: warning: incompatible pointer types passing 'ppointer *' (aka 'long ***') to parameter of type 'ListP' (aka 'struct list *') [-Wincompatible-pointer-types]
+ClassList.c:675:42: warning: incompatible pointer types passing 'ppointer *' (aka 'long ***') to parameter of type 'ListP' (aka 'struct list *') [-Wincompatible-pointer-types]
+7 warnings generated.
+ClassMark.c:60:20: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+1 warning generated.
+ClassMatrix.c:248:3: warning: control reaches end of non-void function [-Wreturn-type]
+ClassMatrix.c:553:15: warning: expression result unused [-Wunused-value]
+ClassMatrix.c:553:22: warning: expression result unused [-Wunused-value]
+ClassMatrix.c:2285:33: warning: passing 'unsigned int *' to parameter of type 'int *' converts between pointers to integer types with different sign [-Wpointer-sign]
+4 warnings generated.
+ClassName.c:71:3: warning: implicit declaration of function 'push' is invalid in C99 [-Wimplicit-function-declaration]
+ClassName.c:79:20: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassName.c:254:3: warning: implicit declaration of function 'execString' is invalid in C99 [-Wimplicit-function-declaration]
+ClassName.c:258:6: warning: implicit declaration of function 'document' is invalid in C99 [-Wimplicit-function-declaration]
+4 warnings generated.
+ClassObj.c:114:40: warning: implicit declaration of function 'funcexec' is invalid in C99 [-Wimplicit-function-declaration]
+ClassObj.c:166:3: warning: control reaches end of non-void function [-Wreturn-type]
+2 warnings generated.
+ClassReal.c:144:3: warning: implicit declaration of function 'clearStoring' is invalid in C99 [-Wimplicit-function-declaration]
+ClassReal.c:755:12: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+ClassSignal.c:321:3: warning: control reaches end of non-void function [-Wreturn-type]
+ClassSignal.c:346:37: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+ClassSignal.c:2870:10: warning: implicit declaration of function 'swab8' is invalid in C99 [-Wimplicit-function-declaration]
+ClassSignal.c:2970:10: warning: implicit declaration of function 'swab4' is invalid in C99 [-Wimplicit-function-declaration]
+ClassSignal.c:4284:1: warning: '/*' within block comment [-Wcomment]
+ClassSignal.c:4325:9: warning: implicit declaration of function 'cnvreal' is invalid in C99 [-Wimplicit-function-declaration]
+ClassSignal.c:8423:22: warning: operator '<<' has lower precedence than '+'; '+' will be evaluated first [-Wshift-op-parentheses]
+ClassSignal.c:8423:22: note: place parentheses around the '+' expression to silence this warning
+7 warnings generated.
+ClassString.c:149:3: warning: implicit declaration of function 'clearStoring' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:167:20: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:269:6: warning: implicit declaration of function 'FileStack' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:370:3: warning: implicit declaration of function 'Fgets' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:501:17: warning: implicit declaration of function 'AMopen' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:818:25: warning: implicit declaration of function 'isupper' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:818:43: warning: implicit declaration of function 'tolower' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:1047:11: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassString.c:1047:11: note: place parentheses around the assignment to silence this warning
+ClassString.c:1068:40: warning: implicit declaration of function 'isspace' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:1166:25: warning: implicit declaration of function 'islower' is invalid in C99 [-Wimplicit-function-declaration]
+ClassString.c:1166:43: warning: implicit declaration of function 'toupper' is invalid in C99 [-Wimplicit-function-declaration]
+11 warnings generated.
+ClassUser.c:84:22: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+1 warning generated.
+ClassVector.c:184:14: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+ClassVector.c:214:3: warning: control reaches end of non-void function [-Wreturn-type]
+ClassVector.c:296:10: warning: implicit declaration of function 'cnvreal' is invalid in C99 [-Wimplicit-function-declaration]
+ClassVector.c:423:18: warning: implicit declaration of function 'drop' is invalid in C99 [-Wimplicit-function-declaration]
+4 warnings generated.
+ClassVector2.c:430:7: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+ClassVector2.c:440:12: warning: implicit declaration of function 'cnvreal' is invalid in C99 [-Wimplicit-function-declaration]
+ClassVector2.c:545:7: warning: implicit declaration of function 'getvi1i2' is invalid in C99 [-Wimplicit-function-declaration]
+ClassVector2.c:833:6: warning: expression result unused [-Wunused-value]
+ClassVector2.c:1405:45: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1405:45: note: place parentheses around the assignment to silence this warning
+ClassVector2.c:1416:44: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1416:44: note: place parentheses around the assignment to silence this warning
+ClassVector2.c:1455:45: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1455:45: note: place parentheses around the assignment to silence this warning
+ClassVector2.c:1466:44: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1466:44: note: place parentheses around the assignment to silence this warning
+ClassVector2.c:1556:19: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1556:19: note: place parentheses around the assignment to silence this warning
+ClassVector2.c:1591:19: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+ClassVector2.c:1591:19: note: place parentheses around the assignment to silence this warning
+10 warnings generated.
+ClassXary.c:149:22: warning: implicit declaration of function 'spi' is invalid in C99 [-Wimplicit-function-declaration]
+ClassXary.c:266:3: warning: implicit declaration of function 'chk' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+abheader.c:74:8: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+abheader.c:74:8: note: place parentheses around the assignment to silence this warning
+abheader.c:84:8: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+abheader.c:84:8: note: place parentheses around the assignment to silence this warning
+abheader.c:94:8: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+abheader.c:94:8: note: place parentheses around the assignment to silence this warning
+abheader.c:107:8: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+abheader.c:107:8: note: place parentheses around the assignment to silence this warning
+abheader.c:122:8: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]
+abheader.c:122:8: note: place parentheses around the assignment to silence this warning
+5 warnings generated.
+amfork.c:172:12: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+1 warning generated.
+amplots.c:119:3: warning: implicit declaration of function 'getDate' is invalid in C99 [-Wimplicit-function-declaration]
+amplots.c:171:7: warning: implicit declaration of function 'test' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+document.c:41:1: warning: control may reach end of non-void function [-Wreturn-type]
+1 warning generated.
+eispack.c:898:50: warning: incompatible pointer types passing 'int *' to parameter of type 'Long *' (aka 'long *') [-Wincompatible-pointer-types]
+1 warning generated.
+errormsg.c:117:4: warning: implicit declaration of function 'push' is invalid in C99 [-Wimplicit-function-declaration]
+errormsg.c:118:4: warning: implicit declaration of function 'interpretstr' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+filter.c:87:26: warning: operator '<<' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+filter.c:87:26: note: place parentheses around the '-' expression to silence this warning
+filter.c:97:6: warning: implicit declaration of function 'realfft' is invalid in C99 [-Wimplicit-function-declaration]
+filter.c:144:26: warning: operator '<<' has lower precedence than '-'; '-' will be evaluated first [-Wshift-op-parentheses]
+filter.c:144:26: note: place parentheses around the '-' expression to silence this warning
+3 warnings generated.
+fitxy.c:161:6: warning: implicit declaration of function 'dostop' is invalid in C99 [-Wimplicit-function-declaration]
+fitxy.c:245:14: warning: multiple unsequenced modifications to 'sqrarg' [-Wunsequenced]
+fitxy.c:497:19: warning: multiple unsequenced modifications to 'sqrarg' [-Wunsequenced]
+3 warnings generated.
+forma.c:1199:6: warning: implicit declaration of function 'islower' is invalid in C99 [-Wimplicit-function-declaration]
+forma.c:1199:28: warning: implicit declaration of function 'toupper' is invalid in C99 [-Wimplicit-function-declaration]
+2 warnings generated.
+init.c:175:3: warning: implicit declaration of function 'ClassExnameInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:178:3: warning: implicit declaration of function 'ClassMarkInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:181:3: warning: implicit declaration of function 'ClassObjInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:189:3: warning: implicit declaration of function 'mustInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:190:3: warning: implicit declaration of function 'wavInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:194:3: warning: implicit declaration of function 'matlabfileInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:195:3: warning: implicit declaration of function 'ClassUserInit' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:197:19: warning: implicit declaration of function 'time' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:222:3: warning: implicit declaration of function 'dcinstall' is invalid in C99 [-Wimplicit-function-declaration]
+init.c:240:7: warning: implicit declaration of function 'clock' is invalid in C99 [-Wimplicit-function-declaration]
+10 warnings generated.
+interp.c:45:1: warning: type specifier missing, defaults to 'int' [-Wimplicit-int]
+1 warning and 1 error generated.

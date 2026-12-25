@@ -1,0 +1,52 @@
+{ "" :Identify --> Identify
+
+  0.0 :rcenter
+  1.0 :rbinsize
+
+  0 vector :vdata
+  0 vector :vhist
+
+  false :density?
+
+} root class :histo histo begin
+
+\------------------------------------------
+\- Class variables
+\------------------------------------------
+
+\------------------------------------------
+\- Implicit functions
+\------------------------------------------
+
+{ "<histo:" Identify + ">" + } :printing
+
+{ @ np --> vdata,mp --> vdata
+  vdata max vdata min - rbinsize / nint 20 + --> vhist,mp
+  rcenter rbinsize vdata vhist histogram
+  density?{
+    1. vdata,np cnvr rbinsize * / vhist *
+  }if
+} :writing
+
+{ vhist } :reading
+
+\------------------------------------------
+\- Public functions
+\------------------------------------------
+
+{ true  --> density? } :setDensity
+{ false --> density? } :setCounts
+
+{ --> rcenter  } :setCenter
+{ --> rbinsize } :setBinSize
+
+\------------------------------------------
+\- Private functions
+\------------------------------------------
+
+\------------------------------------------
+\- Help
+\------------------------------------------
+
+\------------------------------------------
+end

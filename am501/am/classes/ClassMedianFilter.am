@@ -1,0 +1,69 @@
+{ "medianfilter" :classname
+  ""             :Identify  --> Identify
+
+  0 signal :xin
+  0 signal :xmedian
+  0 signal :z
+
+  3 :nfilt
+
+  false :truncate?
+
+} root class :medianfilter medianfilter begin
+
+\--------------------------------------------------------------
+\- Class variables
+\--------------------------------------------------------------
+
+0 :i
+0 :n
+
+\--------------------------------------------------------------
+\- Implicit functions
+\--------------------------------------------------------------
+
+{ "<medianfilter:" Identify + ">" + } :printing
+
+{ xmedian } :reading
+
+{ >xin
+  nfilt z --> mp
+  xin np xmedian --> mp
+  xmedian clear
+  nfilt 2 / --> n
+  0 1 n 1 - { xin index --> xmedian }for
+  n 1 xin np 1 - n - { --> i
+    i n - nfilt xin z truncate
+    .5 z quantile --> xmedian
+  }for
+  xin np n - 1 xin np 1 - { xin index --> xmedian }for
+  xin t1 xmedian --> t1
+  xin dt xmedian --> dt
+
+  truncate?{
+     nfilt 2 / xin,np nfilt - xmedian @truncate
+  }if
+
+} :writing
+
+\--------------------------------------------------------------
+\- Public functions
+\--------------------------------------------------------------
+
+{ --> nfilt
+  nfilt 2 mod 0 eq{ "nfilt should be set to an odd number." view stop }if
+} :setNfilt
+
+{ true  --> truncate? } :setTruncateOn
+{ false --> truncate? } :setTruncateOff
+
+\--------------------------------------------------------------
+\- Private functions
+\--------------------------------------------------------------
+
+\--------------------------------------------------------------
+end
+
+
+
+

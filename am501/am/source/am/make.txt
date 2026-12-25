@@ -1,0 +1,2 @@
+gcc -c ClassBoolean.c -O3 -I/usr/include/malloc
+gcc -o am am.o ClassRoot.o ClassBoolean.o ClassClass.o ClassCmatrix.o ClassComplex.o ClassCsignal.o ClassExname.o ClassFileio.o ClassInt.o ClassList.o ClassMark.o ClassMatrix.o ClassName.o ClassObj.o ClassReal.o ClassSignal.o ClassString.o ClassUser.o ClassVector.o ClassVector2.o ClassXary.o abheader.o amfork.o amplots.o btable2.o dict2.o document.o eispack.o errormsg.o filter.o fitxy.o forma.o global.o init.o interp.o mlfile.o mfile.o mfile_list.o must.o pkforma.o sspline.o ts.o wav.o wavelet.o -lm ../../zlib/libz.a
