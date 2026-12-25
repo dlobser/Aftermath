@@ -350,12 +350,16 @@
     const prompt = el('input', { type: 'text', spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-label': 'Type one line for the running session', placeholder: 'one more line for this session, then Enter' });
     let text = '', hist = bench.history.length;
 
-    function show(r) {
+    let plotBox = null;   // plots from the last Run stay up while the prompt is used
+    function show(r, fromPrompt) {
       out.innerHTML = consoleHtml(tidyOutput(text));
       after.replaceChildren();
+      if (!fromPrompt) plotBox = null;
       if (r) {
-        if (r.plots.length) after.append(plotsEl(r.plots));
+        if (r.plots.length) plotBox = plotsEl(r.plots);
+        if (plotBox) after.append(plotBox);
         if (!r.ended && !r.fatal) after.append(stackEl(r.stack));
+        if (fromPrompt) r.line = 0;
         after.append(infoLine(r));
         bench.files = r.files || [];
         paintFiles();
@@ -396,7 +400,7 @@
       prompt.value = '';
       text += (text && !text.endsWith('\n') ? '\n' : '') + 'am> ' + line + '\n';
       const r = await engine.run(line, { onOut: (t) => { text += t; } });
-      show(r);
+      show(r, true);
     });
 
     view.replaceChildren(el('div', { class: 'bench' },
