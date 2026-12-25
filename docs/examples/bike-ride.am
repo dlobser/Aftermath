@@ -1,4 +1,4 @@
-\ title: Where you are, there you go
+\ title: Wherever you are, there you go
 \ tag: Mountain bike
 \ blurb: Eight seconds of a rocky descent from a handlebar accelerometer: the ride itself, its spectrum, and the shock spectrum of the rock strikes.
 \
@@ -56,7 +56,7 @@ plotL34 subplot obj :left
 plotL44 subplot obj :right
 { "Time (seconds)"     } top,setXname
 { "Acceleration (g's)" } top,setYname
-{ "Where you are, there you go" } top,setTitle
+{ "Wherever you are, there you go" } top,setTitle
 
 3 S,Scalex,setLog
 2 S,Scaley,setLog

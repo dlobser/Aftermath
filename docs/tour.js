@@ -90,7 +90,7 @@ saying " " parse` },
         { code: c`4 { view } repeat` },
         { html: `<h2>Lists</h2>
 <p>Square brackets collect anything into a list. <code>forall</code> runs a procedure once for each item.</p>` },
-        { code: c`[ "where you are" "there you go" ] :halves
+        { code: c`[ "wherever you are" "there you go" ] :halves
 halves length view
 halves { upper view } forall
 1 halves index view              \ items are numbered from zero` },
